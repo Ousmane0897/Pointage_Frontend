@@ -340,7 +340,9 @@ export class GestionPrivilegeComponent implements OnInit {
       }
     };
 
-    this.confirmPassword = admin.password;
+    // Le serveur ne renvoie plus jamais le mot de passe : vide = inchangé à l'enregistrement.
+    this.modalData.password = '';
+    this.confirmPassword = '';
     this.selectedId = admin.id!;
     this.showModal = true;
   }
@@ -451,12 +453,14 @@ export class GestionPrivilegeComponent implements OnInit {
     const term = normaliserTexte(this.searchText);
     return this.admins.filter(employe =>
       normaliserTexte(
-        ` ${employe.prenom} ${employe.nom} ${employe.email} ${employe.password} ${employe.poste} ${employe.role} ${employe.motifDesactivation} ${employe.active}`
+        ` ${employe.prenom} ${employe.nom} ${employe.email} ${employe.poste} ${employe.role} ${employe.motifDesactivation} ${employe.active}`
       ).includes(term)
     );
   }
   toggleStatus(admin: Admin): void {
-    const updated = { ...admin, active: !admin.active };
+    // Sans mot de passe : le serveur conserve l'existant quand le champ est absent.
+    const { password, ...sansMotDePasse } = admin;
+    const updated = { ...sansMotDePasse, active: !admin.active };
     this.adminService.updateAdmin(admin.id!, updated).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
         this.toastr.success(`Admin ${updated.active ? 'activé' : 'désactivé'} avec succès !`, 'Succès');

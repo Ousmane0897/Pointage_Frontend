@@ -8,7 +8,8 @@ export interface Admin {
   prenom: string;
   nom: string;
   email: string;
-  password: string;
+  /** Écriture seule : jamais renvoyé par le serveur ; vide en édition = inchangé. */
+  password?: string;
   poste: string;
   role: string;
 

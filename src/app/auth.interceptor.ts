@@ -44,11 +44,14 @@ export class AuthInterceptor implements HttpInterceptor {
     // En revanche les sous-routes admin (/api/pointages/today, /historique/*, …)
     // sont protégées et DOIVENT recevoir le token, sinon le backend répond 403.
     const isPublicPointage = /\/api\/pointages(\?|$)/.test(req.url);
+    // Seule la connexion (POST /api/login) part sans jeton : /api/login/change-password
+    // est authentifié côté serveur et doit recevoir le JWT de la première connexion.
+    const isConnexion = req.method === 'POST' && /\/api\/login(\?|$)/.test(req.url);
 
     if (
       token &&
       req.url.includes('/api/') &&
-      !req.url.includes('/api/login') &&
+      !isConnexion &&
       !isPublicPointage
     ) {
       authReq = req.clone({

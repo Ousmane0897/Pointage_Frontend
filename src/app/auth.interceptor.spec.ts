@@ -80,6 +80,18 @@ describe('AuthInterceptor', () => {
     req.flush({});
   });
 
+  it('should add Authorization header for change-password (route authentifiée)', () => {
+    loginServiceSpy.getToken.and.returnValue('fake-jwt-token');
+
+    http.post('/api/login/change-password', {}).subscribe();
+
+    const req = httpMock.expectOne('/api/login/change-password');
+
+    expect(req.request.headers.get('Authorization')).toBe('Bearer fake-jwt-token');
+
+    req.flush({});
+  });
+
   it('should NOT add Authorization header for pointages route', () => {
     loginServiceSpy.getToken.and.returnValue('fake-jwt-token');
 
