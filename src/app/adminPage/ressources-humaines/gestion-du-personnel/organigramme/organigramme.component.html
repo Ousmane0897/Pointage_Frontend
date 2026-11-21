@@ -243,8 +243,8 @@
       <div class="flex items-center gap-3 mb-4">
         <div class="w-12 h-12 rounded-full overflow-hidden bg-indigo-100 flex items-center justify-center border-2 border-indigo-200 shrink-0">
           <img
-            *ngIf="noeudSelectionne.photoUrl; else avatarPanneauTpl"
-            [src]="noeudSelectionne.photoUrl"
+            *ngIf="photoUrls[noeudSelectionne.id]; else avatarPanneauTpl"
+            [src]="photoUrls[noeudSelectionne.id]"
             [alt]="noeudSelectionne.prenom + ' ' + noeudSelectionne.nom"
             class="w-full h-full object-cover" />
           <ng-template #avatarPanneauTpl>
@@ -319,8 +319,8 @@
             ? 'bg-indigo-100 border-indigo-300'
             : 'bg-teal-50 border-teal-200'">
           <img
-            *ngIf="noeud.photoUrl; else avatarInitialesTpl"
-            [src]="noeud.photoUrl"
+            *ngIf="photoUrls[noeud.id]; else avatarInitialesTpl"
+            [src]="photoUrls[noeud.id]"
             [alt]="noeud.prenom + ' ' + noeud.nom"
             class="w-full h-full object-cover" />
           <ng-template #avatarInitialesTpl>

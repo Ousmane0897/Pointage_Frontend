@@ -8,6 +8,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { ToastrService } from 'ngx-toastr';
 
 import { OrganigrammeService } from '../../../../services/organigramme.service';
+import { DossierEmployeService } from '../../../../services/dossier-employe.service';
 import { NoeudOrganigramme, Departement } from '../../../../models/organigramme.model';
 
 export type VueMode = 'arbre' | 'departements';
@@ -40,8 +41,16 @@ export class OrganigrammeComponent implements OnInit, OnDestroy {
   // ─── Cycle de vie ─────────────────────────────────────────────────────────
   private destroy$ = new Subject<void>();
 
+  /**
+   * Photos chargées en blob avec le JWT (ObjectURL par id d'employé). Une balise
+   * <img src> ne transmet pas le jeton : l'URL photoUrl renvoyée par le serveur ne peut
+   * pas être affichée telle quelle (même mécanisme que la liste des employés).
+   */
+  photoUrls: Record<string, string> = {};
+
   constructor(
     private organigrammeService: OrganigrammeService,
+    private dossierEmployeService: DossierEmployeService,
     private router: Router,
     private toastr: ToastrService,
   ) {}
@@ -75,6 +84,7 @@ export class OrganigrammeComponent implements OnInit, OnDestroy {
       .subscribe(({ departements, arbre }) => {
         this.departements = departements;
         this.arbre = arbre;
+        this.chargerPhotos(arbre);
         // Expand the root nodes by default
         arbre.forEach(noeud => this.noeudsExpanded.add(noeud.id));
       });
@@ -125,6 +135,7 @@ export class OrganigrammeComponent implements OnInit, OnDestroy {
       .subscribe(noeud => {
         if (noeud) {
           this.arbre = [noeud];
+          this.chargerPhotos(this.arbre);
           this.noeudsExpanded.add(noeud.id);
         }
       });
@@ -197,7 +208,24 @@ export class OrganigrammeComponent implements OnInit, OnDestroy {
   }
 
   // ─── Nettoyage ────────────────────────────────────────────────────────────
+  /** Charge (une fois) la photo de chaque noeud qui en a une. */
+  private chargerPhotos(noeuds: NoeudOrganigramme[]): void {
+    for (const noeud of noeuds) {
+      if (noeud.photoUrl && !this.photoUrls[noeud.id]) {
+        this.dossierEmployeService.getPhotoBlob(noeud.id)
+          .pipe(catchError(() => of(null)), takeUntil(this.destroy$))
+          .subscribe(blob => {
+            if (blob) {
+              this.photoUrls[noeud.id] = URL.createObjectURL(blob);
+            }
+          });
+      }
+      this.chargerPhotos(noeud.enfants ?? []);
+    }
+  }
+
   ngOnDestroy(): void {
+    Object.values(this.photoUrls).forEach(url => URL.revokeObjectURL(url));
     this.destroy$.next();
     this.destroy$.complete();
   }
