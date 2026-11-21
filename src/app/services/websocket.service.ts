@@ -54,8 +54,6 @@ export class WebsocketService {
   private notificationsConges$ = new Subject<NotificationValidationConge>();
 
   constructor() {
-    const token = localStorage.getItem('token'); // Récupère le JWT depuis le localStorage
-
     // SockJS exige une URL absolue. En dev/local on configure wsUrl en relatif ('/ws',
     // proxifié par nginx) : on reconstruit alors l'origine courante. En prod distant,
     // wsUrl est déjà une URL absolue (https://...) → utilisée telle quelle.
@@ -67,8 +65,16 @@ export class WebsocketService {
       webSocketFactory: () => new SockJS(wsUrl), // ton API en prod ou localhost
       reconnectDelay: 5000,
       debug: (str: string) => console.log('STOMP: ', str),
-      connectHeaders: {
-        Authorization: `Bearer ${token}` // ⚡ ici on passe le JWT
+      // Le serveur valide le JWT au CONNECT (lot 0 sécurité) : le jeton est relu à chaque
+      // (re)connexion — jamais figé au démarrage du service, qui précède souvent la connexion
+      // de l'utilisateur. Sans jeton, on n'envoie rien : la tentative serait refusée.
+      beforeConnect: () => {
+        const token = localStorage.getItem('token');
+        if (!token) {
+          this.client.deactivate();
+          return;
+        }
+        this.client.connectHeaders = { Authorization: `Bearer ${token}` };
       }
     });
 
