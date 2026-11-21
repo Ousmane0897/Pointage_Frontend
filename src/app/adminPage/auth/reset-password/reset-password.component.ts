@@ -14,6 +14,8 @@ import { Router } from '@angular/router';
 export class ResetPasswordComponent {
 
 
+  /** Prérempli depuis « Mot de passe oublié » (état de navigation), modifiable. */
+  email: string = (history.state && history.state.email) || '';
   code = '';
   newPassword = '';
   confirmPassword = '';
@@ -32,7 +34,12 @@ export class ResetPasswordComponent {
         return;
       }   
 
-    this.auth.resetPassword(this.code, this.newPassword).subscribe({
+    if (!this.email || !this.code) {
+      this.toastr.error('Renseignez votre adresse e-mail et le code reçu.');
+      return;
+    }
+
+    this.auth.resetPassword(this.email, this.code, this.newPassword).subscribe({
      next: (res) => {
        console.log("SUCCESS:", res);
        this.toastr.success(res.message);
@@ -40,7 +47,7 @@ export class ResetPasswordComponent {
      },
      error: (err) => {
        console.log("ERROR:", err);
-       this.toastr.error(err.error.message || 'Erreur lors de la réinitialisation du mot de passe');
+       this.toastr.error(err?.error?.message || 'Erreur lors de la réinitialisation du mot de passe');
      }
     });
   }

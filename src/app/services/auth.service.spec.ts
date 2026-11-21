@@ -54,7 +54,7 @@ describe('AuthService', () => {
     const newPassword = 'NewPassword@123';
     const mockResponse = { message: 'Mot de passe réinitialisé avec succès' };
 
-    service.resetPassword(code, newPassword).subscribe(response => {
+    service.resetPassword('agent@cleanic.sn', code, newPassword).subscribe(response => {
       expect(response.message).toBe('Mot de passe réinitialisé avec succès');
     });
 
@@ -64,6 +64,7 @@ describe('AuthService', () => {
 
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({
+      email: 'agent@cleanic.sn',
       code,
       newPassword
     });

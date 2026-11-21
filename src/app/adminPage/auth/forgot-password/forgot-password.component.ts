@@ -34,12 +34,14 @@ submit() {
       this.loading = false;
       console.log("SUCCESS:", res);
       this.toastr.success(res.message);
-      this.router.navigate(['/reset-password']);
+      // L'e-mail est repris par l'écran suivant : le code n'est valable que pour lui.
+      this.router.navigate(['/reset-password'], { state: { email: this.email } });
     },
     error: (err) => {
       this.loading = false;
       console.log("ERROR:", err);
-      this.toastr.error("Email introuvable");
+      // Le serveur répond pareil que le compte existe ou non : une erreur ici est technique.
+      this.toastr.error("Une erreur est survenue. Réessayez dans quelques instants.");
     }
   });
 }

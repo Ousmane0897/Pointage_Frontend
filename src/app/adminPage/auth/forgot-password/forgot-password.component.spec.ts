@@ -69,7 +69,7 @@ describe('ForgotPasswordComponent', () => {
     expect(component.loading).toBeFalse();
     expect(authSpy.forgotPassword).toHaveBeenCalledWith('test@email.com');
     expect(toastrSpy.success).toHaveBeenCalledWith('Email envoyé avec succès');
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/reset-password']);
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/reset-password'], { state: { email: 'test@email.com' } });
   });
 
   /* =========================
@@ -86,7 +86,7 @@ describe('ForgotPasswordComponent', () => {
     component.submit();
 
     expect(component.loading).toBeFalse();
-    expect(toastrSpy.error).toHaveBeenCalledWith('Email introuvable');
+    expect(toastrSpy.error).toHaveBeenCalledWith('Une erreur est survenue. Réessayez dans quelques instants.');
   });
 
   /* =========================

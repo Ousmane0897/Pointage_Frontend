@@ -15,7 +15,8 @@ export class AuthService {
     return this.http.post<{ message: string }>(`${this.baseUrl}/auth/forgot-password`, { email: email }); // message est une confirmation de l'envoi du code en provenance du backend
   }
 
-  resetPassword(code: string, newPassword: string) {
-    return this.http.post<{ message: string }>(`${this.baseUrl}/auth/reset-password`, { code, newPassword }); // { code, newPassword } envoie un objet avec le code et le nouveau mot de passe au backend  
+  /** Le code n'est valable que pour l'e-mail qui l'a demandé (5 essais au maximum). */
+  resetPassword(email: string, code: string, newPassword: string) {
+    return this.http.post<{ message: string }>(`${this.baseUrl}/auth/reset-password`, { email, code, newPassword });
   }
 }

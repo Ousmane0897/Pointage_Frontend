@@ -45,6 +45,7 @@ describe('ResetPasswordComponent', () => {
   ========================= */
 
   it('should show error if passwords do not match', () => {
+    component.email = 'agent@cleanic.sn';
     component.code = 'ABC123';
     component.newPassword = 'password1';
     component.confirmPassword = 'password2';
@@ -60,6 +61,7 @@ describe('ResetPasswordComponent', () => {
   ========================= */
 
   it('should reset password successfully and navigate', () => {
+    component.email = 'agent@cleanic.sn';
     component.code = 'ABC123';
     component.newPassword = 'password';
     component.confirmPassword = 'password';
@@ -70,7 +72,7 @@ describe('ResetPasswordComponent', () => {
 
     component.submit();
 
-    expect(authSpy.resetPassword).toHaveBeenCalledWith('ABC123', 'password');
+    expect(authSpy.resetPassword).toHaveBeenCalledWith('agent@cleanic.sn', 'ABC123', 'password');
     expect(toastrSpy.success).toHaveBeenCalledWith('Mot de passe réinitialisé avec succès');
     expect(routerSpy.navigate).toHaveBeenCalledWith(['']);
   });
@@ -80,6 +82,7 @@ describe('ResetPasswordComponent', () => {
   ========================= */
 
   it('should show error message when reset password fails', () => {
+    component.email = 'agent@cleanic.sn';
     component.code = 'ABC123';
     component.newPassword = 'password';
     component.confirmPassword = 'password';
@@ -96,6 +99,7 @@ describe('ResetPasswordComponent', () => {
   });
 
   it('should show default error message if backend message is missing', () => {
+    component.email = 'agent@cleanic.sn';
     component.code = 'ABC123';
     component.newPassword = 'password';
     component.confirmPassword = 'password';
