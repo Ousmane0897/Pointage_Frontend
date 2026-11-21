@@ -20,8 +20,8 @@ export const routes: Routes = [
 },
     { path: 'forgot-password', loadComponent: () => import('./adminPage/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent) }, // lazy loading de la page mot de passe oublié
     { path: 'reset-password', loadComponent: () => import('./adminPage/auth/reset-password/reset-password.component').then(m => m.ResetPasswordComponent) }, // lazy loading de la page réinitialisation mot de passe
-    { path: 'pagefinal1/:codeSecret', loadComponent: () => import('./final-page1/final-page1.component').then(m => m.FinalPage1Component) }, // lazy loading de la page final 1
-    { path: 'pagefinal2/:codeSecret', loadComponent: () => import('./final-page2/final-page2.component').then(m => m.FinalPage2Component) }, // lazy loading de la page final 2
+    { path: 'pagefinal1', loadComponent: () => import('./final-page1/final-page1.component').then(m => m.FinalPage1Component) }, // lazy loading de la page final 1
+    { path: 'pagefinal2', loadComponent: () => import('./final-page2/final-page2.component').then(m => m.FinalPage2Component) }, // lazy loading de la page final 2
     {
         path: 'super-admin-login', loadComponent: () => import('./super-admin-login-page/super-admin-login-page.component').then(m => m.SuperAdminLoginPageComponent), // lazy loading de la page de connexion du super admin
     },

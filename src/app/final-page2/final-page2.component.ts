@@ -1,7 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { Pointage } from '../models/pointage.model';
-import { ActivatedRoute } from '@angular/router';
-import { PageCodeService } from '../services/page-code.service';
 
 @Component({
     selector: 'app-final-page2',
@@ -11,20 +9,10 @@ import { PageCodeService } from '../services/page-code.service';
 })
 export class FinalPage2Component implements OnInit {
 
+  /** Confirmation renvoyée par POST /api/pointages, transmise par l'état de navigation. */
+  pointage: Partial<Pointage> | null = null;
 
-  pointage!: Pointage;
-  
-    constructor(private route: ActivatedRoute, private pagecodeService: PageCodeService) {}
-  
-    ngOnInit() {
-    const codeSecret = this.route.snapshot.paramMap.get('codeSecret');
-    if (codeSecret) {
-        this.pagecodeService.getPointageById(codeSecret).subscribe(data => {
-          this.pointage = data;
-        });
-      }
+  ngOnInit() {
+    this.pointage = (history.state && history.state.pointage) || null;
   }
-  
-    
-
 }

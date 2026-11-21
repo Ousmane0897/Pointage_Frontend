@@ -9,7 +9,6 @@ import { PointageService } from '../services/pointage.service';
 import { Router } from '@angular/router';
 import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
 import { Pointage } from '../models/pointage.model';
-import { PageCodeService } from '../services/page-code.service';
 import { ToastrService } from 'ngx-toastr';
 import { firstValueFrom } from 'rxjs';
 
@@ -50,16 +49,11 @@ export class PageCodePinComponent implements OnInit {
   }
 
 
-  getPointage() {
-    this.pagecodeService.getPointageById(this.form.value).subscribe(data => {
-      this.pointage = data
-    });
-  }
 
 
   constructor(private fb: FormBuilder,
     private pointageService: PointageService, private router: Router, private spinner: NgxSpinnerService,
-    private pagecodeService: PageCodeService, private toastr: ToastrService) {
+    private toastr: ToastrService) {
     this.form = this.fb.group({
       number: ['', [Validators.required, Validators.pattern(/^\d+$/)]]
     });
@@ -178,10 +172,13 @@ export class PageCodePinComponent implements OnInit {
         setTimeout(() => {
           this.spinner.hide();
 
+          // La réponse du POST porte déjà ce que l'écran final affiche (prénom, heures) :
+          // plus de relecture publique par code, ni de code dans l'URL (lot 0 sécurité, C5).
+          const etat = { state: { pointage: this.pointage } };
           if (this.pointage.heureArrive && !this.pointage.heureDepart) {
-            this.router.navigateByUrl('/pagefinal1/' + this.pointage.codeSecret);
+            this.router.navigateByUrl('/pagefinal1', etat);
           } else {
-            this.router.navigateByUrl('/pagefinal2/' + this.pointage.codeSecret);
+            this.router.navigateByUrl('/pagefinal2', etat);
           }
         }, 4000);
       },
