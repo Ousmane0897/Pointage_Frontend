@@ -5,6 +5,7 @@ import { FinalPage1Component } from './final-page1/final-page1.component';
 import { FinalPage2Component } from './final-page2/final-page2.component';
 import { AdminComponent } from './adminPage/admin/admin.component';
 import { AuthGuard } from './guards/auth.guard';
+import { moduleGuard } from './guards/module.guard';
 
 
 export const routes: Routes = [
@@ -28,6 +29,7 @@ export const routes: Routes = [
         path: 'admin', loadComponent: () => import('./adminPage/admin/admin.component').then(m => m.AdminComponent), // lazy loading de la page admin
 
         canActivate: [AuthGuard], // protection de la route admin avec AuthGuard
+        canActivateChild: [moduleGuard], // confort d'affichage : mêmes drapeaux que la sidebar (la protection réelle est serveur)
         children: [
             { path: 'page-par-defaut-apres-login', loadComponent: () => import('./adminPage/page-par-defaut-apres-login/page-par-defaut-apres-login.component').then(m => m.PageParDefautApresLoginComponent) }, // lazy loading de la page par défaut après login
             { path: 'gestion-privilege', loadComponent: () => import('./adminPage/gestion-privilege/gestion-privilege.component').then(m => m.GestionPrivilegeComponent),}, // lazy loading de la page gestion privilege
