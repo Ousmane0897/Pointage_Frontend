@@ -19,9 +19,10 @@ import { StockV2PdfService } from '../../../../../services/stock-v2-pdf.service'
 import { LoginService } from '../../../../../services/login.service';
 import { ROLE_SUPERADMIN } from '../../../../../constants/roles.constants';
 import {
-  SuppressionDefinitiveDialogComponent,
-  SuppressionDefinitiveDialogResult,
-} from '../../../shared/dialogs/suppression-definitive-dialog.component';
+  AnnulationPieceDialogComponent,
+  AnnulationPieceDialogResult,
+} from '../../../shared/dialogs/annulation-piece-dialog.component';
+import { BandeauPieceCloseComponent } from '../../../shared/bandeau-piece-close.component';
 import { Inventaire, StatutInventaire } from '../../../../../models/stock-v2-inventaire.model';
 import { ConfirmDialogComponent } from '../../../../confirm-dialog/confirm-dialog.component';
 import {
@@ -34,7 +35,7 @@ import {
 @Component({
   selector: 'app-saisie-inventaire',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, BandeauPieceCloseComponent],
   templateUrl: './saisie-inventaire.component.html',
   styleUrl: './saisie-inventaire.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -228,38 +229,46 @@ export class SaisieInventaireComponent implements OnInit, OnDestroy {
       });
   }
 
-  /**
-   * Suppression d'un inventaire déjà engagé — SUPERADMIN seul. Le serveur contre-passe les écarts
-   * appliqués à la clôture ; on revient à la liste, la fiche n'ayant plus d'objet.
-   */
-  supprimerDefinitivement(): void {
+  /** Annuler l'inventaire : clôturé, super-admin seul (le serveur refuse les autres, 403). */
+  get peutAnnuler(): boolean {
+    return this.estSuperAdmin && this.inventaire?.statut === 'CLOTURE';
+  }
+
+  /** Abandon du brouillon : l'inventaire est conservé au statut ABANDONNE, sans numéro. */
+  abandonner(): void {
     const inv = this.inventaire;
-    if (!inv?.id || !this.estSuperAdmin) return;
-    this.dialog.open<SuppressionDefinitiveDialogComponent, unknown, SuppressionDefinitiveDialogResult | null>(
-      SuppressionDefinitiveDialogComponent, {
+    if (!inv?.id || inv.statut !== 'BROUILLON') return;
+    this.dialog.open(ConfirmDialogComponent, {
+      width: '440px',
+      data: {
+        message: 'Abandonner cet inventaire ? Il restera consultable au statut « Abandonné » et ne pourra plus être modifié.',
+        confirmLabel: 'Abandonner',
+        confirmColor: 'warn',
+      },
+    }).afterClosed().pipe(takeUntil(this.destroy$)).subscribe(ok => {
+      if (!ok) return;
+      this.executer(this.service.abandonner(inv.id!), 'Inventaire abandonné.');
+    });
+  }
+
+  /**
+   * Annulation de l'inventaire clôturé — SUPERADMIN seul, motif obligatoire. Le serveur passe les
+   * ajustements inverses dans la même opération ; la fiche reste affichée avec le bandeau.
+   */
+  annuler(): void {
+    const inv = this.inventaire;
+    if (!inv?.id || !this.peutAnnuler) return;
+    this.dialog.open<AnnulationPieceDialogComponent, unknown, AnnulationPieceDialogResult | null>(
+      AnnulationPieceDialogComponent, {
         width: '480px',
         data: {
-          titre: `Supprimer l'inventaire « ${inv.libelle} »`,
-          reference: inv.reference,
-          effetStock: inv.statut === 'CLOTURE'
-            ? 'Les écarts appliqués à la clôture sont contre-passés : le stock revient à sa valeur d’avant inventaire.'
-            : 'Cet inventaire n’a pas encore touché le stock : aucune quantité ne sera modifiée.',
+          titre: `Annuler l'inventaire « ${inv.libelle} »`,
+          reference: inv.libelleNumero ?? inv.reference,
+          effetStock: 'Des ajustements inverses sont passés : le stock revient à sa valeur d’avant inventaire.',
         },
       }).afterClosed().pipe(takeUntil(this.destroy$)).subscribe(res => {
         if (!res) return;
-        this.action = true;
-        this.service.supprimerDefinitivement(inv.id!, res.motif)
-          .pipe(finalize(() => { this.action = false; this.cdr.markForCheck(); }), takeUntil(this.destroy$))
-          .subscribe({
-            next: () => {
-              this.toastr.success('Inventaire supprimé et stock rétabli.');
-              this.router.navigate(['/admin/stock-v2/stocks-approvisionnement/inventaires']);
-            },
-            error: err => {
-              if (err?.status === 403) this.toastr.error('Action non autorisée pour votre profil.');
-              else this.toastr.error(err?.error?.message ?? 'Suppression impossible.');
-            },
-          });
+        this.executer(this.service.annuler(inv.id!, res.motif), 'Inventaire annulé et stock rétabli.');
       });
   }
 

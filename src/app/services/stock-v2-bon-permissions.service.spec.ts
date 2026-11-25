@@ -41,20 +41,35 @@ describe('StockV2BonPermissionsService', () => {
       expect(service.peutValider()).toBeTrue();
     });
 
-    it('peut consulter, modifier et supprimer le bon d’un autre', () => {
+    it('peut consulter, modifier et abandonner le brouillon d’un autre', () => {
       const b = bon('agent@cleanic.sn');
       expect(service.peutConsulter(b)).toBeTrue();
       expect(service.peutModifier(b)).toBeTrue();
-      expect(service.peutSupprimer(b)).toBeTrue();
+      expect(service.peutAbandonner(b)).toBeTrue();
     });
 
-    it('peut supprimer définitivement un bon déjà engagé, quel que soit son statut', () => {
-      (['SOUMIS', 'VALIDE', 'EFFECTIF', 'REFUSE'] as StatutBon[]).forEach(statut =>
-        expect(service.peutSupprimerDefinitivement(bon('agent@cleanic.sn', statut))).toBeTrue());
+    it('peut annuler un bon EFFECTIF, et seulement celui-là', () => {
+      expect(service.peutAnnuler(bon('agent@cleanic.sn', 'EFFECTIF'))).toBeTrue();
+      (['BROUILLON', 'SOUMIS', 'VALIDE', 'REFUSE', 'ANNULE', 'ABANDONNE'] as StatutBon[]).forEach(statut =>
+        expect(service.peutAnnuler(bon('agent@cleanic.sn', statut))).withContext(statut).toBeFalse());
     });
 
-    it('ne propose pas la suppression définitive sur un brouillon (peutSupprimer s’en charge)', () => {
-      expect(service.peutSupprimerDefinitivement(bon('agent@cleanic.sn', 'BROUILLON'))).toBeFalse();
+    it('n’offre jamais abandon et annulation ensemble', () => {
+      (['BROUILLON', 'SOUMIS', 'VALIDE', 'EFFECTIF', 'REFUSE', 'ANNULE', 'ABANDONNE'] as StatutBon[]).forEach(statut => {
+        const b = bon('agent@cleanic.sn', statut);
+        expect(service.peutAbandonner(b) && service.peutAnnuler(b)).withContext(statut).toBeFalse();
+      });
+    });
+
+    it('ne peut plus rien faire sur un bon annulé ou abandonné', () => {
+      (['ANNULE', 'ABANDONNE'] as StatutBon[]).forEach(statut => {
+        const b = bon('agent@cleanic.sn', statut);
+        expect(service.peutModifier(b)).toBeFalse();
+        expect(service.peutAbandonner(b)).toBeFalse();
+        expect(service.peutSoumettreBon(b)).toBeFalse();
+        expect(service.peutReprendre(b)).toBeFalse();
+        expect(service.peutAnnuler(b)).toBeFalse();
+      });
     });
   });
 
@@ -72,8 +87,8 @@ describe('StockV2BonPermissionsService', () => {
       expect(service.peutModifier(b)).toBeTrue();
     });
 
-    it('ne peut pas supprimer définitivement un bon engagé', () => {
-      expect(service.peutSupprimerDefinitivement(bon('agent@cleanic.sn', 'EFFECTIF'))).toBeFalse();
+    it('ne peut pas annuler un bon effectif', () => {
+      expect(service.peutAnnuler(bon('agent@cleanic.sn', 'EFFECTIF'))).toBeFalse();
     });
   });
 
@@ -85,12 +100,12 @@ describe('StockV2BonPermissionsService', () => {
       expect(service.peutValider()).toBeFalse();
     });
 
-    it('peut consulter, modifier et supprimer son propre brouillon', () => {
+    it('peut consulter, modifier et abandonner son propre brouillon', () => {
       const b = bon('agent@cleanic.sn');
       expect(service.estProprietaire(b)).toBeTrue();
       expect(service.peutConsulter(b)).toBeTrue();
       expect(service.peutModifier(b)).toBeTrue();
-      expect(service.peutSupprimer(b)).toBeTrue();
+      expect(service.peutAbandonner(b)).toBeTrue();
     });
 
     it('propriété insensible à la casse et aux espaces', () => {
@@ -102,7 +117,7 @@ describe('StockV2BonPermissionsService', () => {
       expect(service.estProprietaire(b)).toBeFalse();
       expect(service.peutConsulter(b)).toBeFalse();
       expect(service.peutModifier(b)).toBeFalse();
-      expect(service.peutSupprimer(b)).toBeFalse();
+      expect(service.peutAbandonner(b)).toBeFalse();
     });
 
     it('peut soumettre son propre brouillon, sans être habilité par son rôle', () => {
@@ -123,10 +138,10 @@ describe('StockV2BonPermissionsService', () => {
       expect(service.peutReprendre(bon('agent@cleanic.sn', 'REFUSE'))).toBeTrue();
     });
 
-    it('ne peut jamais supprimer définitivement, même son propre bon effectif', () => {
+    it('ne peut jamais annuler, même son propre bon effectif', () => {
       // Le repli permissif sur la propriété ne doit pas ouvrir une action gouvernée par le rôle.
-      expect(service.peutSupprimerDefinitivement(bon('agent@cleanic.sn', 'EFFECTIF'))).toBeFalse();
-      expect(service.peutSupprimerDefinitivement(bon(undefined, 'EFFECTIF'))).toBeFalse();
+      expect(service.peutAnnuler(bon('agent@cleanic.sn', 'EFFECTIF'))).toBeFalse();
+      expect(service.peutAnnuler(bon(undefined, 'EFFECTIF'))).toBeFalse();
     });
 
     it('ne peut reprendre ni un bon d’un autre, ni un bon non refusé', () => {

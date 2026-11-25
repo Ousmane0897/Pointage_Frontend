@@ -51,19 +51,20 @@ export class StockV2BonSortieService {
     return this.http.put<BonSortie>(`${this.baseUrl}/${id}`, payload);
   }
 
-  supprimer(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  /** Abandonne un brouillon (BROUILLON → ABANDONNE) : le bon est conservé, sans numéro. 409 sinon. */
+  abandonner(id: string): Observable<BonSortie> {
+    return this.http.post<BonSortie>(`${this.baseUrl}/${id}/abandonner`, {});
   }
 
   /**
-   * Supprime un bon **quel que soit son statut** — SUPERADMIN uniquement (403 sinon).
+   * Annule un bon EFFECTIF — SUPERADMIN uniquement (403 sinon), motif ≥ 10 caractères (400).
    *
-   * ⚠ Sur un bon EFFECTIF, le serveur **contre-passe** les mouvements de sortie (stock recrédité)
-   * avant d'effacer le bon, et journalise l'opération avec le motif. POST et non DELETE : la
-   * requête porte un corps.
+   * Rien n'est supprimé : statut ANNULE, bloc `annulation` (auteur, date, motif), et le serveur
+   * passe les mouvements inverses dans la même opération (le stock sorti est recrédité). 409 si le statut ne s'y
+   * prête pas.
    */
-  supprimerDefinitivement(id: string, motif: string): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/${id}/suppression-definitive`, { motif });
+  annuler(id: string, motif: string): Observable<BonSortie> {
+    return this.http.post<BonSortie>(`${this.baseUrl}/${id}/annuler`, { motif });
   }
 
   // ─── Transitions workflow ─────────────────────────────────────────────────

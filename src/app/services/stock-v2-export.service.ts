@@ -180,7 +180,7 @@ export class StockV2ExportService {
 
   exporterBonsEntree(bons: BonEntree[]): void {
     const rows = bons.map(b => ({
-      Référence: b.reference ?? '',
+      Référence: b.libelleNumero ?? b.reference ?? '',
       Date: this.formatDate(b.date),
       Type: LIBELLES_TYPE_ENTREE[b.type],
       'Site destination': b.siteDestinationNom ?? '',
@@ -197,7 +197,7 @@ export class StockV2ExportService {
 
   exporterBonsSortie(bons: BonSortie[]): void {
     const rows = bons.map(b => ({
-      Référence: b.reference ?? '',
+      Référence: b.libelleNumero ?? b.reference ?? '',
       Date: this.formatDate(b.date),
       Type: LIBELLES_TYPE_SORTIE[b.type],
       'Site source': b.siteSourceNom ?? '',

@@ -10,6 +10,12 @@
  * corriger et le renvoyer dans le circuit. L'historique du cycle refusé est
  * conservé. Les bons d'entrée, eux, restent terminaux sur un refus.
  *
+ * Refonte V3 (lot 1 / 1b) : un bon ne se supprime plus. Un brouillon s'**abandonne**
+ * (BROUILLON → ABANDONNE, conservé) ; un bon EFFECTIF s'**annule** avec un motif
+ * (EFFECTIF → ANNULE, super-admin) et le serveur passe les mouvements inverses. Le numéro
+ * (`reference`) n'est attribué qu'à la validation : il est nul en brouillon, et
+ * `libelleNumero` donne toujours un libellé affichable (`BROUILLON-xxxxxx` sinon).
+ *
  * Aucun mouvement de stock 7.3 n'est généré tant que le bon n'est pas passé
  * EFFECTIF (déclenché côté serveur à la validation). L'auteur de chaque action
  * est déduit du JWT côté serveur et dénormalisé dans l'historique.
@@ -21,7 +27,9 @@ export type StatutBon =
   | 'SOUMIS'
   | 'VALIDE'
   | 'EFFECTIF'
-  | 'REFUSE';
+  | 'REFUSE'
+  | 'ANNULE'      // bon EFFECTIF annulé (mouvements inverses passés), conservé
+  | 'ABANDONNE';  // brouillon abandonné, conservé
 
 /** Action tracée dans l'historique du workflow. */
 export type ActionWorkflow =
@@ -31,7 +39,32 @@ export type ActionWorkflow =
   | 'VALIDATION'
   | 'REFUS'
   | 'REPRISE'
-  | 'EFFECTIF';
+  | 'EFFECTIF'
+  | 'ANNULATION'
+  | 'ABANDON';
+
+/** Statuts terminaux qui ne sont plus dans le circuit de validation. */
+export const STATUTS_BON_CLOS: readonly StatutBon[] = ['ANNULE', 'ABANDONNE'];
+
+/** Auteur d'une action de pièce : identifiant de compte + nom figé au moment de l'action. */
+export interface AuteurInstantane {
+  compteId?: string;
+  nom?: string;
+}
+
+/** Bloc d'annulation d'une pièce validée (bon EFFECTIF, inventaire clôturé). */
+export interface AnnulationPiece {
+  par?: AuteurInstantane;
+  le?: string;              // ISO complet
+  motif: string;
+  pieceCorrectiveId?: string;
+}
+
+/** Bloc d'abandon d'un brouillon. */
+export interface AbandonPiece {
+  par?: AuteurInstantane;
+  le?: string;              // ISO complet
+}
 
 /** Sens d'un bon, utilisé par le tableau de workflow unifié. */
 export type SensBon = 'ENTREE' | 'SORTIE';
@@ -55,10 +88,10 @@ export interface DecisionWorkflowPayload {
  * ciblée vers le validateur Responsable Achats).
  */
 export interface NotificationValidationStock {
-  type: 'BON_SOUMIS' | 'BON_VALIDE' | 'BON_REFUSE' | 'BON_EFFECTIF' | 'INFO';
+  type: 'BON_SOUMIS' | 'BON_VALIDE' | 'BON_REFUSE' | 'BON_EFFECTIF' | 'BON_ANNULE' | 'INFO';
   sens: SensBon;
   bonId: string;
-  reference: string;
+  reference: string | null;
   titre: string;
   message: string;
   dateEmission: string;
@@ -70,7 +103,8 @@ export interface NotificationValidationStock {
  */
 export interface BonWorkflow {
   id: string;
-  reference: string;
+  reference: string | null;  // nul en brouillon (numéro attribué à la validation)
+  libelleNumero?: string;    // numéro, ou BROUILLON-xxxxxx
   sens: SensBon;
   statut: StatutBon;
   date: string;
@@ -83,4 +117,6 @@ export interface BonWorkflow {
   nbLignes: number;
   montantTotal?: number;
   motifRefus?: string;
+  annulation?: AnnulationPiece | null;
+  abandon?: AbandonPiece | null;
 }

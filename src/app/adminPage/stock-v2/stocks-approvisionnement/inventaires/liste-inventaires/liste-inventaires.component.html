@@ -75,7 +75,7 @@
             <tbody class="divide-y divide-gray-100">
               @for (inv of inventaires; track trackById($index, inv)) {
                 <tr class="hover:bg-gray-50 transition-colors">
-                  <td class="px-4 py-3 font-mono text-xs text-gray-500">{{ inv.reference || '—' }}</td>
+                  <td class="px-4 py-3 font-mono text-xs text-gray-500">{{ inv.libelleNumero || inv.reference || '—' }}</td>
                   <td class="px-4 py-3 font-medium text-gray-800">{{ inv.libelle }}</td>
                   <td class="px-4 py-3 text-gray-600">{{ inv.datePlanifiee | date:'dd/MM/yyyy':'':'fr' }}</td>
                   <td class="px-4 py-3 text-gray-600">{{ inv.siteNom || 'Tous sites' }}</td>
@@ -97,16 +97,16 @@
                           class="p-1.5 rounded-lg text-gray-500 hover:text-amber-600 hover:bg-amber-50 transition-colors">
                           <lucide-icon name="Pencil" [size]="16"></lucide-icon>
                         </a>
-                        <button type="button" (click)="supprimer(inv)" title="Supprimer"
+                        <button type="button" (click)="abandonner(inv)" title="Abandonner le brouillon"
                           class="p-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors">
-                          <lucide-icon name="Trash2" [size]="16"></lucide-icon>
+                          <lucide-icon name="ArchiveX" [size]="16"></lucide-icon>
                         </button>
-                      } @else if (estSuperAdmin) {
+                      } @else if (peutAnnuler(inv)) {
                         <!-- Réservé au super-admin : masqué (et non grisé) pour les autres profils. -->
-                        <button type="button" (click)="supprimerDefinitivement(inv)"
-                          title="Supprimer définitivement (stock rétabli)"
+                        <button type="button" (click)="annuler(inv)"
+                          title="Annuler l'inventaire (stock rétabli)"
                           class="p-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors">
-                          <lucide-icon name="Trash2" [size]="16"></lucide-icon>
+                          <lucide-icon name="CircleX" [size]="16"></lucide-icon>
                         </button>
                       }
                     </div>

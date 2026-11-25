@@ -127,7 +127,7 @@
           <tbody class="divide-y divide-gray-100">
             @for (b of bons; track trackById($index, b)) {
               <tr class="hover:bg-gray-50/60 transition-colors">
-                <td class="px-4 py-3 font-mono text-xs text-gray-700">{{ b.reference ?? '—' }}</td>
+                <td class="px-4 py-3 font-mono text-xs text-gray-700">{{ b.libelleNumero ?? b.reference ?? '—' }}</td>
                 <td class="px-4 py-3 text-gray-600">{{ b.date | date:'dd/MM/yyyy' }}</td>
                 <td class="px-4 py-3">
                   <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold"
@@ -172,17 +172,17 @@
                           <lucide-icon name="Pencil" [size]="16"></lucide-icon>
                         </span>
                       }
-                      <button (click)="supprimer(b)" [disabled]="!perms.peutSupprimer(b)"
-                        [title]="perms.peutSupprimer(b) ? 'Supprimer' : 'Réservé au créateur du bon'"
+                      <button (click)="abandonner(b)" [disabled]="!perms.peutAbandonner(b)"
+                        [title]="perms.peutAbandonner(b) ? 'Abandonner le brouillon' : 'Réservé au créateur du bon'"
                         class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-400 disabled:hover:bg-transparent transition-colors">
-                        <lucide-icon name="Trash2" [size]="16"></lucide-icon>
+                        <lucide-icon name="ArchiveX" [size]="16"></lucide-icon>
                       </button>
                     }
-                    @if (perms.peutSupprimerDefinitivement(b)) {
+                    @if (perms.peutAnnuler(b)) {
                       <!-- Réservé au super-admin : masqué ailleurs, comme les autres actions de rôle. -->
-                      <button (click)="supprimerDefinitivement(b)" title="Supprimer définitivement (stock rétabli)"
+                      <button (click)="annuler(b)" title="Annuler le bon (stock rétabli)"
                         class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors">
-                        <lucide-icon name="Trash2" [size]="16"></lucide-icon>
+                        <lucide-icon name="CircleX" [size]="16"></lucide-icon>
                       </button>
                     }
                     @if (perms.peutReprendre(b)) {

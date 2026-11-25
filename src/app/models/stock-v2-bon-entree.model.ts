@@ -7,7 +7,12 @@
  */
 
 import { UniteStock } from './stock-v2-produit.model';
-import { StatutBon, HistoriqueWorkflow } from './stock-v2-workflow.model';
+import {
+  AbandonPiece,
+  AnnulationPiece,
+  HistoriqueWorkflow,
+  StatutBon,
+} from './stock-v2-workflow.model';
 
 /** Catégorisation stricte des entrées (enum figé — cf. stock.constants.ts). */
 export type TypeEntree =
@@ -27,7 +32,8 @@ export interface LigneBonEntree {
 
 export interface BonEntree {
   id?: string;
-  reference?: string;            // BE-AAAAMMJJ-XXX (auto serveur)
+  reference?: string | null;     // BE-2026-0001, attribué à la validation (nul en brouillon)
+  libelleNumero?: string;        // numéro, ou BROUILLON-xxxxxx : à afficher
   type: TypeEntree;
   date: string;                  // ISO yyyy-MM-dd
   siteDestinationId: string;     // site qui reçoit
@@ -43,6 +49,8 @@ export interface BonEntree {
   commentaire?: string;          // note libre du bon
   motifRefus?: string;           // renseigné si REFUSE
   historique?: HistoriqueWorkflow[];
+  annulation?: AnnulationPiece | null;
+  abandon?: AbandonPiece | null;
   montantTotal?: number;         // dénormalisé
   createdAt?: string;
   updatedAt?: string;

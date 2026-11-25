@@ -150,7 +150,7 @@ export class TableauWorkflowComponent implements OnInit, OnDestroy {
     this.dialog.open(ConfirmDialogComponent, {
       width: '460px',
       data: {
-        message: `Valider le bon « ${b.reference} » ? Cette action génère les mouvements de stock et est irréversible.`,
+        message: `Valider le bon « ${b.libelleNumero ?? b.reference} » ? Cette action génère les mouvements de stock et est irréversible.`,
         confirmLabel: 'Valider',
         confirmColor: 'primary',
       },
@@ -171,7 +171,7 @@ export class TableauWorkflowComponent implements OnInit, OnDestroy {
     this.dialog.open(ConfirmDialogComponent, {
       width: '460px',
       data: {
-        message: `Reprendre le bon « ${b.reference} » ? Il repassera en brouillon pour correction, puis devra être soumis à nouveau.`,
+        message: `Reprendre le bon « ${b.libelleNumero ?? b.reference} » ? Il repassera en brouillon pour correction, puis devra être soumis à nouveau.`,
         confirmLabel: 'Reprendre',
         confirmColor: 'primary',
       },

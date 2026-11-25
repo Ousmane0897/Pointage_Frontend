@@ -13,21 +13,23 @@ import {
 import { LucideAngularModule } from 'lucide-angular';
 
 /**
- * Suppression définitive d'un document de stock déjà engagé (inventaire clôturé, bon effectif) —
- * réservée au super-administrateur.
+ * Annulation d'une pièce de stock validée (bon EFFECTIF, inventaire clôturé) — réservée au
+ * super-administrateur (refonte V3, lot 1 / 1b ; remplace la suppression définitive).
  *
- * Le `ConfirmDialogComponent` habituel ne convient pas : le motif est obligatoire et journalisé
- * côté serveur, il faut donc le saisir ici. Renvoie `{ motif }` ou `null` si l'utilisateur renonce.
+ * Rien n'est supprimé : la pièce reste consultable au statut ANNULE, avec l'auteur, la date et le
+ * motif, et le serveur passe des mouvements inverses qui rétablissent le stock dans la même
+ * opération. Le motif est obligatoire (`MOTIF_ANNULATION_MIN` caractères, même règle que le
+ * serveur). Renvoie `{ motif }` ou `null` si l'utilisateur renonce.
  */
-export interface SuppressionDefinitiveDialogResult {
+export interface AnnulationPieceDialogResult {
   motif: string;
 }
 
-export interface SuppressionDefinitiveDialogData {
-  /** Ex. « Supprimer l'inventaire clôturé », « Supprimer le bon de sortie ». */
+export interface AnnulationPieceDialogData {
+  /** Ex. « Annuler le bon de sortie », « Annuler l'inventaire ». */
   titre: string;
-  /** Référence du document, affichée telle quelle. */
-  reference?: string;
+  /** Numéro ou libellé de la pièce, affiché tel quel. */
+  reference?: string | null;
   /** Effet stock annoncé à l'utilisateur (il n'est pas devinable depuis l'écran). */
   effetStock?: string;
   /**
@@ -37,11 +39,11 @@ export interface SuppressionDefinitiveDialogData {
   avertissementCump?: boolean;
 }
 
-/** Longueur minimale du motif — le serveur applique la même règle. */
-const MOTIF_MIN_LENGTH = 10;
+/** Longueur minimale du motif, espaces de bord exclus — le serveur applique la même règle (400). */
+export const MOTIF_ANNULATION_MIN = 10;
 
 @Component({
-  selector: 'app-suppression-definitive-dialog',
+  selector: 'app-annulation-piece-dialog',
   standalone: true,
   imports: [
     CommonModule,
@@ -52,13 +54,13 @@ const MOTIF_MIN_LENGTH = 10;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 mat-dialog-title class="flex items-center gap-2 text-lg font-semibold text-slate-900">
-      <lucide-icon name="TriangleAlert" class="h-5 w-5 text-red-600"></lucide-icon>
+      <lucide-icon name="CircleX" class="h-5 w-5 text-red-600"></lucide-icon>
       {{ data.titre }}
     </h2>
     <div mat-dialog-content class="space-y-3 pt-2">
       <div *ngIf="data.reference"
            class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
-        Document : <span class="font-mono font-medium text-slate-900">{{ data.reference }}</span>
+        Pièce : <span class="font-mono font-medium text-slate-900">{{ data.reference }}</span>
       </div>
 
       <ul class="space-y-1.5 text-sm text-slate-600">
@@ -67,8 +69,8 @@ const MOTIF_MIN_LENGTH = 10;
           <span>{{ data.effetStock }}</span>
         </li>
         <li class="flex items-start gap-2">
-          <lucide-icon name="Trash2" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400"></lucide-icon>
-          <span>Le document et ses mouvements de stock sont <span class="font-medium text-slate-900">définitivement effacés</span>.</span>
+          <lucide-icon name="Archive" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400"></lucide-icon>
+          <span>La pièce <span class="font-medium text-slate-900">reste consultable</span> au statut « Annulé », avec ses mouvements d'origine et leurs mouvements inverses.</span>
         </li>
         <li *ngIf="data.avertissementCump" class="flex items-start gap-2">
           <lucide-icon name="TriangleAlert" class="mt-0.5 h-4 w-4 shrink-0 text-amber-500"></lucide-icon>
@@ -76,16 +78,16 @@ const MOTIF_MIN_LENGTH = 10;
         </li>
         <li class="flex items-start gap-2">
           <lucide-icon name="FileText" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400"></lucide-icon>
-          <span>L'opération est journalisée (auteur, date, motif).</span>
+          <span>L'annulation est tracée (auteur, date, motif) et ne peut pas être défaite.</span>
         </li>
       </ul>
 
       <div>
         <label class="mb-1 block text-sm font-medium text-slate-700">
-          Motif de la suppression <span class="text-red-500">*</span>
+          Motif de l'annulation <span class="text-red-500">*</span>
         </label>
         <textarea [formControl]="motifCtrl" rows="3"
-                  placeholder="Expliquez pourquoi ce document doit être supprimé…"
+                  placeholder="Expliquez pourquoi cette pièce est annulée…"
                   class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"></textarea>
         <p *ngIf="motifCtrl.touched && motifCtrl.invalid" class="mt-1 text-xs text-red-600">
           Le motif est obligatoire ({{ MOTIF_MIN_LENGTH }} caractères minimum).
@@ -99,27 +101,30 @@ const MOTIF_MIN_LENGTH = 10;
       </button>
       <button type="button" (click)="confirmer()" [disabled]="motifCtrl.invalid"
               class="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50">
-        <lucide-icon name="Trash2" class="h-4 w-4"></lucide-icon>
-        Supprimer définitivement
+        <lucide-icon name="CircleX" class="h-4 w-4"></lucide-icon>
+        Annuler la pièce
       </button>
     </div>
   `,
 })
-export class SuppressionDefinitiveDialogComponent {
+export class AnnulationPieceDialogComponent {
 
-  readonly MOTIF_MIN_LENGTH = MOTIF_MIN_LENGTH;
+  readonly MOTIF_MIN_LENGTH = MOTIF_ANNULATION_MIN;
 
   motifCtrl = new FormControl<string>('', {
     nonNullable: true,
-    validators: [Validators.required, Validators.minLength(MOTIF_MIN_LENGTH)],
+    validators: [
+      Validators.required,
+      (c) => ((c.value ?? '') as string).trim().length >= MOTIF_ANNULATION_MIN ? null : { motifCourt: true },
+    ],
   });
 
   constructor(
     public dialogRef: MatDialogRef<
-      SuppressionDefinitiveDialogComponent,
-      SuppressionDefinitiveDialogResult | null
+      AnnulationPieceDialogComponent,
+      AnnulationPieceDialogResult | null
     >,
-    @Inject(MAT_DIALOG_DATA) public data: SuppressionDefinitiveDialogData,
+    @Inject(MAT_DIALOG_DATA) public data: AnnulationPieceDialogData,
   ) {}
 
   fermer(): void {

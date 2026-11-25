@@ -10,7 +10,7 @@
       <lucide-icon name="FileOutput" [size]="22"></lucide-icon>
     </div>
     <div class="flex-1 min-w-0">
-      <h1 class="text-xl font-bold text-gray-800 font-mono">{{ bon?.reference ?? 'Bon de sortie' }}</h1>
+      <h1 class="text-xl font-bold text-gray-800 font-mono">{{ bon?.libelleNumero ?? bon?.reference ?? 'Bon de sortie' }}</h1>
       <p class="text-sm text-gray-500">Bon de sortie numérique</p>
     </div>
   </div>
@@ -56,6 +56,13 @@
               Soumettre
             </button>
           }
+          @if (perms.peutAbandonner(bon)) {
+            <button (click)="abandonner()" [disabled]="action"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 disabled:opacity-50 transition-colors">
+              <lucide-icon name="ArchiveX" [size]="16"></lucide-icon>
+              Abandonner
+            </button>
+          }
         }
         @if (perms.peutReprendre(bon)) {
           <button (click)="reprendre()" [disabled]="action"
@@ -64,12 +71,12 @@
             Reprendre
           </button>
         }
-        @if (perms.peutSupprimerDefinitivement(bon)) {
+        @if (perms.peutAnnuler(bon)) {
           <!-- Réservé au super-admin : masqué ailleurs. -->
-          <button (click)="supprimerDefinitivement()" [disabled]="action"
+          <button (click)="annuler()" [disabled]="action"
             class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 disabled:opacity-50 transition-colors">
-            <lucide-icon name="Trash2" [size]="16"></lucide-icon>
-            Supprimer définitivement
+            <lucide-icon name="CircleX" [size]="16"></lucide-icon>
+            Annuler le bon
           </button>
         }
         @if (bon.statut === 'SOUMIS' && perms.peutValider()) {
@@ -86,6 +93,8 @@
         }
       </div>
     </div>
+
+    <app-bandeau-piece-close [annulation]="bon.annulation" [abandon]="bon.abandon"></app-bandeau-piece-close>
 
     <!-- Le motif reste affiché après reprise (statut redevenu BROUILLON) : c'est au moment
          de corriger que le créateur en a le plus besoin. -->

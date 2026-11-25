@@ -11,7 +11,12 @@
  */
 
 import { UniteStock } from './stock-v2-produit.model';
-import { StatutBon, HistoriqueWorkflow } from './stock-v2-workflow.model';
+import {
+  AbandonPiece,
+  AnnulationPiece,
+  HistoriqueWorkflow,
+  StatutBon,
+} from './stock-v2-workflow.model';
 
 /** Catégorisation stricte des sorties (enum figé — cf. stock.constants.ts). */
 export type TypeSortie =
@@ -54,7 +59,8 @@ export interface LigneBonSortie {
 
 export interface BonSortie {
   id?: string;
-  reference?: string;            // BS-AAAAMMJJ-XXX (auto serveur)
+  reference?: string | null;     // BS-2026-0001, attribué à la validation (nul en brouillon)
+  libelleNumero?: string;        // numéro, ou BROUILLON-xxxxxx : à afficher
   type: TypeSortie;
   date: string;                  // ISO yyyy-MM-dd
   // Site d'imputation de la sortie. Absent ⇒ site HORS RÉFÉRENTIEL (chantier, prestation
@@ -83,6 +89,8 @@ export interface BonSortie {
   commentaire?: string;          // note libre du bon
   motifRefus?: string;           // renseigné si REFUSE
   historique?: HistoriqueWorkflow[];
+  annulation?: AnnulationPiece | null;
+  abandon?: AbandonPiece | null;
   montantTotal?: number;         // dénormalisé
   createdAt?: string;
   updatedAt?: string;
