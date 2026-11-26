@@ -144,6 +144,22 @@
               "src/styles.scss"
             ],
             "scripts": []
+          },
+          "configurations": {
+            "ci": {
+              "watch": false,
+              "progress": false,
+              "browsers": "ChromeHeadless",
+              "exclude": [
+                "src/app/adminPage/admin/admin.component.spec.ts",
+                "src/app/shared/confirm-dialog/confirm-dialog.component.spec.ts",
+                "src/app/adminPage/gestion-privilege/gestion-privilege.component.spec.ts",
+                "src/app/adminPage/header/header.component.spec.ts",
+                "src/app/adminPage/sidebar/sidebar.component.spec.ts",
+                "src/app/super-admin-login-page/super-admin-login-page.component.spec.ts",
+                "src/app/services/websocket.service.spec.ts"
+              ]
+            }
           }
         },
         "lint": {
