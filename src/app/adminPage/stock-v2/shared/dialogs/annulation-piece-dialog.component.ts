@@ -83,10 +83,10 @@ export const MOTIF_ANNULATION_MIN = 10;
       </ul>
 
       <div>
-        <label class="mb-1 block text-sm font-medium text-slate-700">
+        <label for="annulation-piece-dialog-motifCtrl" class="mb-1 block text-sm font-medium text-slate-700">
           Motif de l'annulation <span class="text-red-500">*</span>
         </label>
-        <textarea data-testid="annulation-motif" [formControl]="motifCtrl" rows="3"
+        <textarea id="annulation-piece-dialog-motifCtrl" data-testid="annulation-motif" [formControl]="motifCtrl" rows="3"
                   placeholder="Expliquez pourquoi cette pièce est annulée…"
                   class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"></textarea>
         <p data-testid="annulation-motif-erreur" *ngIf="motifCtrl.touched && motifCtrl.invalid" class="mt-1 text-xs text-red-600">
