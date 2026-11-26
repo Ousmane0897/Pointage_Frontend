@@ -13,6 +13,16 @@ npm run build
 
 # Run tests (Karma + Jasmine)
 npm test
+npm run test:ci          # Chrome headless, sans les 7 suites déjà cassées (angular.json, test.configurations.ci)
+
+# Lint (angular-eslint) : avertissements sur l'existant ; fichiers modifiés depuis refonte/v3 en strict
+npm run lint
+npm run lint:modifies
+
+# Essais de bout en bout (Playwright, backend + front réels, base cleanic_e2e) — docs/tests/e2e.md
+npm run e2e
+npm run e2e -- parcours/bon-entree.spec.ts   # un seul parcours
+npm run e2e:rapport                          # rapport HTML du dernier lancement
 
 # Watch mode build
 npm run watch
@@ -21,7 +31,12 @@ npm run watch
 docker-compose up
 ```
 
-No dedicated lint script is configured; TypeScript strict mode (`tsconfig.json`) acts as the primary static check.
+### Règles de la refonte V3 (sous-branche `refonte/v3-outillage`, 2026-11)
+
+- **Toute sous-branche qui modifie un écran ajoute ou met à jour ses parcours e2e ; `npm run e2e` est vert avant de déclarer une sous-branche terminée.** Sélecteurs : attributs `data-testid` (jamais les textes ni les classes CSS) ; chaque parcours crée ses propres données ; aucune attente fixe. Mode d'emploi : `docs/tests/e2e.md`.
+- **`npm run lint` sans erreur sur les fichiers modifiés** : `npm run lint:modifies` (règles à leur vraie sévérité, `--max-warnings 0`) doit être vert ; un fichier touché est rendu entièrement propre. `npm run lint` (tout le code) reste en avertissements sur l'existant (896 au départ).
+- **gitleaks actif : aucun secret dans un commit.** Hook local : `git config core.hooksPath .githooks` (une fois par clone ; gitleaks installé par `winget install Gitleaks.Gitleaks`) ; même analyse en CI (`.github/workflows/ci-refonte.yml`).
+- CI GitHub Actions sur `refonte/v3` et `refonte/v3-**` : `ng build`, `npm run test:ci`, lint, gitleaks. Les e2e restent locaux.
 
 ## Architecture Overview
 
