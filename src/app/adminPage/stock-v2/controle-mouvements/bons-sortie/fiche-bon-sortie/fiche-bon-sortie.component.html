@@ -10,7 +10,7 @@
       <lucide-icon name="FileOutput" [size]="22"></lucide-icon>
     </div>
     <div class="flex-1 min-w-0">
-      <h1 class="text-xl font-bold text-gray-800 font-mono">{{ bon?.libelleNumero ?? bon?.reference ?? 'Bon de sortie' }}</h1>
+      <h1 data-testid="piece-numero" class="text-xl font-bold text-gray-800 font-mono">{{ bon?.libelleNumero ?? bon?.reference ?? 'Bon de sortie' }}</h1>
       <p class="text-sm text-gray-500">Bon de sortie numérique</p>
     </div>
   </div>
@@ -25,7 +25,7 @@
     <!-- Bandeau statut + actions -->
     <div class="bg-white rounded-xl border border-gray-100 p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold"
+        <span data-testid="piece-statut" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold"
           [ngClass]="[COULEURS_STATUT_BON[bon.statut].bg, COULEURS_STATUT_BON[bon.statut].text]">
           <span class="w-2 h-2 rounded-full" [ngClass]="COULEURS_STATUT_BON[bon.statut].dot"></span>
           {{ LIBELLES_STATUT_BON[bon.statut] }}
@@ -50,14 +50,14 @@
             </a>
           }
           @if (perms.peutSoumettreBon(bon)) {
-            <button (click)="soumettre()" [disabled]="action"
+            <button data-testid="bon-soumettre" (click)="soumettre()" [disabled]="action"
               class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 text-white text-sm font-medium hover:bg-amber-600 disabled:opacity-50 transition-colors">
               <lucide-icon name="Send" [size]="16"></lucide-icon>
               Soumettre
             </button>
           }
           @if (perms.peutAbandonner(bon)) {
-            <button (click)="abandonner()" [disabled]="action"
+            <button data-testid="bon-abandonner" (click)="abandonner()" [disabled]="action"
               class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 disabled:opacity-50 transition-colors">
               <lucide-icon name="ArchiveX" [size]="16"></lucide-icon>
               Abandonner
@@ -73,7 +73,7 @@
         }
         @if (perms.peutAnnuler(bon)) {
           <!-- Réservé au super-admin : masqué ailleurs. -->
-          <button (click)="annuler()" [disabled]="action"
+          <button data-testid="bon-annuler" (click)="annuler()" [disabled]="action"
             class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 disabled:opacity-50 transition-colors">
             <lucide-icon name="CircleX" [size]="16"></lucide-icon>
             Annuler le bon
@@ -85,7 +85,7 @@
             <lucide-icon name="CircleX" [size]="16"></lucide-icon>
             Refuser
           </button>
-          <button (click)="valider()" [disabled]="action"
+          <button data-testid="bon-valider" (click)="valider()" [disabled]="action"
             class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-700 disabled:opacity-50 transition-colors">
             <lucide-icon name="CircleCheck" [size]="16"></lucide-icon>
             Valider

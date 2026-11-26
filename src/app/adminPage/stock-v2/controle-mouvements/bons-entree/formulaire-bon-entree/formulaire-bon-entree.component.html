@@ -43,7 +43,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-500 mb-1">Site destination <span class="text-red-500">*</span></label>
-            <app-selecteur-site formControlName="siteDestinationId"></app-selecteur-site>
+            <app-selecteur-site data-testid="bon-site" formControlName="siteDestinationId"></app-selecteur-site>
             @if (f['siteDestinationId'].touched && f['siteDestinationId'].invalid) {
               <p class="text-xs text-red-600 mt-1">Site requis.</p>
             }
@@ -84,7 +84,7 @@
           class="px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
           Annuler
         </button>
-        <button type="submit" [disabled]="submitting"
+        <button data-testid="bon-enregistrer" type="submit" [disabled]="submitting"
           class="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors">
           @if (submitting) { <lucide-icon name="Loader2" [size]="16" class="animate-spin"></lucide-icon> }
           @else { <lucide-icon name="Save" [size]="16"></lucide-icon> }

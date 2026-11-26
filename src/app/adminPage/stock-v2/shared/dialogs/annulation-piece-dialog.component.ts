@@ -86,20 +86,20 @@ export const MOTIF_ANNULATION_MIN = 10;
         <label class="mb-1 block text-sm font-medium text-slate-700">
           Motif de l'annulation <span class="text-red-500">*</span>
         </label>
-        <textarea [formControl]="motifCtrl" rows="3"
+        <textarea data-testid="annulation-motif" [formControl]="motifCtrl" rows="3"
                   placeholder="Expliquez pourquoi cette pièce est annulée…"
                   class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"></textarea>
-        <p *ngIf="motifCtrl.touched && motifCtrl.invalid" class="mt-1 text-xs text-red-600">
+        <p data-testid="annulation-motif-erreur" *ngIf="motifCtrl.touched && motifCtrl.invalid" class="mt-1 text-xs text-red-600">
           Le motif est obligatoire ({{ MOTIF_MIN_LENGTH }} caractères minimum).
         </p>
       </div>
     </div>
     <div mat-dialog-actions class="justify-end gap-2">
-      <button type="button" (click)="fermer()"
+      <button data-testid="annulation-retour" type="button" (click)="fermer()"
               class="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
         Retour
       </button>
-      <button type="button" (click)="confirmer()" [disabled]="motifCtrl.invalid"
+      <button data-testid="annulation-confirmer" type="button" (click)="confirmer()" [disabled]="motifCtrl.invalid"
               class="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50">
         <lucide-icon name="CircleX" class="h-4 w-4"></lucide-icon>
         Annuler la pièce

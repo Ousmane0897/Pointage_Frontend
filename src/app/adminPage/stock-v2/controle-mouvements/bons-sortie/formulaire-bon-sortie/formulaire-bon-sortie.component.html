@@ -62,7 +62,7 @@
                 </p>
               }
             } @else {
-              <app-selecteur-site formControlName="siteSourceId"></app-selecteur-site>
+              <app-selecteur-site data-testid="bon-site" formControlName="siteSourceId"></app-selecteur-site>
               @if (f['siteSourceId'].touched && f['siteSourceId'].invalid) {
                 <p class="text-xs text-red-600 mt-1">Site requis.</p>
               }
@@ -127,7 +127,7 @@
           @for (t of TYPES_DESTINATAIRE; track t) {
             <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer text-sm transition-colors"
               [ngClass]="destType === t ? 'border-indigo-400 bg-indigo-50 text-indigo-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50'">
-              <input type="radio" formControlName="destType" [value]="t" class="accent-indigo-600">
+              <input [attr.data-testid]="'bon-destinataire-' + t" type="radio" formControlName="destType" [value]="t" class="accent-indigo-600">
               {{ LIBELLES_TYPE_DESTINATAIRE[t] }}
             </label>
           }
@@ -144,7 +144,7 @@
             <p class="text-xs text-red-600 mt-1">Agent requis.</p>
           }
         } @else {
-          <input type="text" formControlName="destClientNom" placeholder="Nom du client externe"
+          <input data-testid="bon-destinataire-client" type="text" formControlName="destClientNom" placeholder="Nom du client externe"
             class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
           @if (f['destClientNom'].touched && f['destClientNom'].invalid) {
             <p class="text-xs text-red-600 mt-1">Nom du client requis.</p>
@@ -178,7 +178,7 @@
           class="px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
           Annuler
         </button>
-        <button type="submit" [disabled]="submitting"
+        <button data-testid="bon-enregistrer" type="submit" [disabled]="submitting"
           class="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors">
           @if (submitting) { <lucide-icon name="Loader2" [size]="16" class="animate-spin"></lucide-icon> }
           @else { <lucide-icon name="Save" [size]="16"></lucide-icon> }

@@ -56,6 +56,7 @@
 
   <!-- ADMIN FLOATING BUTTON -->
   <button
+    data-testid="accueil-admin"
     (click)="toggleForm()"
     class="fixed bottom-6 right-6
            w-16 h-16 rounded-full
@@ -112,6 +113,7 @@
 
         <!-- EMAIL -->
         <input
+          data-testid="connexion-email"
           type="email"
           placeholder="Entrez votre adresse mail"
           formControlName="email"
@@ -131,6 +133,7 @@
           <input
             [type]="showPassword ? 'text' : 'password'"
             placeholder="Entrez votre mot de passe"
+            data-testid="connexion-mot-de-passe"
             formControlName="password"
             class="w-full p-3 border border-gray-300 rounded
                    focus:outline-none focus:ring-2 focus:ring-amber-500"
@@ -155,6 +158,7 @@
 
         <!-- LOGIN -->
         <button
+          data-testid="connexion-valider"
           type="submit"
           [disabled]="contactForm.invalid"
           class="w-full bg-amber-600 text-white
