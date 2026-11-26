@@ -1,0 +1,8 @@
+# Détection des secrets (gitleaks ≥ 8.25) : règles par défaut de gitleaks.
+# Hook local : .githooks/pre-commit ; CI : .github/workflows/ci-refonte.yml.
+# Historique du front analysé le 26/11/2026 : aucune fuite (voir docs/refonte/outillage.md du backend).
+
+title = "Pointage Cleanic — front"
+
+[extend]
+useDefault = true
