@@ -51,19 +51,20 @@ export class StockV2InventaireService {
     return this.http.put<Inventaire>(`${this.baseUrl}/${id}`, payload);
   }
 
-  supprimer(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  /** Abandonne un brouillon (BROUILLON → ABANDONNE) : l'inventaire est conservé, sans numéro. 409 sinon. */
+  abandonner(id: string): Observable<Inventaire> {
+    return this.http.post<Inventaire>(`${this.baseUrl}/${id}/abandonner`, {});
   }
 
   /**
-   * Supprime un inventaire **quel que soit son statut** — SUPERADMIN uniquement (403 sinon).
+   * Annule un inventaire CLOTURE — SUPERADMIN uniquement (403 sinon), motif ≥ 10 caractères (400).
    *
-   * ⚠ Sur un inventaire CLOTURE, le serveur **contre-passe** les écarts appliqués au stock et
-   * efface les mouvements d'ajustement, puis journalise l'opération avec le motif. POST et non
-   * DELETE : la requête porte un corps.
+   * Rien n'est supprimé : statut ANNULE, bloc `annulation` (auteur, date, motif), et le serveur
+   * passe les mouvements inverses dans la même opération (les écarts appliqués au stock sont contre-passés). 409 si le statut ne s'y
+   * prête pas.
    */
-  supprimerDefinitivement(id: string, motif: string): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/${id}/suppression-definitive`, { motif });
+  annuler(id: string, motif: string): Observable<Inventaire> {
+    return this.http.post<Inventaire>(`${this.baseUrl}/${id}/annuler`, { motif });
   }
 
   // ─── Transitions de workflow ────────────────────────────────────────────

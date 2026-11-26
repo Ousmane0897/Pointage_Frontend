@@ -59,7 +59,7 @@ export class StockV2PdfService {
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    doc.text(`Référence : ${inv.reference ?? '—'}`, 14, 28);
+    doc.text(`Référence : ${inv.libelleNumero ?? inv.reference ?? '—'}`, 14, 28);
     doc.text(`Libellé : ${inv.libelle}`, 14, 34);
     doc.text(`Date planifiée : ${this.formatDate(inv.datePlanifiee)}`, 14, 40);
     doc.text(`Site : ${inv.siteNom ?? 'Tous sites'}`, 14, 46);
@@ -285,7 +285,7 @@ export class StockV2PdfService {
     doc.text("BON D'ENTRÉE", pageWidth / 2, 18, { align: 'center' });
 
     doc.setFontSize(11);
-    doc.text(bon.reference ?? '—', pageWidth / 2, 25, { align: 'center' });
+    doc.text(bon.libelleNumero ?? bon.reference ?? '—', pageWidth / 2, 25, { align: 'center' });
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
@@ -313,7 +313,7 @@ export class StockV2PdfService {
     doc.text('BON DE SORTIE', pageWidth / 2, 18, { align: 'center' });
 
     doc.setFontSize(11);
-    doc.text(bon.reference ?? '—', pageWidth / 2, 25, { align: 'center' });
+    doc.text(bon.libelleNumero ?? bon.reference ?? '—', pageWidth / 2, 25, { align: 'center' });
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');

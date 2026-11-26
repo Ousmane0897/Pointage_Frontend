@@ -2,13 +2,19 @@
  * Modèles des Inventaires — Module Stock v2 / 7.3.
  *
  * Workflow : BROUILLON → COMPTAGE → VALIDATION → CLOTURE.
+ * Refonte V3 (lot 1 / 1b) : plus de suppression. Un brouillon s'abandonne (ABANDONNE), un
+ * inventaire clôturé s'annule avec un motif (ANNULE, super-admin, ajustements contre-passés).
+ * Le numéro (`reference`, INV-2026-0001) n'est attribué qu'à la clôture.
  * L'écart (qtePhysique − qteTheorique) est calculé automatiquement ; une
  * justification devient obligatoire au-delà du seuil paramétrable.
  */
 
 import { UniteStock } from './stock-v2-produit.model';
+import { AbandonPiece, AnnulationPiece } from './stock-v2-workflow.model';
 
-export type StatutInventaire = 'BROUILLON' | 'COMPTAGE' | 'VALIDATION' | 'CLOTURE';
+export type StatutInventaire =
+  | 'BROUILLON' | 'COMPTAGE' | 'VALIDATION' | 'CLOTURE'
+  | 'ANNULE' | 'ABANDONNE';
 
 /** Périmètre de l'inventaire. */
 export type PerimetreInventaire = 'TOUS' | 'CATEGORIE' | 'SELECTION';
@@ -26,7 +32,8 @@ export interface LigneInventaire {
 
 export interface Inventaire {
   id?: string;
-  reference?: string;            // numéro auto généré côté backend
+  reference?: string | null;     // INV-2026-0001, attribué à la clôture (nul avant)
+  libelleNumero?: string;        // numéro, ou BROUILLON-xxxxxx : à afficher
   libelle: string;
   datePlanifiee: string;         // ISO yyyy-MM-dd
   siteId?: string;
@@ -39,6 +46,8 @@ export interface Inventaire {
   responsable?: string;
   dateCloture?: string;
   commentaire?: string;
+  annulation?: AnnulationPiece | null;
+  abandon?: AbandonPiece | null;
   createdAt?: string;
   updatedAt?: string;
 }

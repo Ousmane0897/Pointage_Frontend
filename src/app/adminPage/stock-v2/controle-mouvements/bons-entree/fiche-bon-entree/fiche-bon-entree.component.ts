@@ -20,9 +20,10 @@ import { StockV2PdfService } from '../../../../../services/stock-v2-pdf.service'
 import { ConfirmDialogComponent } from '../../../../confirm-dialog/confirm-dialog.component';
 import { TimelineWorkflowComponent } from '../../shared/timeline-workflow/timeline-workflow.component';
 import {
-  SuppressionDefinitiveDialogComponent,
-  SuppressionDefinitiveDialogResult,
-} from '../../../shared/dialogs/suppression-definitive-dialog.component';
+  AnnulationPieceDialogComponent,
+  AnnulationPieceDialogResult,
+} from '../../../shared/dialogs/annulation-piece-dialog.component';
+import { BandeauPieceCloseComponent } from '../../../shared/bandeau-piece-close.component';
 import { BonEntree } from '../../../../../models/stock-v2-bon-entree.model';
 import {
   LIBELLES_TYPE_ENTREE,
@@ -43,7 +44,8 @@ import {
 @Component({
   selector: 'app-fiche-bon-entree',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, TimelineWorkflowComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, TimelineWorkflowComponent,
+    BandeauPieceCloseComponent],
   templateUrl: './fiche-bon-entree.component.html',
   styleUrl: './fiche-bon-entree.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -135,39 +137,42 @@ export class FicheBonEntreeComponent implements OnInit, OnDestroy {
     });
   }
 
-  /**
-   * Suppression d'un bon déjà engagé — SUPERADMIN seul. Sur un bon EFFECTIF, le serveur retire du
-   * stock la marchandise réceptionnée (422 si elle a déjà été consommée) ; on revient à la liste.
-   */
-  supprimerDefinitivement(): void {
+  /** Abandon du brouillon : le bon est conservé au statut ABANDONNE, sans numéro. */
+  abandonner(): void {
     const bon = this.bon;
-    if (!bon?.id || !this.perms.peutSupprimerDefinitivement(bon)) return;
-    this.dialog.open<SuppressionDefinitiveDialogComponent, unknown, SuppressionDefinitiveDialogResult | null>(
-      SuppressionDefinitiveDialogComponent, {
+    if (!bon?.id || !this.perms.peutAbandonner(bon)) return;
+    this.dialog.open(ConfirmDialogComponent, {
+      width: '440px',
+      data: {
+        message: 'Abandonner ce brouillon ? Il restera consultable au statut « Abandonné » et ne pourra plus être modifié.',
+        confirmLabel: 'Abandonner',
+        confirmColor: 'warn',
+      },
+    }).afterClosed().pipe(takeUntil(this.destroy$)).subscribe(ok => {
+      if (!ok) return;
+      this.executer(this.service.abandonner(bon.id!), 'Brouillon abandonné.');
+    });
+  }
+
+  /**
+   * Annulation du bon EFFECTIF — SUPERADMIN seul, motif obligatoire. Des mouvements inverses sont passés : la marchandise réceptionnée est retirée du stock. La fiche reste
+   * affichée avec le bandeau d'annulation.
+   */
+  annuler(): void {
+    const bon = this.bon;
+    if (!bon?.id || !this.perms.peutAnnuler(bon)) return;
+    this.dialog.open<AnnulationPieceDialogComponent, unknown, AnnulationPieceDialogResult | null>(
+      AnnulationPieceDialogComponent, {
         width: '480px',
         data: {
-          titre: "Supprimer le bon d'entrée",
-          reference: bon.reference,
-          effetStock: bon.statut === 'EFFECTIF'
-            ? 'Les mouvements d’entrée sont contre-passés : la marchandise réceptionnée est retirée du site de destination.'
-            : 'Ce bon n’a pas encore mouvementé le stock : aucune quantité ne sera modifiée.',
-          avertissementCump: bon.statut === 'EFFECTIF',
+          titre: "Annuler le bon d'entrée",
+          reference: bon.libelleNumero ?? bon.reference,
+          effetStock: 'Des mouvements inverses sont passés : la marchandise réceptionnée est retirée du stock.',
+          avertissementCump: true,
         },
       }).afterClosed().pipe(takeUntil(this.destroy$)).subscribe(res => {
         if (!res) return;
-        this.action = true;
-        this.service.supprimerDefinitivement(bon.id!, res.motif)
-          .pipe(finalize(() => { this.action = false; this.cdr.markForCheck(); }), takeUntil(this.destroy$))
-          .subscribe({
-            next: () => {
-              this.toastr.success('Bon supprimé et stock rétabli.');
-              this.router.navigate(['/admin/stock-v2/controle-mouvements/bons-entree']);
-            },
-            error: err => {
-              if (err?.status === 403) this.toastr.error('Action non autorisée pour votre profil.');
-              else this.toastr.error(err?.error?.message ?? 'Suppression impossible.');
-            },
-          });
+        this.executer(this.service.annuler(bon.id!, res.motif), 'Bon annulé et stock rétabli.');
       });
   }
 

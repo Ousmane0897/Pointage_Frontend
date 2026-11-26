@@ -18,9 +18,9 @@ import { StockV2InventaireService } from '../../../../../services/stock-v2-inven
 import { LoginService } from '../../../../../services/login.service';
 import { ROLE_SUPERADMIN } from '../../../../../constants/roles.constants';
 import {
-  SuppressionDefinitiveDialogComponent,
-  SuppressionDefinitiveDialogResult,
-} from '../../../shared/dialogs/suppression-definitive-dialog.component';
+  AnnulationPieceDialogComponent,
+  AnnulationPieceDialogResult,
+} from '../../../shared/dialogs/annulation-piece-dialog.component';
 import {
   Inventaire,
   FiltreInventaire,
@@ -30,7 +30,7 @@ import { ConfirmDialogComponent } from '../../../../confirm-dialog/confirm-dialo
 import {
   LIBELLES_STATUT_INVENTAIRE,
   COULEURS_STATUT_INVENTAIRE,
-  ORDRE_STATUTS_INVENTAIRE,
+  STATUTS_FILTRE_INVENTAIRE,
   PARAMETRES_STOCK,
 } from '../../../../../constants/stock.constants';
 
@@ -57,10 +57,10 @@ export class ListeInventairesComponent implements OnInit, OnDestroy {
 
   readonly LIBELLES_STATUT_INVENTAIRE = LIBELLES_STATUT_INVENTAIRE;
   readonly COULEURS_STATUT_INVENTAIRE = COULEURS_STATUT_INVENTAIRE;
-  readonly STATUTS = ORDRE_STATUTS_INVENTAIRE;
+  readonly STATUTS = STATUTS_FILTRE_INVENTAIRE;
 
   /**
-   * Seul le super-administrateur supprime un inventaire déjà engagé. Mémorisé (et non exposé en
+   * Seul le super-administrateur annule un inventaire clôturé. Mémorisé (et non exposé en
    * getter) : le composant est en OnPush, un getter relirait le JWT à chaque cycle de rendu.
    */
   readonly estSuperAdmin: boolean;
@@ -113,47 +113,51 @@ export class ListeInventairesComponent implements OnInit, OnDestroy {
   pagePrecedente(): void { if (this.page > 0) { this.page--; this.charger(); } }
   pageSuivante(): void { if (this.page < this.totalPages - 1) { this.page++; this.charger(); } }
 
-  supprimer(inv: Inventaire): void {
+  /** Abandon d'un brouillon : l'inventaire est conservé au statut ABANDONNE, sans numéro. */
+  abandonner(inv: Inventaire): void {
     this.dialog.open(ConfirmDialogComponent, {
       width: '420px',
       data: {
-        message: `Supprimer l'inventaire « ${inv.libelle} » ?\nCette action est irréversible.`,
-        confirmLabel: 'Supprimer',
+        message: `Abandonner l'inventaire « ${inv.libelle} » ?\nIl restera consultable au statut « Abandonné » et ne pourra plus être modifié.`,
+        confirmLabel: 'Abandonner',
         confirmColor: 'warn',
       },
     }).afterClosed().pipe(takeUntil(this.destroy$)).subscribe(ok => {
       if (!ok || !inv.id) return;
-      this.service.supprimer(inv.id).pipe(takeUntil(this.destroy$)).subscribe({
-        next: () => { this.toastr.success('Inventaire supprimé.'); this.charger(); },
-        error: () => this.toastr.error('Suppression impossible.'),
+      this.service.abandonner(inv.id).pipe(takeUntil(this.destroy$)).subscribe({
+        next: () => { this.toastr.success('Inventaire abandonné.'); this.charger(); },
+        error: err => this.toastr.error(err?.error?.message ?? 'Abandon impossible.'),
       });
     });
   }
 
+  /** Annuler un inventaire clôturé : super-admin seul (le serveur refuse les autres, 403). */
+  peutAnnuler(inv: Inventaire): boolean {
+    return this.estSuperAdmin && inv.statut === 'CLOTURE';
+  }
+
   /**
-   * Suppression d'un inventaire déjà engagé (typiquement clôturé) — SUPERADMIN seul.
-   * Le serveur contre-passe les écarts appliqués au stock ; le motif est journalisé.
+   * Annulation d'un inventaire clôturé — SUPERADMIN seul, motif obligatoire. Le serveur passe les
+   * ajustements inverses dans la même opération ; l'inventaire reste consultable (ANNULE).
    */
-  supprimerDefinitivement(inv: Inventaire): void {
-    if (!inv.id || !this.estSuperAdmin) return;
-    this.dialog.open<SuppressionDefinitiveDialogComponent, unknown, SuppressionDefinitiveDialogResult | null>(
-      SuppressionDefinitiveDialogComponent, {
+  annuler(inv: Inventaire): void {
+    if (!inv.id || !this.peutAnnuler(inv)) return;
+    this.dialog.open<AnnulationPieceDialogComponent, unknown, AnnulationPieceDialogResult | null>(
+      AnnulationPieceDialogComponent, {
         width: '480px',
         data: {
-          titre: `Supprimer l'inventaire « ${inv.libelle} »`,
-          reference: inv.reference,
-          effetStock: inv.statut === 'CLOTURE'
-            ? 'Les écarts appliqués à la clôture sont contre-passés : le stock revient à sa valeur d’avant inventaire.'
-            : 'Cet inventaire n’a pas encore touché le stock : aucune quantité ne sera modifiée.',
+          titre: `Annuler l'inventaire « ${inv.libelle} »`,
+          reference: inv.libelleNumero ?? inv.reference,
+          effetStock: 'Des ajustements inverses sont passés : le stock revient à sa valeur d’avant inventaire.',
         },
       }).afterClosed().pipe(takeUntil(this.destroy$)).subscribe(res => {
         if (!res) return;
-        this.service.supprimerDefinitivement(inv.id!, res.motif)
+        this.service.annuler(inv.id!, res.motif)
           .pipe(takeUntil(this.destroy$)).subscribe({
-            next: () => { this.toastr.success('Inventaire supprimé et stock rétabli.'); this.charger(); },
+            next: () => { this.toastr.success('Inventaire annulé et stock rétabli.'); this.charger(); },
             error: err => {
               if (err?.status === 403) this.toastr.error('Action non autorisée pour votre profil.');
-              else this.toastr.error(err?.error?.message ?? 'Suppression impossible.');
+              else this.toastr.error(err?.error?.message ?? 'Annulation impossible.');
             },
           });
       });

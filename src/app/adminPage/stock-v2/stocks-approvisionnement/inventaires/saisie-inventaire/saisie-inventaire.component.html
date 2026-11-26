@@ -13,12 +13,14 @@
       </div>
     } @else if (inventaire) {
 
+      <app-bandeau-piece-close [annulation]="inventaire.annulation" [abandon]="inventaire.abandon"></app-bandeau-piece-close>
+
       <!-- En-tête + stepper -->
       <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-4">
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-5">
           <div>
             <div class="flex items-center gap-2 mb-1">
-              <span class="font-mono text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{{ inventaire.reference || 'Brouillon' }}</span>
+              <span class="font-mono text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{{ inventaire.libelleNumero || inventaire.reference || 'Brouillon' }}</span>
               <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold"
                 [ngClass]="[COULEURS_STATUT_INVENTAIRE[inventaire.statut].bg, COULEURS_STATUT_INVENTAIRE[inventaire.statut].text]">
                 {{ LIBELLES_STATUT_INVENTAIRE[inventaire.statut] }}
@@ -113,13 +115,20 @@
 
       <!-- Barre d'actions selon le statut -->
       <div class="flex items-center justify-end gap-3 mt-4">
-        <!-- Suppression définitive : réservée au super-admin, donc masquée (et non grisée) ailleurs.
-             À gauche des actions de workflow, pour ne pas se placer sous le geste courant. -->
-        @if (estSuperAdmin) {
-          <button type="button" (click)="supprimerDefinitivement()" [disabled]="action"
+        <!-- Abandon (brouillon) et annulation (clôturé, super-admin seul, masquée ailleurs) :
+             à gauche des actions de workflow, pour ne pas se placer sous le geste courant. -->
+        @if (inventaire.statut === 'BROUILLON') {
+          <button type="button" (click)="abandonner()" [disabled]="action"
             class="mr-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-red-600 bg-white border border-red-200 hover:bg-red-50 disabled:opacity-60 transition-colors">
-            <lucide-icon name="Trash2" [size]="16"></lucide-icon>
-            Supprimer définitivement
+            <lucide-icon name="ArchiveX" [size]="16"></lucide-icon>
+            Abandonner
+          </button>
+        }
+        @if (peutAnnuler) {
+          <button type="button" (click)="annuler()" [disabled]="action"
+            class="mr-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-red-600 bg-white border border-red-200 hover:bg-red-50 disabled:opacity-60 transition-colors">
+            <lucide-icon name="CircleX" [size]="16"></lucide-icon>
+            Annuler l'inventaire
           </button>
         }
         @if (inventaire.statut === 'BROUILLON') {

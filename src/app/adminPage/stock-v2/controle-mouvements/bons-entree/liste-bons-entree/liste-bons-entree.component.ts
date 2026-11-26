@@ -19,9 +19,9 @@ import { StockV2BonPermissionsService } from '../../../../../services/stock-v2-b
 import { StockV2ExportService } from '../../../../../services/stock-v2-export.service';
 import { ConfirmDialogComponent } from '../../../../confirm-dialog/confirm-dialog.component';
 import {
-  SuppressionDefinitiveDialogComponent,
-  SuppressionDefinitiveDialogResult,
-} from '../../../shared/dialogs/suppression-definitive-dialog.component';
+  AnnulationPieceDialogComponent,
+  AnnulationPieceDialogResult,
+} from '../../../shared/dialogs/annulation-piece-dialog.component';
 import {
   BonEntree,
   FiltreBonEntree,
@@ -34,7 +34,7 @@ import {
   ORDRE_TYPES_ENTREE,
   LIBELLES_STATUT_BON,
   COULEURS_STATUT_BON,
-  ORDRE_STATUTS_BON,
+  STATUTS_FILTRE_BON,
   PARAMETRES_STOCK,
   DEVISE,
 } from '../../../../../constants/stock.constants';
@@ -74,7 +74,7 @@ export class ListeBonsEntreeComponent implements OnInit, OnDestroy {
   readonly LIBELLES_STATUT_BON = LIBELLES_STATUT_BON;
   readonly COULEURS_STATUT_BON = COULEURS_STATUT_BON;
   readonly TYPES = ORDRE_TYPES_ENTREE;
-  readonly STATUTS = ORDRE_STATUTS_BON;
+  readonly STATUTS = STATUTS_FILTRE_BON;
   readonly DEVISE = DEVISE;
 
   private destroy$ = new Subject<void>();
@@ -141,50 +141,49 @@ export class ListeBonsEntreeComponent implements OnInit, OnDestroy {
 
   estBrouillon(b: BonEntree): boolean { return b.statut === 'BROUILLON'; }
 
-  supprimer(b: BonEntree): void {
+  /** Abandon d'un brouillon : le bon est conservé au statut ABANDONNE, sans numéro. */
+  abandonner(b: BonEntree): void {
     if (!b.id || !this.estBrouillon(b)) return;
     this.dialog.open(ConfirmDialogComponent, {
       width: '420px',
       data: {
-        message: `Supprimer le bon d'entrée « ${b.reference ?? 'brouillon'} » ?\nCette action est irréversible.`,
-        confirmLabel: 'Supprimer',
+        message: `Abandonner le brouillon « ${b.libelleNumero ?? b.reference ?? 'brouillon'} » ?\nIl restera consultable au statut « Abandonné » et ne pourra plus être modifié.`,
+        confirmLabel: 'Abandonner',
         confirmColor: 'warn',
       },
     }).afterClosed().pipe(takeUntil(this.destroy$)).subscribe(ok => {
       if (!ok) return;
-      this.service.supprimer(b.id!).pipe(takeUntil(this.destroy$)).subscribe({
-        next: () => { this.toastr.success('Bon supprimé.'); this.charger(); },
-        error: () => this.toastr.error('Suppression impossible.'),
+      this.service.abandonner(b.id!).pipe(takeUntil(this.destroy$)).subscribe({
+        next: () => { this.toastr.success('Brouillon abandonné.'); this.charger(); },
+        error: err => this.toastr.error(err?.error?.message ?? 'Abandon impossible.'),
       });
     });
   }
 
   /**
-   * Suppression d'un bon déjà engagé — SUPERADMIN seul. Sur un bon EFFECTIF, le serveur retire du
-   * stock la marchandise réceptionnée (422 si elle a déjà été consommée).
+   * Annulation d'un bon EFFECTIF — SUPERADMIN seul, motif obligatoire. Le serveur retire du stock
+   * la marchandise réceptionnée dans la même opération (422 si elle a déjà été consommée).
    */
-  supprimerDefinitivement(b: BonEntree): void {
-    if (!b.id || !this.perms.peutSupprimerDefinitivement(b)) return;
-    this.dialog.open<SuppressionDefinitiveDialogComponent, unknown, SuppressionDefinitiveDialogResult | null>(
-      SuppressionDefinitiveDialogComponent, {
+  annuler(b: BonEntree): void {
+    if (!b.id || !this.perms.peutAnnuler(b)) return;
+    this.dialog.open<AnnulationPieceDialogComponent, unknown, AnnulationPieceDialogResult | null>(
+      AnnulationPieceDialogComponent, {
         width: '480px',
         data: {
-          titre: "Supprimer le bon d'entrée",
-          reference: b.reference,
-          effetStock: b.statut === 'EFFECTIF'
-            ? 'Les mouvements d’entrée sont contre-passés : la marchandise réceptionnée est retirée du site de destination.'
-            : 'Ce bon n’a pas encore mouvementé le stock : aucune quantité ne sera modifiée.',
-          avertissementCump: b.statut === 'EFFECTIF',
+          titre: "Annuler le bon d'entrée",
+          reference: b.libelleNumero ?? b.reference,
+          effetStock: 'Des mouvements inverses sont passés : la marchandise réceptionnée est retirée du stock.',
+          avertissementCump: true,
         },
       }).afterClosed().pipe(takeUntil(this.destroy$)).subscribe(res => {
         if (!res) return;
-        this.service.supprimerDefinitivement(b.id!, res.motif)
+        this.service.annuler(b.id!, res.motif)
           .pipe(takeUntil(this.destroy$)).subscribe({
-            next: () => { this.toastr.success('Bon supprimé et stock rétabli.'); this.charger(); },
+            next: () => { this.toastr.success('Bon annulé et stock rétabli.'); this.charger(); },
             error: err => {
               if (err?.status === 403) this.toastr.error('Action non autorisée pour votre profil.');
               // 422 : la marchandise a déjà été consommée — le message serveur est actionnable.
-              else this.toastr.error(err?.error?.message ?? 'Suppression impossible.');
+              else this.toastr.error(err?.error?.message ?? 'Annulation impossible.');
             },
           });
       });

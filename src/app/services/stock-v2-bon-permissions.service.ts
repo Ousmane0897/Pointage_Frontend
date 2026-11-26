@@ -21,14 +21,18 @@ export interface BonAvecStatut extends BonAvecAuteur {
  *
  * Règles :
  * - créer un bon : tout profil ayant accès au module ;
- * - consulter / modifier / supprimer / reprendre après refus : le créateur du bon uniquement
+ * - consulter / modifier / abandonner un brouillon / reprendre après refus : le créateur du bon
+ *   uniquement
  *   (SUPERADMIN et CONTROLEUR_STOCK ont accès à tous les bons) ;
  * - soumettre *un bon* : les mêmes — le créateur doit pouvoir renvoyer dans le circuit le bon
  *   qu'il vient de corriger, sans quoi la reprise après refus serait un cul-de-sac ;
  * - valider / refuser : SUPERADMIN uniquement ;
- * - supprimer définitivement un bon déjà engagé : SUPERADMIN uniquement — seule règle de ce service
- *   qui vaut aussi pour les **bons d'entrée** (ils n'ont pas de notion de propriété), d'où son usage
- *   depuis les écrans `bons-entree/`.
+ * - annuler un bon EFFECTIF (motif obligatoire, mouvements inverses côté serveur) : SUPERADMIN
+ *   uniquement — seule règle de ce service qui vaut aussi pour les **bons d'entrée** (ils n'ont pas
+ *   de notion de propriété), d'où son usage depuis les écrans `bons-entree/`.
+ *
+ * Refonte V3 (lot 1 / 1b) : un bon ne se supprime plus ; un brouillon s'abandonne, un bon EFFECTIF
+ * s'annule. Les bons ANNULE et ABANDONNE sont clos : aucune action.
  *
  * ⚠ Ces contrôles sont une commodité d'interface : l'autorisation fait foi côté serveur
  * (403 attendu sur les endpoints correspondants).
@@ -80,22 +84,23 @@ export class StockV2BonPermissionsService {
     return !!bon && bon.statut === 'BROUILLON' && this.peutConsulter(bon);
   }
 
-  peutSupprimer(bon: BonAvecStatut | null | undefined): boolean {
+  /** Abandonner un brouillon (BROUILLON → ABANDONNE, conservé) : mêmes règles que la modification. */
+  peutAbandonner(bon: BonAvecStatut | null | undefined): boolean {
     return this.peutModifier(bon);
   }
 
   /**
-   * Supprimer un bon **déjà engagé** (soumis, validé, effectif, refusé) : SUPERADMIN seul.
+   * Annuler un bon **EFFECTIF** (EFFECTIF → ANNULE, motif obligatoire) : SUPERADMIN seul.
    *
-   * Le serveur contre-passe alors les mouvements générés et journalise l'opération. Le prédicat est
-   * **disjoint de `peutSupprimer()`** (qui ne vaut qu'en BROUILLON) : les deux ne peuvent jamais
-   * être vrais ensemble, donc aucun écran ne rend deux boutons de suppression.
+   * Le serveur passe les mouvements inverses et rétablit le stock dans la même opération. Le
+   * prédicat est **disjoint de `peutAbandonner()`** (BROUILLON seulement) : aucun écran ne rend
+   * les deux boutons ensemble. Un bon soumis, validé ou refusé ne s'annule pas (409 serveur).
    *
    * ⚠ Contrairement au reste du service, aucun repli permissif ici : le rôle est porté par le JWT,
    * il est toujours connu.
    */
-  peutSupprimerDefinitivement(bon: BonAvecStatut | null | undefined): boolean {
-    return !!bon?.statut && bon.statut !== 'BROUILLON' && this.estSuperAdmin();
+  peutAnnuler(bon: BonAvecStatut | null | undefined): boolean {
+    return bon?.statut === 'EFFECTIF' && this.estSuperAdmin();
   }
 
   /**

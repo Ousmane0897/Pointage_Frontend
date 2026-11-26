@@ -10,7 +10,7 @@
       <lucide-icon name="FileInput" [size]="22"></lucide-icon>
     </div>
     <div class="flex-1 min-w-0">
-      <h1 class="text-xl font-bold text-gray-800 font-mono">{{ bon?.reference ?? 'Bon d\'entrée' }}</h1>
+      <h1 class="text-xl font-bold text-gray-800 font-mono">{{ bon?.libelleNumero ?? bon?.reference ?? 'Bon d\'entrée' }}</h1>
       <p class="text-sm text-gray-500">Bon d'entrée numérique</p>
     </div>
   </div>
@@ -52,13 +52,18 @@
             <lucide-icon name="Send" [size]="16"></lucide-icon>
             Soumettre
           </button>
-        }
-        @if (perms.peutSupprimerDefinitivement(bon)) {
-          <!-- Réservé au super-admin : masqué ailleurs. -->
-          <button (click)="supprimerDefinitivement()" [disabled]="action"
+          <button (click)="abandonner()" [disabled]="action"
             class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 disabled:opacity-50 transition-colors">
-            <lucide-icon name="Trash2" [size]="16"></lucide-icon>
-            Supprimer définitivement
+            <lucide-icon name="ArchiveX" [size]="16"></lucide-icon>
+            Abandonner
+          </button>
+        }
+        @if (perms.peutAnnuler(bon)) {
+          <!-- Réservé au super-admin : masqué ailleurs. -->
+          <button (click)="annuler()" [disabled]="action"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 disabled:opacity-50 transition-colors">
+            <lucide-icon name="CircleX" [size]="16"></lucide-icon>
+            Annuler le bon
           </button>
         }
         @if (bon.statut === 'SOUMIS') {
@@ -75,6 +80,8 @@
         }
       </div>
     </div>
+
+    <app-bandeau-piece-close [annulation]="bon.annulation" [abandon]="bon.abandon"></app-bandeau-piece-close>
 
     @if (bon.statut === 'REFUSE' && bon.motifRefus) {
       <div class="bg-red-50 border border-red-100 rounded-xl p-4 mb-6 flex items-start gap-3">

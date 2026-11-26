@@ -179,6 +179,8 @@ export const LIBELLES_STATUT_INVENTAIRE: Record<StatutInventaire, string> = {
   COMPTAGE: 'Comptage',
   VALIDATION: 'Validation',
   CLOTURE: 'Clôturé',
+  ANNULE: 'Annulé',
+  ABANDONNE: 'Abandonné',
 };
 
 export const COULEURS_STATUT_INVENTAIRE: Record<StatutInventaire, { bg: string; text: string }> = {
@@ -186,10 +188,18 @@ export const COULEURS_STATUT_INVENTAIRE: Record<StatutInventaire, { bg: string; 
   COMPTAGE:   { bg: 'bg-blue-100',   text: 'text-blue-700' },
   VALIDATION: { bg: 'bg-amber-100',  text: 'text-amber-700' },
   CLOTURE:    { bg: 'bg-green-100',  text: 'text-green-700' },
+  ANNULE:     { bg: 'bg-rose-100',   text: 'text-rose-800' },
+  ABANDONNE:  { bg: 'bg-zinc-100',   text: 'text-zinc-500' },
 };
 
+/** Étapes du workflow d'inventaire (stepper de la saisie). */
 export const ORDRE_STATUTS_INVENTAIRE: StatutInventaire[] = [
   'BROUILLON', 'COMPTAGE', 'VALIDATION', 'CLOTURE',
+];
+
+/** Statuts proposés dans le filtre de la liste : étapes + statuts clos (refonte V3, 1b). */
+export const STATUTS_FILTRE_INVENTAIRE: StatutInventaire[] = [
+  ...ORDRE_STATUTS_INVENTAIRE, 'ANNULE', 'ABANDONNE',
 ];
 
 // ─── Palette graphiques (alignée sur RH / Production Chimie) ─────────────────
@@ -328,6 +338,8 @@ export const LIBELLES_STATUT_BON: Record<StatutBon, string> = {
   VALIDE: 'Validé',
   EFFECTIF: 'Effectif',
   REFUSE: 'Refusé',
+  ANNULE: 'Annulé',
+  ABANDONNE: 'Abandonné',
 };
 
 export const COULEURS_STATUT_BON: Record<StatutBon, { bg: string; text: string; dot: string }> = {
@@ -336,12 +348,20 @@ export const COULEURS_STATUT_BON: Record<StatutBon, { bg: string; text: string; 
   VALIDE:    { bg: 'bg-blue-100',    text: 'text-blue-700',    dot: 'bg-blue-500' },
   EFFECTIF:  { bg: 'bg-green-100',   text: 'text-green-700',   dot: 'bg-green-500' },
   REFUSE:    { bg: 'bg-red-100',     text: 'text-red-700',     dot: 'bg-red-500' },
+  ANNULE:    { bg: 'bg-rose-100',    text: 'text-rose-800',    dot: 'bg-rose-600' },
+  ABANDONNE: { bg: 'bg-zinc-100',    text: 'text-zinc-500',    dot: 'bg-zinc-400' },
 };
 
-/** Ordre d'affichage des colonnes du Kanban de workflow. */
+/**
+ * Ordre d'affichage des colonnes du Kanban de workflow : statuts du circuit seulement. Les bons
+ * annulés ou abandonnés (refonte V3, 1b) sont renvoyés par le serveur mais n'y ont pas de colonne.
+ */
 export const ORDRE_STATUTS_BON: StatutBon[] = [
   'BROUILLON', 'SOUMIS', 'VALIDE', 'EFFECTIF', 'REFUSE',
 ];
+
+/** Statuts proposés dans le filtre des listes de bons : circuit + statuts clos. */
+export const STATUTS_FILTRE_BON: StatutBon[] = [...ORDRE_STATUTS_BON, 'ANNULE', 'ABANDONNE'];
 
 export const LIBELLES_ACTION_WORKFLOW: Record<ActionWorkflow, string> = {
   CREATION: 'Création',
@@ -351,6 +371,8 @@ export const LIBELLES_ACTION_WORKFLOW: Record<ActionWorkflow, string> = {
   REFUS: 'Refus',
   REPRISE: 'Reprise après refus',
   EFFECTIF: 'Mouvement effectif',
+  ANNULATION: 'Annulation',
+  ABANDON: 'Abandon du brouillon',
 };
 
 export const COULEURS_ACTION_WORKFLOW: Record<ActionWorkflow, string> = {
@@ -361,6 +383,8 @@ export const COULEURS_ACTION_WORKFLOW: Record<ActionWorkflow, string> = {
   REFUS: 'bg-red-500',
   REPRISE: 'bg-orange-500',
   EFFECTIF: 'bg-green-500',
+  ANNULATION: 'bg-rose-600',
+  ABANDON: 'bg-zinc-400',
 };
 
 // ─── Plafonds & dotation ────────────────────────────────────────────────────

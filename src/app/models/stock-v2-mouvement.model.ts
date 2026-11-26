@@ -44,9 +44,13 @@ export interface MouvementStock {
   // Un mouvement peut être créé directement (origine DIRECT, comportement 7.3)
   // ou généré par la validation d'un bon (origine BON). Ces champs sont
   // renseignés côté serveur lors de la génération depuis un bon EFFECTIF.
-  origine?: 'DIRECT' | 'BON';
+  // Refonte V3 (1b) : origine INVENTAIRE (ajustement de clôture) et ANNULATION (mouvement inverse
+  // d'une pièce annulée ; `mouvementAnnuleId` pointe sur l'original, qui porte `contrePasse`).
+  origine?: 'DIRECT' | 'BON' | 'INVENTAIRE' | 'ANNULATION';
   bonId?: string;                // id du bon d'entrée/sortie source
-  bonReference?: string;         // BE-/BS-AAAAMMJJ-XXX
+  bonReference?: string;         // numéro du bon (BE-2026-0001, ou ancien BE-AAAAMMJJ-XXX)
+  contrePasse?: boolean;         // mouvement d'une pièce annulée (exclu des consommations)
+  mouvementAnnuleId?: string;    // sur un mouvement inverse : id du mouvement annulé
   categorieEntree?: TypeEntree;  // catégorie typée si type = ENTREE via bon
   categorieSortie?: TypeSortie;  // catégorie typée si type = SORTIE via bon
 

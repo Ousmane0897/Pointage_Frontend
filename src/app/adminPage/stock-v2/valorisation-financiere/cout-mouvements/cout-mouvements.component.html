@@ -81,6 +81,11 @@
                 <td class="px-4 py-3 font-medium text-gray-800">
                   {{ l.mouvement.reference ?? '—' }}
                   @if (l.mouvement.bonReference) { <span class="block text-xs text-gray-400">{{ l.mouvement.bonReference }}</span> }
+                  @if (l.mouvement.origine === 'ANNULATION') {
+                    <span class="mt-0.5 inline-block rounded bg-rose-100 px-1.5 text-[10px] font-semibold text-rose-700" title="Mouvement inverse d'une pièce annulée">Contre-passement</span>
+                  } @else if (l.mouvement.contrePasse) {
+                    <span class="mt-0.5 inline-block rounded bg-zinc-100 px-1.5 text-[10px] font-semibold text-zinc-600" title="Pièce annulée : mouvement contre-passé">Annulé</span>
+                  }
                 </td>
                 <td class="px-4 py-3 text-gray-600">{{ l.mouvement.date | date:'dd/MM/yyyy':'':'fr' }}</td>
                 <td class="px-4 py-3">
