@@ -29,7 +29,8 @@
 
             <!-- EMAIL -->
             <div>
-                <input type="email" name="email" [(ngModel)]="email" required placeholder="Votre adresse email" class="w-full p-3
+                <input type="email" name="email" [(ngModel)]="email" required placeholder="Votre adresse email"
+                    aria-label="Adresse e-mail" data-testid="super-admin-email" class="w-full p-3
                  border border-gray-300 dark:border-gray-600
                  rounded-lg
                  bg-white dark:bg-gray-700
@@ -40,7 +41,7 @@
             <!-- PASSWORD -->
             <div class="relative">
                 <input [type]="showPassword ? 'text' : 'password'" name="password" [(ngModel)]="password" required
-                    placeholder="********" class="w-full p-3
+                    placeholder="********" aria-label="Mot de passe" data-testid="super-admin-mot-de-passe" class="w-full p-3
                  border border-gray-300 dark:border-gray-600
                  rounded-lg
                  bg-white dark:bg-gray-700
@@ -54,7 +55,7 @@
             </div>
 
             <!-- SUBMIT -->
-            <button type="submit" [disabled]="!email || !password" class="w-full bg-green-600 hover:bg-green-700
+            <button type="submit" [disabled]="!email || !password" data-testid="super-admin-valider" class="w-full bg-green-600 hover:bg-green-700
                disabled:opacity-50 disabled:cursor-not-allowed
                text-white font-medium
                py-3 rounded-lg

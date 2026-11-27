@@ -73,6 +73,8 @@ Le dev (backend 8080, front 4200, base `cleanic`) peut tourner en même temps, s
 | `motif-trop-court.spec.ts` | motif de 4 puis 9 caractères : message d'erreur, bouton désactivé, pièce restée effective |
 | `inventaire.spec.ts` | planification (sélection d'un article), comptage 17 pour 20 avec justification, validation, clôture (`INV-<année>-…`) ; stock 20 → 17 |
 | `droits.spec.ts` | le compte Stock arrive sur la page par défaut, ne voit que le menu Stock (et « Congés », l'espace personnel de tout compte) ; `/admin/rh/…` tapée à la main renvoie à la page par défaut |
+| `ecran-unique.spec.ts` | la liste des produits n'appelle `GET /api/stock/produits` qu'une fois à son ouverture (une seule sortie de routeur, 1c) |
+| `connexion-super-admin.spec.ts` | le compte Stock connecté par `/super-admin-login` voit le menu Stock et pas les autres ; les droits chargés ouvrent les routes Stock (1c) |
 
 Chaque écran parcouru est aussi capturé en **360 px de large** (Android d'entrée de gamme, CDC §14) dans `e2e-resultats/captures-360/`.
 
@@ -81,11 +83,11 @@ Chaque écran parcouru est aussi capturé en **360 px de large** (Android d'entr
 1. **Sélecteurs** : ajoutez un attribut `data-testid` à l'élément visé dans le template (`data-testid="bon-valider"`, ou `[attr.data-testid]="'produit-' + p.code"` dans une boucle). Ne ciblez jamais un texte ni une classe CSS : ils changent avec l'interface.
 2. **Données** : un parcours ne dépend que de ses propres données. Ajoutez au besoin un article dans `E2eStockSeed.ARTICLES` (backend), ou créez-les par l'écran dans le parcours. N'attendez jamais l'état laissé par un autre parcours.
 3. **Attentes** : uniquement des assertions qui attendent l'état de l'écran (`await expect(locator).toHaveText(...)`, `toBeVisible()`, `expect.poll(...)`), jamais `waitForTimeout` ni de pause fixe.
-4. **Outils** (`e2e/outils/outils.ts`) : `ecran(page)` (zone de contenu, voir ci-dessous), `seConnecter(page, COMPTES.superadmin)` (par le formulaire de l'accueil, comme les utilisateurs : `/super-admin-login` ne charge pas les droits des modules), `choisirDansSelecteur(...)` (autocomplete site/produit), `attendreStock(page, code, quantite)`, `compteurPieces('BE')`, `capture360(page, 'nn-nom')`. Les bons ont les leurs dans `e2e/parcours/bons.ts`.
+4. **Outils** (`e2e/outils/outils.ts`) : `ecran(page)` (zone de contenu, voir ci-dessous), `seConnecter(page, COMPTES.superadmin)` (par le formulaire de l'accueil), `seConnecterParSuperAdminLogin(page, compte)` (par `/super-admin-login`, qui charge les droits des modules depuis 1c), `choisirDansSelecteur(...)` (autocomplete site/produit), `attendreStock(page, code, quantite)`, `compteurPieces('BE')`, `capture360(page, 'nn-nom')`. Les bons ont les leurs dans `e2e/parcours/bons.ts`.
 5. Capture 360 px de chaque nouvel écran parcouru.
 6. `npm run e2e` vert **trois fois de suite** avant de committer un nouveau parcours.
 
-**Écrans rendus deux fois (bug connu).** `admin.component.html` contient un `<router-outlet>` en plus de celui de la sidebar : chaque écran de l'espace admin est rendu deux fois (et ses appels d'API doublés). Cherchez donc les éléments d'un écran dans `ecran(page)` (le `<main data-testid="contenu">` de la sidebar). Les boîtes de dialogue (overlay Material), le menu et la déconnexion se cherchent dans `page`. À corriger dans une sous-branche dédiée (signalé dans `docs/refonte/outillage.md`).
+**Zone de contenu.** Cherchez les éléments d'un écran dans `ecran(page)` (le `<main data-testid="contenu">` de la sidebar, seule sortie de routeur de l'espace admin depuis 1c : la seconde, dans `admin.component.html`, rendait chaque écran deux fois). Les boîtes de dialogue (overlay Material), le menu et la déconnexion se cherchent dans `page`.
 
 Les parcours tournent un par un (`workers: 1`), car ils partagent les compteurs de numérotation ; `retries: 0`, pour qu'un parcours instable se voie tout de suite.
 

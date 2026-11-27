@@ -15,13 +15,10 @@ import { ToastrService } from 'ngx-toastr';
   styleUrl: './super-admin-login-page.component.scss'
 })
 export class SuperAdminLoginPageComponent {
-  onSubmit() {
-    throw new Error('Method not implemented.');
-  }
 
-  email: string = '';
-  password: string = '';
-  showPassword: boolean = false;
+  email = '';
+  password = '';
+  showPassword = false;
 
   constructor(private router: Router,
     private loginService: LoginService,
@@ -38,38 +35,23 @@ export class SuperAdminLoginPageComponent {
     this.loginService.login(this.email, this.password).subscribe({
       next: (res) => {
 
-        // 1️⃣ Stocker le token
         this.loginService.setToken(res.token);
-
-        // 2️⃣ Décoder le token JWT
-        console.log("RAW TOKEN = ", res.token);
         const decoded = this.loginService.decodeToken();
-        console.log("DECODED TOKEN = ", decoded);
-        console.log("DECODED MUST CHANGE =", decoded?.mustChangePassword);
+        const mustChangePassword = decoded?.mustChangePassword === true;
 
+        // Droits par module copiés depuis le jeton, comme à la connexion par l'accueil :
+        // sans cela, la sidebar et moduleGuard lisaient des droits vides (ou ceux du compte
+        // précédent) pour tout compte qui n'est pas SUPERADMIN.
+        this.loginService.notifyPermissionsChanged();
 
-        // 3️⃣ Vérifier si l'utilisateur doit changer son mot de passe
-        const mustChangePassword = decoded.mustChangePassword === true;
-
-        // 4️⃣ Afficher un message de succès
-        if (decoded.mustChangePassword) {
+        if (mustChangePassword) {
           this.toastr.info('Veuillez changer votre mot de passe lors de votre première connexion.', 'Information');
         } else {
           this.toastr.success('Connexion réussie !', 'Bienvenue');
         }
 
-        // 5️⃣ Redirection basée sur mustChangePassword
         setTimeout(() => {
-
-          if (mustChangePassword) {
-            console.log("Première connexion → redirection vers change-password");
-            this.router.navigateByUrl('/change-password');
-          } else {
-            console.log('Connexion normale → dashboard');
-            console.log("Must Change Password:", mustChangePassword);
-            this.router.navigateByUrl('/admin/exploitation-v2/dashboard');
-          }
-
+          this.router.navigateByUrl(mustChangePassword ? '/change-password' : '/admin/exploitation-v2/dashboard');
         }, 200);
       },
 

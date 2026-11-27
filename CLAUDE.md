@@ -50,7 +50,7 @@ All routes are lazy-loaded via `loadComponent()`. Public routes (`/home`, `/code
 
 ### Admin Shell
 
-`AdminComponent` (`src/app/adminPage/admin/`) is the protected shell: it renders a `HeaderComponent`, `SidebarComponent`, and a `<router-outlet>` for 25+ lazy-loaded child feature modules (employees, planning, stock, absences, etc.).
+`AdminComponent` (`src/app/adminPage/admin/`) is the protected shell: it renders a `HeaderComponent` and a `SidebarComponent`; the **only** `<router-outlet>` for the 25+ lazy-loaded child screens is the sidebar's `<main data-testid="contenu">` (a second outlet in `admin.component.html` rendered every screen twice, removed in 1c — never add one back). Both login pages (home form and `/super-admin-login`) call `LoginService.notifyPermissionsChanged()` after `setToken`: any new login path must do the same, or the sidebar and `moduleGuard` read empty module rights.
 
 Sidebar items are shown/hidden based on `ModulesAutorises` permissions decoded from the JWT via `LoginService`. Permissions are propagated reactively via `BehaviorSubject`.
 
