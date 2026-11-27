@@ -27,8 +27,9 @@ import {
   LIBELLES_GRANULARITE_PLAFOND,
   LIBELLES_UNITE,
   PARAMETRES_STOCK,
-  PARAMETRES_CONTROLE_MOUVEMENTS,
 } from '../../../../../constants/stock.constants';
+import { ParametresService, nombreParametre } from '../../../../../services/parametres.service';
+import { CLES_STOCK } from '../../../../../models/parametres.model';
 
 interface PlafondVue {
   plafond: Plafond;
@@ -68,7 +69,9 @@ export class ListePlafondsComponent implements OnInit, OnDestroy {
 
   readonly LIBELLES_GRANULARITE_PLAFOND = LIBELLES_GRANULARITE_PLAFOND;
   readonly LIBELLES_UNITE = LIBELLES_UNITE;
-  readonly SEUIL_ALERTE = PARAMETRES_CONTROLE_MOUVEMENTS.seuilAlertePlafondPct;
+  /** Seuils des jauges (paramètres datés `stock.plafonds.*`, 1c) ; nuls tant qu'ils ne sont pas chargés. */
+  seuilAlertePct: number | null = null;
+  seuilDepassementPct: number | null = null;
 
   private destroy$ = new Subject<void>();
 
@@ -77,12 +80,21 @@ export class ListePlafondsComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
     private toastr: ToastrService,
     private cdr: ChangeDetectorRef,
+    private parametres: ParametresService,
   ) {}
 
   ngOnInit(): void {
     this.qControl.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$))
       .subscribe(() => { this.page = 0; this.charger(); });
+    this.parametres.valeurs('stock').pipe(takeUntil(this.destroy$)).subscribe({
+      next: v => {
+        this.seuilAlertePct = nombreParametre(v, CLES_STOCK.plafondAlertePct) ?? null;
+        this.seuilDepassementPct = nombreParametre(v, CLES_STOCK.plafondDepassementPct) ?? null;
+        this.cdr.markForCheck();
+      },
+      error: () => this.toastr.warning('Seuils des jauges indisponibles : seuls les dépassements sont signalés.'),
+    });
     this.charger();
   }
 
@@ -139,8 +151,8 @@ export class ListePlafondsComponent implements OnInit, OnDestroy {
   }
 
   couleurBarre(v: PlafondVue): string {
-    if (v.depassement || v.pourcentage >= PARAMETRES_CONTROLE_MOUVEMENTS.seuilDepassementPlafondPct) return 'bg-red-500';
-    if (v.pourcentage >= this.SEUIL_ALERTE) return 'bg-amber-500';
+    if (v.depassement || (this.seuilDepassementPct !== null && v.pourcentage >= this.seuilDepassementPct)) return 'bg-red-500';
+    if (this.seuilAlertePct !== null && v.pourcentage >= this.seuilAlertePct) return 'bg-amber-500';
     return 'bg-green-500';
   }
 
@@ -177,7 +189,9 @@ export class ListePlafondsComponent implements OnInit, OnDestroy {
       },
     }).afterClosed().pipe(takeUntil(this.destroy$)).subscribe(ok => {
       if (!ok) return;
-      this.service.supprimer(p.id!).pipe(takeUntil(this.destroy$)).subscribe({
+      const id = p.id;
+      if (!id) return;
+      this.service.supprimer(id).pipe(takeUntil(this.destroy$)).subscribe({
         next: () => { this.toastr.success('Plafond supprimé.'); this.charger(); },
         error: () => this.toastr.error('Suppression impossible.'),
       });

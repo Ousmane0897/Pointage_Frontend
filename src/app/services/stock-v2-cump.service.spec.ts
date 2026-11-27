@@ -58,10 +58,10 @@ describe('StockV2CumpService', () => {
       expect(service.ecartCoutPct(0, 500)).toBe(0);
     });
     it('écart > 50% est anormal', () => {
-      expect(service.estEcartAnormal(1000, 1600)).toBeTrue();
+      expect(service.estEcartAnormal(1000, 1600, 50)).toBeTrue();
     });
     it('écart ≤ 50% n’est pas anormal', () => {
-      expect(service.estEcartAnormal(1000, 1400)).toBeFalse();
+      expect(service.estEcartAnormal(1000, 1400, 50)).toBeFalse();
     });
   });
 

@@ -29,22 +29,22 @@
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-4" [formGroup]="filtres">
       <div class="flex flex-wrap items-end gap-3">
         <div class="flex flex-col gap-1">
-          <label class="text-xs text-gray-400">Du mois</label>
-          <input type="month" formControlName="moisDebut"
+          <label for="tbs-mois-debut" class="text-xs text-gray-400">Du mois</label>
+          <input id="tbs-mois-debut" type="month" formControlName="moisDebut"
             class="rounded-lg border border-gray-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-xs text-gray-400">Au mois</label>
-          <input type="month" formControlName="moisFin"
+          <label for="tbs-mois-fin" class="text-xs text-gray-400">Au mois</label>
+          <input id="tbs-mois-fin" type="month" formControlName="moisFin"
             class="rounded-lg border border-gray-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
         </div>
         <div class="flex flex-col gap-1 min-w-[220px]">
-          <label class="text-xs text-gray-400">Site</label>
-          <app-selecteur-site formControlName="siteId" placeholder="Tous sites…"></app-selecteur-site>
+          <label for="tbs-site" class="text-xs text-gray-400">Site</label>
+          <app-selecteur-site id="tbs-site" formControlName="siteId" placeholder="Tous sites…"></app-selecteur-site>
         </div>
         <div class="flex flex-col gap-1 min-w-[220px]">
-          <label class="text-xs text-gray-400">Produit</label>
-          <app-selecteur-produit formControlName="produitId" placeholder="Tous produits…"></app-selecteur-produit>
+          <label for="tbs-produit" class="text-xs text-gray-400">Produit</label>
+          <app-selecteur-produit id="tbs-produit" formControlName="produitId" placeholder="Tous produits…"></app-selecteur-produit>
         </div>
         <button type="button" (click)="charger()"
           class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition-colors">
@@ -120,7 +120,7 @@
         <!-- Produits dormants -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <h2 class="text-sm font-semibold text-gray-700 px-5 py-4 border-b border-gray-100">
-            Produits dormants (sans mouvement &gt; {{ MOIS_DORMANCE }} mois)
+            Produits dormants <span data-testid="tbs-dormance">(sans mouvement depuis {{ dormanceTexte }})</span>
           </h2>
           @if (rapport.produitsDormants.length === 0) {
             <div class="p-8 text-center text-sm text-gray-400">Aucun produit dormant. 👍</div>

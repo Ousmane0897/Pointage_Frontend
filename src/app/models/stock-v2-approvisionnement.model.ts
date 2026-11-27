@@ -26,7 +26,7 @@ export interface SuggestionAppro {
 }
 
 export interface ParametresAppro {
-  nMois: number;                      // horizon de consommation (paramétrable)
+  nMois?: number;                     // horizon de consommation ; absent = paramètre daté du serveur (1c)
   siteId?: string;
   categorieId?: string;
   fournisseur?: string;

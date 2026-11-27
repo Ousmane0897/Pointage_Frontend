@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { PARAMETRES_VALORISATION } from '../constants/stock-v2-valorisation.constants';
 
 /**
  * Service de calcul du coût unitaire — Module Stock v2 / 7.6.
@@ -48,11 +47,11 @@ export class StockV2CumpService {
   }
 
   /**
-   * Indique si l'écart entre deux coûts dépasse le seuil d'anomalie paramétré
-   * (`PARAMETRES_VALORISATION.ecartCoutAnormalPct`).
+   * Indique si l'écart entre deux coûts dépasse le seuil d'anomalie, lu dans le paramètre daté
+   * `stock.valorisation.ecartCoutAnormalPct` (1c) et passé par l'appelant.
    */
-  estEcartAnormal(ancienCout: number, nouveauCout: number): boolean {
-    return this.ecartCoutPct(ancienCout, nouveauCout) > PARAMETRES_VALORISATION.ecartCoutAnormalPct;
+  estEcartAnormal(ancienCout: number, nouveauCout: number, seuilPct: number): boolean {
+    return this.ecartCoutPct(ancienCout, nouveauCout) > seuilPct;
   }
 
   /** Valeur d'un stock : quantité × coût unitaire (FCFA entiers). */

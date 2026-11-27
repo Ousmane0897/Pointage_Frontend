@@ -47,6 +47,10 @@ jobs:
       - name: Lint (avertissements sur l'existant)
         run: npm run lint
 
+      # Lot 1 / 1c (D7) : aucune valeur de seuil dans src/app/constants/stock*.ts.
+      - name: Aucun seuil Stock en constante
+        run: npm run verif:seuils
+
       # Sur une PR : les fichiers modifiés par la sous-branche doivent être entièrement propres.
       - name: Lint des fichiers modifiés
         if: github.event_name == 'pull_request'

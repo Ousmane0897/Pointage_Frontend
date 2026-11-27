@@ -22,7 +22,9 @@ export class StockV2ApprovisionnementService {
   constructor(private http: HttpClient) {}
 
   getSuggestions(params: ParametresAppro): Observable<SuggestionAppro[]> {
-    let httpParams = new HttpParams().set('nMois', params.nMois);
+    // nMois absent : le serveur applique le paramètre daté `stock.appro.nbMoisConsommation` (1c).
+    let httpParams = new HttpParams();
+    if (params.nMois) httpParams = httpParams.set('nMois', params.nMois);
     if (params.siteId) httpParams = httpParams.set('siteId', params.siteId);
     if (params.categorieId) httpParams = httpParams.set('categorieId', params.categorieId);
     if (params.fournisseur) httpParams = httpParams.set('fournisseur', params.fournisseur);

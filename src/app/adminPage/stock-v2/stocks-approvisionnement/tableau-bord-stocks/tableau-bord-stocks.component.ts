@@ -23,10 +23,11 @@ import {
 } from '../../../../models/stock-v2-tableau-bord.model';
 import { SelecteurSiteComponent } from '../shared/selecteur-site/selecteur-site.component';
 import { SelecteurProduitComponent } from '../shared/selecteur-produit/selecteur-produit.component';
+import { ParametresService, dureeEnTexte } from '../../../../services/parametres.service';
+import { CLES_STOCK } from '../../../../models/parametres.model';
 import {
   LIBELLES_UNITE,
   COULEURS_CHARTS,
-  PARAMETRES_STOCK,
   premierJourDuMois,
   dernierJourDuMois,
   formaterMoisCourt,
@@ -57,7 +58,8 @@ export class TableauBordStocksComponent implements OnInit, OnDestroy {
   });
 
   readonly LIBELLES_UNITE = LIBELLES_UNITE;
-  readonly MOIS_DORMANCE = PARAMETRES_STOCK.moisDormanceDefaut;
+  /** Durée de dormance en vigueur (paramètre daté `stock.tableauBord.dormance`, appliqué par le serveur). */
+  dormanceTexte = '';
 
   // Charts
   valeurProduitData: ChartData<'doughnut'> | null = null;
@@ -89,11 +91,16 @@ export class TableauBordStocksComponent implements OnInit, OnDestroy {
     private pdfService: StockV2PdfService,
     private toastr: ToastrService,
     private cdr: ChangeDetectorRef,
+    private parametres: ParametresService,
   ) {
     Chart.register(...registerables);
   }
 
   ngOnInit(): void {
+    this.parametres.valeurs('stock').pipe(takeUntil(this.destroy$)).subscribe({
+      next: v => { this.dormanceTexte = dureeEnTexte(v[CLES_STOCK.dormance]); this.cdr.markForCheck(); },
+      error: () => { this.dormanceTexte = ''; },
+    });
     this.charger();
   }
 
@@ -130,7 +137,6 @@ export class TableauBordStocksComponent implements OnInit, OnDestroy {
       dateFin: dernierJourDuMois(v.moisFin),
       siteId: v.siteId || undefined,
       produitId: v.produitId || undefined,
-      moisDormance: this.MOIS_DORMANCE,
     };
   }
 
