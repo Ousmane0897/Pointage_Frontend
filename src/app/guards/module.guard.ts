@@ -16,8 +16,11 @@ import { LoginService } from '../services/login.service';
  */
 
 /** Préfixe de route (sous /admin/) → drapeaux acceptés (l'un d'eux suffit). Le plus long préfixe l'emporte. */
-export const DROITS_PAR_ROUTE: ReadonlyArray<[string, string[]]> = [
+export const DROITS_PAR_ROUTE: readonly [string, string[]][] = [
   ['gestion-privilege', ['admin']],
+  // Paramètres et accès (1c) : droit `parametres.seuils` branché en 1g ; d'ici là, aucun compte ne
+  // l'a et seul le SUPERADMIN passe (comme le serveur, `@droits.estSuperAdmin()`).
+  ['parametres', ['parametres.seuils']],
   ['exploitation-v2/dashboard', ['dashboard']],
 
   // RH — Gestion du personnel
@@ -116,13 +119,14 @@ export function aLeDroit(loginService: LoginService, drapeau: string): boolean {
   if (loginService.getUserRole() === 'SUPERADMIN') return true;
   const [module, flag] = drapeau.split('.', 2);
   if (module === 'rh' && flag && flag !== '*') return loginService.accesRh(flag);
-  const modules: any = loginService.getUserPermissions() || {};
+  const modules = (loginService.getUserPermissions() || {}) as unknown as Record<string, unknown>;
   const valeur = modules[module];
   if (!flag) return valeur === true;
   if (module === 'rh' && (loginService.getUserRole() === 'RH' || valeur === true)) return true;
   if (!valeur || typeof valeur !== 'object') return false;
-  if (flag === '*') return Object.values(valeur).some(v => v === true);
-  return valeur[flag] === true;
+  const sousModule = valeur as unknown as Record<string, unknown>;
+  if (flag === '*') return Object.values(sousModule).some(v => v === true);
+  return sousModule[flag] === true;
 }
 
 export const moduleGuard: CanActivateChildFn = (_route, state) => {

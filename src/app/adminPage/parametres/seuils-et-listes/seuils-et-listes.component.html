@@ -1,0 +1,235 @@
+<div class="max-w-6xl mx-auto py-2">
+
+  <header class="mb-5">
+    <div class="flex items-center gap-2 text-sm text-gray-500 mb-1">
+      <lucide-icon name="Settings" [size]="14"></lucide-icon>
+      <span>Paramètres et accès</span>
+    </div>
+    <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2" data-testid="seuils-titre">
+      <lucide-icon name="SlidersHorizontal" [size]="24" class="text-indigo-600"></lucide-icon>
+      Seuils et listes
+    </h1>
+    <p class="text-sm text-gray-500 mt-1">
+      Chaque changement est daté : il s'applique aux pièces créées à partir de sa date d'effet et reste dans l'historique.
+      Une valeur en vigueur ne se modifie pas : programmez-en une nouvelle.
+    </p>
+  </header>
+
+  <nav class="flex flex-wrap gap-1 border-b border-gray-200 mb-4" aria-label="Modules">
+    @for (o of ONGLETS; track o.id) {
+      <button type="button" (click)="choisirOnglet(o.id)" [attr.data-testid]="'seuils-onglet-' + o.id"
+        [attr.aria-current]="onglet === o.id ? 'page' : null"
+        class="px-4 py-2 text-sm font-medium rounded-t-lg border-b-2 -mb-px transition-colors"
+        [ngClass]="onglet === o.id ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-gray-500 hover:text-gray-700'">
+        {{ o.libelle }}
+      </button>
+    }
+  </nav>
+
+  @if (chargement) {
+    <div class="space-y-2">
+      @for (_ of [0, 1, 2]; track $index) { <div class="h-14 rounded-xl bg-gray-100 animate-pulse"></div> }
+    </div>
+  } @else if (onglet !== 'listes') {
+
+    @if (lignes.length === 0) {
+      <p class="p-8 text-center text-sm text-gray-400 bg-white rounded-2xl border border-gray-100" data-testid="seuils-vide">
+        Aucune règle chiffrée n'est encore paramétrable dans ce module.
+      </p>
+    } @else {
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm divide-y divide-gray-100">
+        @for (l of lignes; track trackByCle($index, l)) {
+          <section class="p-4" [attr.data-testid]="'parametre-' + l.definition.cle">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <h2 class="text-sm font-semibold text-gray-800">{{ l.definition.libelle }}</h2>
+                <p class="text-xs text-gray-400 mt-0.5">{{ l.definition.cle }} · lu à la {{ l.definition.dateReference }}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-lg font-semibold text-gray-800 tabular-nums" data-testid="parametre-valeur">
+                  {{ formater(l.definition, l.valeur) }}
+                </p>
+                <p class="text-xs text-gray-400">en vigueur aujourd'hui</p>
+              </div>
+            </div>
+
+            @for (f of l.futures; track f.id) {
+              <div class="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-sm"
+                data-testid="parametre-future">
+                <lucide-icon name="CalendarClock" [size]="16" class="text-amber-600"></lucide-icon>
+                <span>
+                  <b>{{ formater(l.definition, f.valeur) }}</b> à partir du {{ dateFr(f.dateEffet) }}
+                </span>
+                @if (f.origine === 'PROPOSITION_CDC') {
+                  <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700"
+                    data-testid="parametre-proposee">proposée (CDC §13.4), à confirmer</span>
+                }
+                <span class="text-xs text-gray-500 truncate">{{ f.motif }}</span>
+                <button type="button" (click)="ouvrirAnnulation(l.definition, f)" data-testid="parametre-annuler-future"
+                  class="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-red-700 hover:bg-red-100">
+                  <lucide-icon name="Undo2" [size]="14"></lucide-icon> Annuler
+                </button>
+              </div>
+            }
+
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              @if (l.definition.editableDansSeuils) {
+                <button type="button" (click)="ouvrirProgrammation(l.definition)" data-testid="parametre-programmer"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700">
+                  <lucide-icon name="Plus" [size]="14"></lucide-icon> Programmer une valeur
+                </button>
+              } @else if (l.definition.ecranModule) {
+                <a [routerLink]="l.definition.ecranModule"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100">
+                  <lucide-icon name="ChevronRight" [size]="14"></lucide-icon> Saisir dans l'écran du module
+                </a>
+              }
+              <button type="button" (click)="basculerHistorique(l)" [attr.aria-expanded]="l.ouvert" data-testid="parametre-historique"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100">
+                <lucide-icon name="History" [size]="14"></lucide-icon> Historique ({{ l.historique.length }})
+              </button>
+            </div>
+
+            @if (l.ouvert) {
+              <table class="mt-3 w-full text-xs">
+                <thead class="text-gray-500 text-left">
+                  <tr>
+                    <th class="py-1 pr-3 font-medium">Date d'effet</th>
+                    <th class="py-1 pr-3 font-medium">Valeur</th>
+                    <th class="py-1 pr-3 font-medium">Statut</th>
+                    <th class="py-1 pr-3 font-medium">Saisie</th>
+                    <th class="py-1 font-medium">Motif</th>
+                  </tr>
+                </thead>
+                <tbody class="text-gray-700">
+                  @for (v of l.historique; track v.id) {
+                    <tr class="border-t border-gray-100" [class.line-through]="v.statut === 'ANNULEE'">
+                      <td class="py-1 pr-3 tabular-nums">{{ dateFr(v.dateEffet) }}</td>
+                      <td class="py-1 pr-3">{{ formater(l.definition, v.valeur) }}</td>
+                      <td class="py-1 pr-3">{{ v.statut === 'EN_VIGUEUR' ? 'en vigueur' : v.statut === 'FUTURE' ? 'programmée' : v.statut === 'ANNULEE' ? 'annulée' : 'remplacée' }}</td>
+                      <td class="py-1 pr-3">{{ v.saisiParNom ?? v.saisiPar }}</td>
+                      <td class="py-1">{{ v.annulation?.motif ?? v.motif }}</td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="5" class="py-2 text-gray-400">Aucune version : valeur par défaut du logiciel.</td></tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </section>
+        }
+      </div>
+    }
+
+  } @else {
+
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+      <div class="flex flex-wrap items-end gap-3 mb-4">
+        <div>
+          <label for="liste-choix" class="block text-xs font-semibold text-gray-500 mb-1">Liste</label>
+          <select id="liste-choix" [formControl]="listeChoisie" data-testid="liste-choix-select"
+            class="px-3 py-2 rounded-lg border border-gray-200 text-sm bg-white min-w-[240px]">
+            @for (l of listes; track l.id) { <option [value]="l.id">{{ l.libelle }}</option> }
+          </select>
+        </div>
+      </div>
+
+      @if (listeCourante; as liste) {
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-xs uppercase tracking-wider text-gray-500 text-left">
+            <tr>
+              <th class="px-3 py-2">Code</th>
+              <th class="px-3 py-2">Libellé</th>
+              <th class="px-3 py-2">Ordre</th>
+              <th class="px-3 py-2">Proposé du</th>
+              <th class="px-3 py-2">Jusqu'au</th>
+              <th class="px-3 py-2"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of liste.elements; track trackById($index, e)) {
+              <tr class="border-t border-gray-100" [attr.data-testid]="'liste-element-' + e.code"
+                [class.text-gray-400]="e.statut === 'CLOTURE'">
+                <td class="px-3 py-2 font-mono text-xs">{{ e.code }}</td>
+                <td class="px-3 py-2">{{ e.libelle }}</td>
+                <td class="px-3 py-2 tabular-nums">{{ e.ordre }}</td>
+                <td class="px-3 py-2 tabular-nums">{{ dateFr(e.dateDebut) }}</td>
+                <td class="px-3 py-2 tabular-nums" data-testid="liste-element-fin">{{ e.dateFin ? dateFr(e.dateFin) : '—' }}</td>
+                <td class="px-3 py-2 text-right">
+                  @if (!e.dateFin) {
+                    <button type="button" (click)="demanderCloture(e)" data-testid="liste-element-cloturer"
+                      class="px-2.5 py-1 rounded-lg text-xs font-medium text-red-700 hover:bg-red-50">Clôturer</button>
+                  }
+                </td>
+              </tr>
+              @if (elementACloturer?.id === e.id) {
+                <tr class="bg-red-50/50" [formGroup]="cloture">
+                  <td colspan="6" class="px-3 py-3">
+                    <div class="flex flex-wrap items-end gap-3">
+                      <div>
+                        <label for="cloture-date" class="block text-xs font-semibold text-gray-500 mb-1">Plus proposé à partir du</label>
+                        <input id="cloture-date" type="date" formControlName="dateFin" [min]="aujourdhui" data-testid="cloture-date"
+                          class="px-3 py-1.5 rounded-lg border border-gray-200 text-sm">
+                      </div>
+                      <div class="flex-1 min-w-[220px]">
+                        <label for="cloture-motif" class="block text-xs font-semibold text-gray-500 mb-1">Motif (au moins {{ MOTIF_MIN }} caractères)</label>
+                        <input id="cloture-motif" type="text" formControlName="motif" data-testid="cloture-motif"
+                          class="w-full px-3 py-1.5 rounded-lg border border-gray-200 text-sm">
+                      </div>
+                      <button type="button" (click)="confirmerCloture()" data-testid="cloture-valider"
+                        class="px-3 py-1.5 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700">Clôturer</button>
+                      <button type="button" (click)="elementACloturer = null"
+                        class="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Fermer</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            } @empty {
+              <tr><td colspan="6" class="px-3 py-6 text-center text-gray-400">Liste vide.</td></tr>
+            }
+          </tbody>
+        </table>
+
+        <form [formGroup]="ajout" (ngSubmit)="ajouterElement()" class="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-end gap-3">
+          <div>
+            <label for="ajout-code" class="block text-xs font-semibold text-gray-500 mb-1">Code</label>
+            <input id="ajout-code" type="text" formControlName="code" data-testid="liste-ajout-code" placeholder="CHEQUE"
+              class="w-36 px-3 py-2 rounded-lg border border-gray-200 text-sm uppercase">
+          </div>
+          <div class="flex-1 min-w-[200px]">
+            <label for="ajout-libelle" class="block text-xs font-semibold text-gray-500 mb-1">Libellé</label>
+            <input id="ajout-libelle" type="text" formControlName="libelle" data-testid="liste-ajout-libelle"
+              class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm">
+          </div>
+          <div>
+            <label for="ajout-ordre" class="block text-xs font-semibold text-gray-500 mb-1">Ordre</label>
+            <input id="ajout-ordre" type="number" formControlName="ordre"
+              class="w-24 px-3 py-2 rounded-lg border border-gray-200 text-sm">
+          </div>
+          <div>
+            <label for="ajout-debut" class="block text-xs font-semibold text-gray-500 mb-1">Proposé à partir du</label>
+            <input id="ajout-debut" type="date" formControlName="dateDebut" [min]="aujourdhui" data-testid="liste-ajout-debut"
+              class="px-3 py-2 rounded-lg border border-gray-200 text-sm">
+          </div>
+          <button type="submit" data-testid="liste-ajout-valider"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">
+            <lucide-icon name="Plus" [size]="16"></lucide-icon> Ajouter
+          </button>
+        </form>
+        @if (ajout.touched && ajout.invalid) {
+          <p class="text-xs text-red-600 mt-2">Code (lettres, chiffres, _) et libellé obligatoires.</p>
+        }
+      }
+
+      @if (erreurListe) {
+        <p class="mt-3 text-sm text-red-700 bg-red-50 border border-red-100 rounded-lg px-3 py-2" role="alert"
+          data-testid="liste-erreur">{{ erreurListe }}</p>
+      }
+    </div>
+  }
+</div>
+
+@if (panneauDefinition) {
+  <app-panneau-programmation [definition]="panneauDefinition" [versionAAnnuler]="panneauVersion"
+    (fermer)="fermerPanneau()" (enregistre)="surEnregistrement($event)"></app-panneau-programmation>
+}

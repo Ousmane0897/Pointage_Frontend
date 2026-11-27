@@ -75,6 +75,8 @@ Le dev (backend 8080, front 4200, base `cleanic`) peut tourner en même temps, s
 | `droits.spec.ts` | le compte Stock arrive sur la page par défaut, ne voit que le menu Stock (et « Congés », l'espace personnel de tout compte) ; `/admin/rh/…` tapée à la main renvoie à la page par défaut |
 | `ecran-unique.spec.ts` | la liste des produits n'appelle `GET /api/stock/produits` qu'une fois à son ouverture (une seule sortie de routeur, 1c) |
 | `connexion-super-admin.spec.ts` | le compte Stock connecté par `/super-admin-login` voit le menu Stock et pas les autres ; les droits chargés ouvrent les routes Stock (1c) |
+| `seuils-stock.spec.ts` | les écrans Stock lisent leurs seuils dans les paramètres du serveur : dormance 6 mois, horizon d'approvisionnement 3, écart d'inventaire 5, surconsommation 30 ; la liste des plafonds se charge (1c) |
+| `seuils-et-listes.spec.ts` | « Seuils et listes » (super-admin) : programmer une valeur future puis l'annuler avec un motif ; date d'effet passée refusée ; ajout d'un élément à une liste de choix ; un compte Stock n'a ni le menu ni l'écran (1c) |
 
 Chaque écran parcouru est aussi capturé en **360 px de large** (Android d'entrée de gamme, CDC §14) dans `e2e-resultats/captures-360/`.
 
