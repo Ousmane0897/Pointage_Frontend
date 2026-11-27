@@ -1,0 +1,2 @@
+# Hooks git : scripts shell, toujours en LF (sinon « /bin/sh^M » sous Windows).
+.githooks/* text eol=lf

@@ -45,7 +45,7 @@
       <div class="flex flex-wrap items-center gap-3">
         <div class="relative flex-1 min-w-[240px]">
           <lucide-icon name="Search" [size]="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></lucide-icon>
-          <input type="text" [formControl]="qControl" placeholder="Rechercher par code, libellé, fournisseur…"
+          <input data-testid="produits-recherche" type="text" [formControl]="qControl" placeholder="Rechercher par code, libellé, fournisseur…"
             class="w-full pl-9 pr-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
         </div>
 
@@ -135,7 +135,7 @@
             </thead>
             <tbody class="divide-y divide-gray-100">
               @for (p of produits; track trackById($index, p)) {
-                <tr class="hover:bg-gray-50 transition-colors">
+                <tr [attr.data-testid]="'produit-' + p.code" class="hover:bg-gray-50 transition-colors">
                   <td class="px-4 py-3 font-mono text-xs text-gray-700">{{ p.code }}</td>
                   <td class="px-4 py-3">
                     <div class="font-medium text-gray-800">{{ p.libelle }}</div>
@@ -151,7 +151,7 @@
                   </td>
                   <td class="px-4 py-3 text-gray-600">{{ p.categorieLibelle || '—' }}</td>
                   <td class="px-4 py-3 text-right tabular-nums">
-                    <span [class.text-red-600]="estSousSeuil(p)" [class.font-semibold]="estSousSeuil(p)">
+                    <span data-testid="produit-stock" [class.text-red-600]="estSousSeuil(p)" [class.font-semibold]="estSousSeuil(p)">
                       {{ (p.quantiteTotale ?? 0) | number:'1.0-2':'fr' }} {{ LIBELLES_UNITE[p.unite] }}
                     </span>
                     @if (estSousSeuil(p)) {

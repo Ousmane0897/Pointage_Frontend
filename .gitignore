@@ -43,3 +43,7 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Essais de bout en bout (Playwright) : rapports, traces, captures. Voir docs/tests/e2e.md.
+/e2e-resultats/
+/e2e/.env.e2e

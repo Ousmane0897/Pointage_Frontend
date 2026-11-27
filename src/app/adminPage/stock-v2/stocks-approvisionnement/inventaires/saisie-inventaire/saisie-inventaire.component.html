@@ -20,7 +20,7 @@
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-5">
           <div>
             <div class="flex items-center gap-2 mb-1">
-              <span class="font-mono text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{{ inventaire.libelleNumero || inventaire.reference || 'Brouillon' }}</span>
+              <span data-testid="piece-numero" class="font-mono text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{{ inventaire.libelleNumero || inventaire.reference || 'Brouillon' }}</span>
               <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold"
                 [ngClass]="[COULEURS_STATUT_INVENTAIRE[inventaire.statut].bg, COULEURS_STATUT_INVENTAIRE[inventaire.statut].text]">
                 {{ LIBELLES_STATUT_INVENTAIRE[inventaire.statut] }}
@@ -81,14 +81,14 @@
               </thead>
               <tbody class="divide-y divide-gray-100" formArrayName="lignes">
                 @for (l of inventaire.lignes; track l.produitId; let i = $index) {
-                  <tr [formGroupName]="i" class="hover:bg-gray-50 transition-colors">
+                  <tr [attr.data-testid]="'inventaire-ligne-' + l.produitCode" [formGroupName]="i" class="hover:bg-gray-50 transition-colors">
                     <td class="px-4 py-3 font-mono text-xs text-gray-600">{{ l.produitCode }}</td>
                     <td class="px-4 py-3 text-gray-800">{{ l.produitLibelle }}</td>
                     <td class="px-4 py-3 text-right tabular-nums text-gray-600">
                       {{ l.qteTheorique | number:'1.0-2':'fr' }} {{ l.unite ? LIBELLES_UNITE[l.unite] : '' }}
                     </td>
                     <td class="px-4 py-3 text-right">
-                      <input type="number" step="any" formControlName="qtePhysique"
+                      <input data-testid="inventaire-qte-physique" type="number" step="any" formControlName="qtePhysique"
                         class="w-24 px-2 py-1 rounded border border-gray-200 text-sm text-right focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:bg-gray-50 disabled:text-gray-500">
                     </td>
                     <td class="px-4 py-3 text-right tabular-nums font-medium"
@@ -100,7 +100,7 @@
                       }
                     </td>
                     <td class="px-4 py-3">
-                      <input type="text" formControlName="justification"
+                      <input data-testid="inventaire-justification" type="text" formControlName="justification"
                         [placeholder]="ecartHorsSeuil(i) ? 'Justification requise…' : '—'"
                         class="w-full px-2 py-1 rounded border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:bg-gray-50 disabled:text-gray-500"
                         [class.border-red-300]="justificationManquante(i)" [class.border-gray-200]="!justificationManquante(i)">
@@ -118,44 +118,44 @@
         <!-- Abandon (brouillon) et annulation (clôturé, super-admin seul, masquée ailleurs) :
              à gauche des actions de workflow, pour ne pas se placer sous le geste courant. -->
         @if (inventaire.statut === 'BROUILLON') {
-          <button type="button" (click)="abandonner()" [disabled]="action"
+          <button type="button" data-testid="inventaire-abandonner" (click)="abandonner()" [disabled]="action"
             class="mr-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-red-600 bg-white border border-red-200 hover:bg-red-50 disabled:opacity-60 transition-colors">
             <lucide-icon name="ArchiveX" [size]="16"></lucide-icon>
             Abandonner
           </button>
         }
         @if (peutAnnuler) {
-          <button type="button" (click)="annuler()" [disabled]="action"
+          <button type="button" data-testid="inventaire-annuler" (click)="annuler()" [disabled]="action"
             class="mr-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-red-600 bg-white border border-red-200 hover:bg-red-50 disabled:opacity-60 transition-colors">
             <lucide-icon name="CircleX" [size]="16"></lucide-icon>
             Annuler l'inventaire
           </button>
         }
         @if (inventaire.statut === 'BROUILLON') {
-          <button type="button" (click)="demarrerComptage()" [disabled]="action"
+          <button type="button" data-testid="inventaire-demarrer-comptage" (click)="demarrerComptage()" [disabled]="action"
             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 transition-colors shadow-sm">
             <lucide-icon name="Play" [size]="16"></lucide-icon>
             Démarrer le comptage
           </button>
         } @else if (inventaire.statut === 'COMPTAGE') {
-          <button type="button" (click)="enregistrerComptage()" [disabled]="action"
+          <button type="button" data-testid="inventaire-enregistrer-comptage" (click)="enregistrerComptage()" [disabled]="action"
             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-gray-700 bg-white border border-gray-200 hover:bg-gray-100 disabled:opacity-60 transition-colors">
             <lucide-icon name="Save" [size]="16"></lucide-icon>
             Enregistrer
           </button>
-          <button type="button" (click)="soumettreValidation()" [disabled]="action"
+          <button type="button" data-testid="inventaire-soumettre-validation" (click)="soumettreValidation()" [disabled]="action"
             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 transition-colors shadow-sm">
             <lucide-icon name="Send" [size]="16"></lucide-icon>
             Soumettre à validation
           </button>
         } @else if (inventaire.statut === 'VALIDATION') {
-          <button type="button" (click)="cloturer()" [disabled]="action"
+          <button type="button" data-testid="inventaire-cloturer" (click)="cloturer()" [disabled]="action"
             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-white bg-green-600 hover:bg-green-700 disabled:opacity-60 transition-colors shadow-sm">
             <lucide-icon name="CheckCircle2" [size]="16"></lucide-icon>
             Clôturer &amp; appliquer au stock
           </button>
         } @else {
-          <span class="inline-flex items-center gap-2 text-sm text-green-700">
+          <span data-testid="inventaire-cloture" class="inline-flex items-center gap-2 text-sm text-green-700">
             <lucide-icon name="CheckCircle2" [size]="16"></lucide-icon>
             Inventaire clôturé le {{ inventaire.dateCloture | date:'dd/MM/yyyy':'':'fr' }}
           </span>

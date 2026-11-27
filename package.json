@@ -7,7 +7,13 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:pointage-agents": "node dist/pointage-agents/server/server.mjs"
+    "serve:ssr:pointage-agents": "node dist/pointage-agents/server/server.mjs",
+    "e2e": "node e2e/lancer.mjs",
+    "e2e:rapport": "playwright show-report e2e-resultats/rapport",
+    "lint": "ng lint",
+    "lint:modifies": "node scripts/lint-modifies.mjs",
+    "test:ci": "ng test --configuration ci",
+    "e2e:serve": "ng serve --configuration e2e"
   },
   "private": true,
   "dependencies": {
@@ -58,6 +64,7 @@
     "@angular-devkit/build-angular": "^19.2.19",
     "@angular/cli": "^19.2.19",
     "@angular/compiler-cli": "^19.2.15",
+    "@playwright/test": "^1.65.1",
     "@types/chart.js": "^2.9.41",
     "@types/file-saver": "^2.0.7",
     "@types/google.maps": "^3.64.1",
@@ -66,16 +73,20 @@
     "@types/node": "^18.18.0",
     "@types/qrcode": "^1.5.6",
     "@types/sockjs-client": "^1.5.4",
+    "angular-eslint": "19.8.1",
     "autoprefixer": "^10.4.21",
+    "eslint": "^9.28.0",
     "jasmine-core": "~5.1.0",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.2.0",
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
+    "mongodb": "^7.9.1",
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
     "typescript": "~5.5.4",
+    "typescript-eslint": "8.33.1",
     "webpack-bundle-analyzer": "^4.10.2"
   }
 }

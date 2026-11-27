@@ -40,21 +40,21 @@
         <h2 class="text-sm font-semibold text-gray-700 mb-4">Informations générales</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-gray-500 mb-1">Type de sortie <span class="text-red-500">*</span></label>
-            <select formControlName="type"
+            <label for="formulaire-bon-sortie-type" class="block text-xs font-semibold text-gray-500 mb-1">Type de sortie <span class="text-red-500">*</span></label>
+            <select id="formulaire-bon-sortie-type" formControlName="type"
               class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
               @for (t of TYPES; track t) { <option [value]="t">{{ LIBELLES_TYPE_SORTIE[t] }}</option> }
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-500 mb-1">Date <span class="text-red-500">*</span></label>
-            <input type="date" formControlName="date"
+            <label for="formulaire-bon-sortie-date" class="block text-xs font-semibold text-gray-500 mb-1">Date <span class="text-red-500">*</span></label>
+            <input id="formulaire-bon-sortie-date" type="date" formControlName="date"
               class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-500 mb-1">Site source <span class="text-red-500">*</span></label>
+            <label for="formulaire-bon-sortie-siteSource" class="block text-xs font-semibold text-gray-500 mb-1">Site source <span class="text-red-500">*</span></label>
             @if (siteHorsReferentiel) {
-              <input type="text" formControlName="siteSourceNom" placeholder="Nom du site ou du chantier"
+              <input id="formulaire-bon-sortie-siteSource" type="text" formControlName="siteSourceNom" placeholder="Nom du site ou du chantier"
                 class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
               @if (f['siteSourceNom'].touched && f['siteSourceNom'].invalid) {
                 <p class="text-xs text-red-600 mt-1">
@@ -62,7 +62,7 @@
                 </p>
               }
             } @else {
-              <app-selecteur-site formControlName="siteSourceId"></app-selecteur-site>
+              <app-selecteur-site id="formulaire-bon-sortie-siteSource" data-testid="bon-site" formControlName="siteSourceId"></app-selecteur-site>
               @if (f['siteSourceId'].touched && f['siteSourceId'].invalid) {
                 <p class="text-xs text-red-600 mt-1">Site requis.</p>
               }
@@ -73,8 +73,8 @@
             </label>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-500 mb-1">Motif</label>
-            <input type="text" formControlName="motif" placeholder="Motif de la sortie"
+            <label for="formulaire-bon-sortie-motif" class="block text-xs font-semibold text-gray-500 mb-1">Motif</label>
+            <input id="formulaire-bon-sortie-motif" type="text" formControlName="motif" placeholder="Motif de la sortie"
               class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
           </div>
         </div>
@@ -88,8 +88,8 @@
           </h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-semibold text-gray-500 mb-1">Nature du don <span class="text-red-500">*</span></label>
-              <select formControlName="natureDon"
+              <label for="formulaire-bon-sortie-natureDon" class="block text-xs font-semibold text-gray-500 mb-1">Nature du don <span class="text-red-500">*</span></label>
+              <select id="formulaire-bon-sortie-natureDon" formControlName="natureDon"
                 class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
                 <option value="">— Sélectionner —</option>
                 @for (n of NATURES_DON; track n) { <option [value]="n">{{ LIBELLES_NATURE_DON[n] }}</option> }
@@ -99,8 +99,8 @@
               }
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-500 mb-1">Bénéficiaire</label>
-              <input type="text" formControlName="beneficiaireDon" placeholder="Nom du bénéficiaire (optionnel)"
+              <label for="formulaire-bon-sortie-beneficiaireDon" class="block text-xs font-semibold text-gray-500 mb-1">Bénéficiaire</label>
+              <input id="formulaire-bon-sortie-beneficiaireDon" type="text" formControlName="beneficiaireDon" placeholder="Nom du bénéficiaire (optionnel)"
                 class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
             </div>
           </div>
@@ -127,7 +127,7 @@
           @for (t of TYPES_DESTINATAIRE; track t) {
             <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer text-sm transition-colors"
               [ngClass]="destType === t ? 'border-indigo-400 bg-indigo-50 text-indigo-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50'">
-              <input type="radio" formControlName="destType" [value]="t" class="accent-indigo-600">
+              <input [attr.data-testid]="'bon-destinataire-' + t" type="radio" formControlName="destType" [value]="t" class="accent-indigo-600">
               {{ LIBELLES_TYPE_DESTINATAIRE[t] }}
             </label>
           }
@@ -144,7 +144,7 @@
             <p class="text-xs text-red-600 mt-1">Agent requis.</p>
           }
         } @else {
-          <input type="text" formControlName="destClientNom" placeholder="Nom du client externe"
+          <input data-testid="bon-destinataire-client" type="text" formControlName="destClientNom" placeholder="Nom du client externe"
             class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
           @if (f['destClientNom'].touched && f['destClientNom'].invalid) {
             <p class="text-xs text-red-600 mt-1">Nom du client requis.</p>
@@ -162,12 +162,12 @@
       <!-- Demandeur + commentaire -->
       <div class="bg-white rounded-xl border border-gray-100 p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="block text-xs font-semibold text-gray-500 mb-1">Demandeur</label>
-          <app-selecteur-employe formControlName="demandeurId"></app-selecteur-employe>
+          <label for="formulaire-bon-sortie-demandeurId" class="block text-xs font-semibold text-gray-500 mb-1">Demandeur</label>
+          <app-selecteur-employe id="formulaire-bon-sortie-demandeurId" formControlName="demandeurId"></app-selecteur-employe>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-gray-500 mb-1">Commentaire</label>
-          <textarea formControlName="commentaire" rows="2" placeholder="Note libre (optionnel)"
+          <label for="formulaire-bon-sortie-commentaire" class="block text-xs font-semibold text-gray-500 mb-1">Commentaire</label>
+          <textarea id="formulaire-bon-sortie-commentaire" formControlName="commentaire" rows="2" placeholder="Note libre (optionnel)"
             class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"></textarea>
         </div>
       </div>
@@ -178,7 +178,7 @@
           class="px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
           Annuler
         </button>
-        <button type="submit" [disabled]="submitting"
+        <button data-testid="bon-enregistrer" type="submit" [disabled]="submitting"
           class="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors">
           @if (submitting) { <lucide-icon name="Loader2" [size]="16" class="animate-spin"></lucide-icon> }
           @else { <lucide-icon name="Save" [size]="16"></lucide-icon> }

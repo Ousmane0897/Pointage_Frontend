@@ -1,0 +1,112 @@
+import { expect, Locator, Page } from '@playwright/test';
+import { MongoClient } from 'mongodb';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const env = require('./environnement.cjs');
+
+const reglages = env.chargerEnvironnement();
+
+export const COMPTES = {
+  superadmin: { email: 'superadmin@e2e.pointic.test', motDePasse: process.env['E2E_SUPERADMIN_PASSWORD'] ?? '' },
+  stock: { email: 'stock@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
+} as const;
+
+/** Exercice de numérotation : année civile, heure de Dakar (UTC+0 toute l'année). */
+export const EXERCICE = new Date().getUTCFullYear();
+
+export const ROUTES = {
+  bonsEntree: '/admin/stock-v2/controle-mouvements/bons-entree',
+  bonsSortie: '/admin/stock-v2/controle-mouvements/bons-sortie',
+  inventaires: '/admin/stock-v2/stocks-approvisionnement/inventaires',
+  produits: '/admin/stock-v2/stocks-approvisionnement/produits',
+  dashboard: '/admin/exploitation-v2/dashboard',
+  pageParDefaut: '/admin/page-par-defaut-apres-login',
+};
+
+/**
+ * Zone de contenu de l'espace admin (le `<main>` de la sidebar). Les écrans y sont cherchés :
+ * la coquille admin rend aujourd'hui chaque écran deux fois (second `<router-outlet>` dans
+ * admin.component.html, bug connu, voir docs/tests/e2e.md). Les boîtes de dialogue (overlay
+ * Material), le menu et la déconnexion restent cherchés dans toute la page.
+ */
+export function ecran(page: Page): Locator {
+  return page.getByTestId('contenu');
+}
+
+/** Connexion par le formulaire de l'accueil, comme un utilisateur ; attend l'arrivée dans l'espace admin. */
+export async function seConnecter(page: Page, compte: { email: string; motDePasse: string }): Promise<void> {
+  await page.goto('/');
+  await page.getByTestId('accueil-admin').click();
+  await page.getByTestId('connexion-email').fill(compte.email);
+  await page.getByTestId('connexion-mot-de-passe').fill(compte.motDePasse);
+  // Première requête après le démarrage du backend : JVM froide, elle peut dépasser l'attente
+  // par défaut. On attend la réponse elle-même (et non une durée fixe), puis on vérifie son statut.
+  const [reponse] = await Promise.all([
+    page.waitForResponse(r => r.url().endsWith('/api/login') && r.request().method() === 'POST', { timeout: 30_000 }),
+    page.getByTestId('connexion-valider').click(),
+  ]);
+  expect(reponse.status(), `connexion de ${compte.email}`).toBe(200);
+  await expect(page).toHaveURL(/\/admin\//);
+}
+
+/** Capture pleine page en 360 px de large (Android d'entrée de gamme, CDC §14), puis retour au viewport d'origine. */
+export async function capture360(page: Page, nom: string): Promise<void> {
+  const origine = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.screenshot({ path: `e2e-resultats/captures-360/${nom}.png`, fullPage: true, animations: 'disabled' });
+  if (origine) await page.setViewportSize(origine);
+}
+
+/**
+ * Choisit une entrée dans un sélecteur autocomplete (site ou produit) du module Stock.
+ * Le sélecteur de site charge sa liste une fois puis filtre localement : une saisie arrivée avant
+ * ce chargement ne montre rien. On retape donc la recherche jusqu'à voir l'option (attente sur
+ * l'état de l'écran, sans pause fixe).
+ */
+export async function choisirDansSelecteur(selecteur: Locator, recherche: string, libelle: string | RegExp): Promise<void> {
+  const champ = selecteur.getByTestId('selecteur-recherche');
+  const option = selecteur.getByTestId('selecteur-option').filter({ hasText: libelle }).first();
+  await expect(async () => {
+    await champ.fill('');
+    await champ.pressSequentially(recherche);
+    await expect(option).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+  await option.click();
+}
+
+/** Ouvre la boîte de confirmation générique et confirme. */
+export async function confirmer(page: Page): Promise<void> {
+  await page.getByTestId('confirm-dialog-confirmer').click();
+  await expect(page.getByTestId('confirm-dialog-confirmer')).toBeHidden();
+}
+
+/** Quantité en stock d'un article, lue dans la liste des produits (colonne Stock). */
+export async function stockAffiche(page: Page, code: string): Promise<number> {
+  await page.goto(ROUTES.produits);
+  await ecran(page).getByTestId('produits-recherche').fill(code);
+  const ligne = ecran(page).getByTestId(`produit-${code}`);
+  await expect(ligne).toHaveCount(1);
+  const cellule = ligne.getByTestId('produit-stock');
+  const texte = (await cellule.innerText()).replace(/\s/g, ' ');
+  const m = /(-?[\d  ]+(?:,\d+)?)/.exec(texte);
+  if (!m) throw new Error(`Stock illisible pour ${code} : « ${texte} »`);
+  return Number(m[1].replace(/[\s  ]/g, '').replace(',', '.'));
+}
+
+/** Attend que la colonne Stock affiche la quantité attendue (la liste se recharge après la recherche). */
+export async function attendreStock(page: Page, code: string, attendu: number): Promise<void> {
+  await expect.poll(() => stockAffiche(page, code), { timeout: 15_000 }).toBe(attendu);
+}
+
+/** Lecture directe d'un compteur de numérotation (collection compteurs_pieces), pour vérifier qu'aucun numéro n'est consommé. */
+export async function compteurPieces(type: string): Promise<number> {
+  env.verifierBaseEssai(reglages.base);
+  const client = new MongoClient(reglages.mongoUri);
+  try {
+    await client.connect();
+    const doc = await client.db(reglages.base).collection('compteurs_pieces')
+      .findOne({ _id: `${type}-${EXERCICE}` as never });
+    return Number((doc as { compteur?: number } | null)?.compteur ?? 0);
+  } finally {
+    await client.close();
+  }
+}

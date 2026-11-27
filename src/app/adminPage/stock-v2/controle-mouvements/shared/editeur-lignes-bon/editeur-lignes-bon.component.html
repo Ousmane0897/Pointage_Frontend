@@ -29,7 +29,7 @@
         </thead>
         <tbody class="divide-y divide-gray-100">
           @for (g of groupes; track trackByIndex($index)) {
-            <tr [formGroup]="g" class="align-top">
+            <tr data-testid="ligne-bon" [formGroup]="g" class="align-top">
               <td class="px-3 py-2">
                 <app-selecteur-produit
                   formControlName="produitId"
@@ -39,7 +39,7 @@
                 }
               </td>
               <td class="px-3 py-2 text-right">
-                <input type="number" formControlName="quantite" min="0" step="any"
+                <input data-testid="ligne-quantite" type="number" formControlName="quantite" min="0" step="any"
                   class="w-full text-right px-2 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
                 @if (g.get('quantite')?.touched && g.get('quantite')?.invalid) {
                   <p class="text-xs text-red-600 mt-1">&gt; 0 requis.</p>
@@ -86,7 +86,7 @@
     </div>
   }
 
-  <button type="button" (click)="ajouter()"
+  <button data-testid="ligne-ajouter" type="button" (click)="ajouter()"
     class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-indigo-200 text-indigo-600 text-sm font-medium hover:bg-indigo-50 transition-colors">
     <lucide-icon name="Plus" [size]="16"></lucide-icon>
     Ajouter une ligne

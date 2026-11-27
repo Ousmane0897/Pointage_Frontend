@@ -49,7 +49,7 @@
         </li>
 
         <!-- Dashboard -->
-        <li *ngIf="hasAccess('dashboard')">
+        <li *ngIf="hasAccess('dashboard')" data-testid="menu-dashboard">
           <a routerLink="/admin/exploitation-v2/dashboard"
             class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
                    hover:bg-indigo-500/10 hover:text-white transition-all duration-200"
@@ -74,7 +74,7 @@
           son rôle. La destination et les onglets de la page s'adaptent aux droits
           (cf. lienRubriqueConges()) ; les écrans RH restent bornés côté serveur.
         -->
-        <li>
+        <li data-testid="menu-conges">
           <a [routerLink]="lienRubriqueConges()"
             class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
                    hover:bg-indigo-500/10 hover:text-white transition-all duration-200"
@@ -91,7 +91,7 @@
         </li>
 
         <!-- Gestion des utilisateurs -->
-        <li *ngIf="hasAccess('admin')">
+        <li *ngIf="hasAccess('admin')" data-testid="menu-admin">
           <a routerLink="/admin/gestion-privilege"
             class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
                    hover:bg-indigo-500/10 hover:text-white transition-all duration-200"
@@ -111,7 +111,7 @@
         </li>
 
         <!-- Ressources humaines (top-level) -->
-        <li *ngIf="accessRessourcesHumaines()">
+        <li *ngIf="accessRessourcesHumaines()" data-testid="menu-rh">
           <button (click)="toggleDropdownRessourcesHumaines('ressourcesHumaines')"
             class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
                    hover:bg-indigo-500/10 hover:text-white transition-all duration-200 text-left"
@@ -400,7 +400,7 @@
         <!-- Industrie — Production Chimie (5.1)                           -->
         <!-- ============================================================ -->
 
-        <li *ngIf="accessIndustrie()">
+        <li *ngIf="accessIndustrie()" data-testid="menu-industrie">
           <button (click)="toggleDropdownIndustrie('industrie')"
             class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
                    hover:bg-indigo-500/10 hover:text-white transition-all duration-200 text-left"
@@ -522,7 +522,7 @@
         <!-- Exploitation v2 — Opérations terrain (5.2)                   -->
         <!-- ============================================================ -->
 
-        <li *ngIf="accessTerrain()">
+        <li *ngIf="accessTerrain()" data-testid="menu-terrain">
           <button (click)="toggleDropdownExploitationV2('exploitationV2')"
             class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
                    hover:bg-indigo-500/10 hover:text-white transition-all duration-200 text-left"
@@ -665,7 +665,7 @@
         <!-- Stock — parent regroupant 7.3 → 7.6                           -->
         <!-- ============================================================ -->
 
-        <li *ngIf="accessStockV2()">
+        <li *ngIf="accessStockV2()" data-testid="menu-stock">
           <button (click)="toggleDropdownStockV2('stockV2')"
             class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
                    hover:bg-indigo-500/10 hover:text-white transition-all duration-200 text-left"
@@ -992,7 +992,7 @@
 
     <!-- Footer / Logout -->
     <div class="px-2.5 py-3 border-t border-white/5">
-      <button (click)="logout()"
+      <button data-testid="deconnexion" (click)="logout()"
         class="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-xl text-sm font-semibold text-white
                bg-gradient-to-br from-red-500 to-red-600 shadow-[0_6px_16px_-6px_rgba(220,38,38,0.6)]
                hover:brightness-110 hover:-translate-y-px hover:shadow-[0_10px_22px_-8px_rgba(220,38,38,0.7)]
@@ -1008,7 +1008,7 @@
   <!-- ============================================================ -->
   <!-- Content area                                                  -->
   <!-- ============================================================ -->
-  <main class="flex-1 overflow-auto p-4 my-3 mx-3 bg-white rounded-2xl shadow-[0_10px_30px_-15px_rgba(15,23,42,0.15)]">
+  <main data-testid="contenu" class="flex-1 overflow-auto p-4 my-3 mx-3 bg-white rounded-2xl shadow-[0_10px_30px_-15px_rgba(15,23,42,0.15)]">
     <router-outlet></router-outlet>
   </main>
 </div>
