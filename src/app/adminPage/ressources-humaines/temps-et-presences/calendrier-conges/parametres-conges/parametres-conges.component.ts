@@ -27,6 +27,16 @@ import {
   ParametresConges,
 } from '../../../../../models/parametres-conges.model';
 
+import { LoginService } from '../../../../../services/login.service';
+import { ROLE_SUPERADMIN } from '../../../../../constants/roles.constants';
+import {
+  GroupeProgrammation,
+  ProgrammationDateeComponent,
+  dateFr,
+  champsModifies,
+  groupeProgrammation,
+} from '../../../../../shared/programmation-datee/programmation-datee.component';
+
 /**
  * Barème des droits à congés — RH > Congés > Paramètres.
  *
@@ -35,9 +45,10 @@ import {
  * Les valeurs par défaut sont celles du droit du travail sénégalais ; l'écran existe
  * pour qu'une évolution réglementaire n'exige pas un déploiement.
  *
- * ⚠ **Le barème n'est pas versionné par date d'effet** : le modifier recalcule aussi les
- * exercices clos, donc le reliquat reporté. L'encart au-dessus d'« Enregistrer » le dit,
- * parce que ce n'est pas devinable depuis l'écran.
+ * **Barème daté (lot 1 / 1c, D7)** : enregistrer programme une nouvelle version à une date
+ * d'effet, avec un motif ; l'exercice N lit le barème en vigueur à son 31 décembre, les
+ * exercices clos ne changent donc plus. Saisie réservée au super-admin en attendant le droit
+ * `parametres.seuils` (1g) : les autres profils voient le barème en lecture seule.
  *
  * ⚠ Le serveur applique un **patch** : n'envoyer que des champs renseignés. Les paliers,
  * eux, sont transmis en bloc — c'est le seul moyen d'en supprimer un.
@@ -45,7 +56,7 @@ import {
 @Component({
   selector: 'app-parametres-conges',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, ProgrammationDateeComponent],
   templateUrl: './parametres-conges.component.html',
   styleUrl: './parametres-conges.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +68,11 @@ export class ParametresCongesComponent implements OnInit, OnDestroy {
   enregistrement = false;
   derniereMaj: string | null = null;
   dernierAuteur: string | null = null;
+  prochaineDateEffet: string | null = null;
+  /** Barème du jour, pour n'envoyer que ce qui change. */
+  private initial: ParametresConges | null = null;
+  readonly programmation: GroupeProgrammation = groupeProgrammation();
+  readonly estSuperAdmin: boolean;
 
   private destroy$ = new Subject<void>();
 
@@ -65,7 +81,10 @@ export class ParametresCongesComponent implements OnInit, OnDestroy {
     private service: ParametresCongesService,
     private toastr: ToastrService,
     private cdr: ChangeDetectorRef,
-  ) {}
+    loginService: LoginService,
+  ) {
+    this.estSuperAdmin = loginService.getUserRole() === ROLE_SUPERADMIN;
+  }
 
   ngOnInit(): void {
     this.form = this.fb.group({
@@ -117,6 +136,8 @@ export class ParametresCongesComponent implements OnInit, OnDestroy {
           this.appliquerValeurs(bareme);
           this.derniereMaj = bareme.dateModification ?? null;
           this.dernierAuteur = bareme.modifieParNom ?? null;
+          this.prochaineDateEffet = bareme.prochaineDateEffet ?? null;
+          this.initial = bareme;
         },
         error: err => {
           if (err?.status !== 404) {
@@ -186,14 +207,16 @@ export class ParametresCongesComponent implements OnInit, OnDestroy {
   }
 
   enregistrer(): void {
-    if (this.form.invalid) {
+    if (!this.estSuperAdmin) return;
+    if (this.form.invalid || this.programmation.invalid) {
       this.form.markAllAsTouched();
+      this.programmation.markAllAsTouched();
       this.cdr.markForCheck();
       return;
     }
 
     const v = this.form.value;
-    const payload: Partial<ParametresConges> = {
+    const saisie: Partial<ParametresConges> = {
       joursAcquisParMois: v.joursAcquisParMois,
       supplementEnfantsActif: v.supplementEnfantsActif,
       joursParEnfant: v.joursParEnfant,
@@ -206,6 +229,18 @@ export class ParametresCongesComponent implements OnInit, OnDestroy {
       supplementAncienneteActif: v.supplementAncienneteActif,
       paliersAnciennete: v.paliersAnciennete,
     };
+    const initial = this.initial
+      ? { ...this.initial, plafondJoursEnfants: this.initial.plafondJoursEnfants ?? -1 }
+      : null;
+    // Seuls les champs modifiés partent (le serveur applique un patch daté).
+    const payload = champsModifies(saisie, initial);
+    if (Object.keys(payload).length === 0) {
+      this.toastr.info('Aucune valeur modifiée.');
+      return;
+    }
+    const dateEffet = this.programmation.controls.dateEffet.value;
+    payload.dateEffet = dateEffet;
+    payload.motif = this.programmation.controls.motif.value.trim();
 
     this.enregistrement = true;
     this.service.modifierParametres(payload)
@@ -214,12 +249,11 @@ export class ParametresCongesComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$),
       )
       .subscribe({
-        next: bareme => {
-          this.appliquerValeurs(bareme);
-          this.derniereMaj = bareme.dateModification ?? null;
-          this.dernierAuteur = bareme.modifieParNom ?? null;
+        next: () => {
           this.form.markAsPristine();
-          this.toastr.success('Barème des congés enregistré.');
+          this.programmation.reset();
+          this.toastr.success(`Barème des congés programmé au ${dateFr(dateEffet)}.`);
+          this.charger();
         },
         error: err => {
           this.toastr.error(

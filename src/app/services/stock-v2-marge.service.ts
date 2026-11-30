@@ -3,7 +3,6 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { FiltreMarge, SyntheseMarges } from '../models/stock-v2-marge.model';
-import { PARAMETRES_VALORISATION } from '../constants/stock-v2-valorisation.constants';
 
 /**
  * Service de marge — Module Stock v2 / 7.6 (fonctionnalité 6).
@@ -37,10 +36,10 @@ export class StockV2MargeService {
   }
 
   /**
-   * Rentabilité : faux si marge négative OU taux de marge sous le seuil paramétré
-   * (`PARAMETRES_VALORISATION.seuilMargeMinPct`).
+   * Rentabilité : faux si marge négative OU taux de marge sous le seuil, lu dans le paramètre
+   * daté `stock.valorisation.margeMiniPct` (1c) et passé par l'appelant.
    */
-  estRentable(prixVente: number, coutRevient: number, seuilPct = PARAMETRES_VALORISATION.seuilMargeMinPct): boolean {
+  estRentable(prixVente: number, coutRevient: number, seuilPct: number): boolean {
     if (this.margeUnitaire(prixVente, coutRevient) < 0) return false;
     return this.tauxMarge(prixVente, coutRevient) >= seuilPct;
   }

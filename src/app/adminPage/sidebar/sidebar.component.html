@@ -110,6 +110,23 @@
           </a>
         </li>
 
+        <!-- Paramètres et accès › Seuils et listes (lot 1 / 1c) : super-admin seul jusqu'au droit parametres.seuils (1g) -->
+        <li *ngIf="role === 'SUPERADMIN'" data-testid="menu-seuils-et-listes">
+          <a routerLink="/admin/parametres/seuils-et-listes"
+            class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
+                   hover:bg-indigo-500/10 hover:text-white transition-all duration-200"
+            [ngClass]="{
+              'bg-gradient-to-r from-indigo-500/25 to-indigo-500/5 text-white font-semibold ring-1 ring-indigo-400/25': isActive('/admin/parametres/seuils-et-listes'),
+              'justify-center px-0': !isOpen
+            }">
+            <span *ngIf="isActive('/admin/parametres/seuils-et-listes')"
+              class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-[3px] h-[60%] rounded-full bg-gradient-to-b from-indigo-300 to-indigo-500 shadow-[0_0_12px_rgba(129,140,248,0.7)]"></span>
+            <lucide-icon name="SlidersHorizontal" [size]="20" class="flex-shrink-0 text-slate-400 group-hover:text-indigo-200"
+              [ngClass]="{ 'text-indigo-300': isActive('/admin/parametres/seuils-et-listes') }"></lucide-icon>
+            <span *ngIf="isOpen" class="flex-1 truncate">Seuils et listes</span>
+          </a>
+        </li>
+
         <!-- Ressources humaines (top-level) -->
         <li *ngIf="accessRessourcesHumaines()" data-testid="menu-rh">
           <button (click)="toggleDropdownRessourcesHumaines('ressourcesHumaines')"

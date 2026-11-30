@@ -50,7 +50,14 @@ All routes are lazy-loaded via `loadComponent()`. Public routes (`/home`, `/code
 
 ### Admin Shell
 
-`AdminComponent` (`src/app/adminPage/admin/`) is the protected shell: it renders a `HeaderComponent`, `SidebarComponent`, and a `<router-outlet>` for 25+ lazy-loaded child feature modules (employees, planning, stock, absences, etc.).
+`AdminComponent` (`src/app/adminPage/admin/`) is the protected shell: it renders a `HeaderComponent` and a `SidebarComponent`; the **only** `<router-outlet>` for the 25+ lazy-loaded child screens is the sidebar's `<main data-testid="contenu">` (a second outlet in `admin.component.html` rendered every screen twice, removed in 1c — never add one back). Both login pages (home form and `/super-admin-login`) call `LoginService.notifyPermissionsChanged()` after `setToken`: any new login path must do the same, or the sidebar and `moduleGuard` read empty module rights.
+
+**Paramètres datés et listes de choix (refonte V3, lot 1 / 1c, backend `docs/refonte/1c-parametres.md`).** Toute règle chiffrée vit **sur le serveur**, en versions datées : jamais de seuil en constante.
+- `services/parametres.service.ts` : `valeurs(module)` (cache de session, une requête, vidé après une écriture), `valeursA(module, date)`, `catalogue`, `versions`, `programmer`, `annuler`, listes de choix ; aides `nombreParametre`, `dureeEnTexte`. Les écrans Stock lisent leurs seuils ainsi (`CLES_STOCK` dans `models/parametres.model.ts`).
+- `npm run verif:seuils` (`scripts/verifier-seuils-stock.mjs`, en CI) échoue sur toute valeur de seuil dans `constants/stock*.ts` hors de la liste blanche d'affichage (`pageSize`, `topProduits`…).
+- Écran **« Seuils et listes »** (`adminPage/parametres/seuils-et-listes`, route `/admin/parametres/seuils-et-listes`, `moduleGuard` sur `parametres.seuils`, menu `menu-seuils-et-listes` pour le super-admin) : une page par module, valeur en vigueur, valeurs programmées annulables, historique, panneau latéral de programmation ; étiquette « proposée (CDC §13.4), à confirmer » pour `origine = PROPOSITION_CDC` ; onglet des listes de choix.
+- **Écrans de module datés** (barème des congés, escalade Terrain, méthode globale de valorisation) : enregistrer programme une **nouvelle version** avec le composant `shared/programmation-datee` (`groupeProgrammation()` : date d'effet ≥ aujourd'hui, motif ≥ `MOTIF_MIN` = 10 ; annonce de `prochaineDateEffet`). Saisie réservée au super-admin (`getUserRole() === ROLE_SUPERADMIN`) jusqu'au droit `parametres.seuils` (1g) ; les autres profils voient l'écran en lecture seule. Le serveur reste juge : afficher son message (422 `DATE_EFFET_PASSEE`, `PARAMETRE_INVALIDE`, 403).
+- **Jours fériés** : plus de suppression ; `JourFerieService.annuler(id, motif)` (`POST /{id}/annuler`). Un férié annulé (`annule`) reste affiché barré sur l'écran de saisie, et `getParAnnee` / `datesFeriees` l'écartent des calculs.
 
 Sidebar items are shown/hidden based on `ModulesAutorises` permissions decoded from the JWT via `LoginService`. Permissions are propagated reactively via `BehaviorSubject`.
 
@@ -1031,7 +1038,7 @@ Trois calculs automatiques ajoutés au formulaire de formulation, **dérivés de
 - **Ligne d'ingrédient** — 2 booléens ajoutés à `IngredientFormulation` : `ingredientComplement?` (ligne « qsp », ex. eau : quantité **calculée**, dosage en lecture seule, **≤ 1 par formule** sinon 422) et `qs?` (« quantité suffisante », ex. soude : ignorée par tous les calculs). `dosage` devient **optionnel**. Bandeau de synthèse (MA kg + %, eau qsp, total saisi vs lot avec code couleur **vert/rouge**, avertissements) recalculé sur `valueChanges`.
 - **A. Matière active** : `MA(kg) = Σ(dosage × matiereActivePct/100)` des lignes comptées ; `%MA = MA/quantiteRef × 100` (base = **taille du lot**). MP cochée sans MA → comptée 0 + avertissement (non bloquant).
 - **B. Eau qsp** : `eau = quantiteRef − Σ(autres lignes non-qs)` ; eau négative → non affichée + avertissement. La quantité d'une ligne complément n'est **jamais stockée** (le backend la remet à `null` avant save).
-- **C. Contrôle du total** : **informatif** (jamais bloquant sauf ≥ 2 lignes qsp). Tolérance (défaut ± 0,1 %) via le **paramétrage global** singleton serveur `GET/PUT /production-chimie/parametres` ([ProductionParametresService](src/app/services/production-parametres.service.ts)), repli `TOLERANCE_TOTAL_DEFAUT_PCT` dans [production-chimie.constants.ts](src/app/constants/production-chimie.constants.ts).
+- **C. Contrôle du total** : **informatif** (jamais bloquant sauf ≥ 2 lignes qsp). Tolérance (défaut ± 0,1 %) via le **paramètre daté** serveur `GET /production-chimie/parametres` (1c : le PUT exige `dateEffet` et `motif`, super-admin ; `modifierParametres` du service n'a pas d'appelant) ([ProductionParametresService](src/app/services/production-parametres.service.ts)), repli `TOLERANCE_TOTAL_DEFAUT_PCT` dans [production-chimie.constants.ts](src/app/constants/production-chimie.constants.ts).
 - ⚠️ **Le jeu de référence Détergent V5 du cahier des charges annonce eau = 813 kg par erreur** : la somme des 8 ingrédients non-eau vaut 181 kg → eau exacte = **819 kg** (1000 − 181). L'implémentation et les tests retiennent 819. Le reste du CDC est correct (MA = 111,16 kg → 111,2 ; %MA = 11,12 %).
 - Formats `fr-FR` : kg à 1 décimale, % à 2 décimales. Backend séparé ([Pointage-Cleanic-Backend](../Pointage-Cleanic-Backend), branche `feature/formulation-automatisations`).
 
@@ -1352,7 +1359,7 @@ ajouter `modules.stock` au claim JWT pour activer le menu en production.
 
 **Modèles** (préfixe `stock-v2-`) : `stock-v2-workflow` (`StatutBon`, `HistoriqueWorkflow`, `NotificationValidationStock`, `BonWorkflow`), `stock-v2-bon-entree` (+ `TypeEntree`), `stock-v2-bon-sortie` (+ `TypeSortie`, `Destinataire`), `stock-v2-plafond`, `stock-v2-dotation`, `stock-v2-consommation`. Le modèle `stock-v2-mouvement` de 7.3 a été enrichi de champs optionnels : `origine` (`DIRECT`|`BON`), `bonId`, `bonReference`, `categorieEntree`, `categorieSortie`.
 
-**Constantes** (ajouts dans [stock.constants.ts](src/app/constants/stock.constants.ts)) : libellés/couleurs/descriptions des `TypeEntree`/`TypeSortie`, `StatutBon` (+ ordre Kanban), actions workflow, granularité plafond, sens d'écart dotation, topics WebSocket, `PARAMETRES_CONTROLE_MOUVEMENTS` (préfixes bons, seuils d'alerte plafond 90 %/100 %).
+**Constantes** (ajouts dans [stock.constants.ts](src/app/constants/stock.constants.ts)) : libellés/couleurs/descriptions des `TypeEntree`/`TypeSortie`, `StatutBon` (+ ordre Kanban), actions workflow, granularité plafond, sens d'écart dotation, topics WebSocket, `PARAMETRES_CONTROLE_MOUVEMENTS` (préfixes bons ; les seuils d'alerte plafond 90 %/100 % sont lus sur le serveur depuis 1c).
 
 **WebSocket** : `websocket.service.ts` étendu — topic broadcast `/topic/stock-validations` + queue ciblée `/user/queue/notifications-stock` ; méthode `onStockValidations()`.
 
@@ -1700,7 +1707,7 @@ branche `feature/notification-mail-bons`.
 - **Chantier** : entité légère persistée `Chantier` (`reference, nom, siteId, dateDebut, dateFin?, statut EN_COURS|CLOTURE`) + champ `chantierId` sur le bon de sortie `DISTRIBUTION_CHANTIER`. **Seule entité persistée** de 7.5. À la validation, le mouvement SORTIE propage la nature du don / le `chantierId`.
 - **Favoris filtres croisés** : `localStorage` (clé `stockv2.analyse.favoris`), aucun endpoint.
 
-**Constantes** (ajouts dans [stock.constants.ts](src/app/constants/stock.constants.ts)) : `LIBELLES/COULEURS/DESCRIPTIONS_NATURE_DON` + `ORDRE_NATURES_DON`, `LIBELLES/COULEURS_STATUT_CHANTIER` + `ORDRE_STATUTS_CHANTIER`, `DON` ajouté aux maps `TypeSortie`, `COULEURS_ECART`, `PARAMETRES_ANALYSE_CONSO` (`seuilSurconsommationPct: 30`, `topProduits: 10`, `nbMoisDefaut: 12`, `pageSize: 20`, `cleFavorisLocalStorage`).
+**Constantes** (ajouts dans [stock.constants.ts](src/app/constants/stock.constants.ts)) : `LIBELLES/COULEURS/DESCRIPTIONS_NATURE_DON` + `ORDRE_NATURES_DON`, `LIBELLES/COULEURS_STATUT_CHANTIER` + `ORDRE_STATUTS_CHANTIER`, `DON` ajouté aux maps `TypeSortie`, `COULEURS_ECART`, `PARAMETRES_ANALYSE_CONSO` (`topProduits: 10`, `nbMoisDefaut: 12`, `pageSize: 20`, `cleFavorisLocalStorage` ; le seuil de surconsommation de 30 % est lu sur le serveur depuis 1c).
 
 **RBAC** : 5 sous-flags ajoutés dans `stock?` de [ModulesAutorises](src/app/models/admin.model.ts) : `analyseMensuelle`, `chantiers`, `dons`, `comparatif`, `filtresCroises`. Sidebar : section « Analyse consommations » gated par `accessAnalyseConsommations()` / `hasAccess('stock.xxx')`.
 
@@ -1738,7 +1745,7 @@ branche `feature/notification-mail-bons`.
 
 **Modèles** : `stock-v2-valorisation` (`MethodeValorisation`, `ParametrageValorisation`, `CoutProduit`, `HistoriqueCoutProduit`, `LigneCoutMouvement`, `ValeurStock`), `stock-v2-cout-site`, `stock-v2-cout-chantier`, `stock-v2-marge`, `stock-v2-tableau-bord-financier`.
 
-**Constantes :** [src/app/constants/stock-v2-valorisation.constants.ts](src/app/constants/stock-v2-valorisation.constants.ts) — libellés/couleurs des méthodes, couleurs de marge, `PARAMETRES_VALORISATION` (`seuilDeriveBudgetPct: 20`, `seuilMargeMinPct: 15`, `intervalRefreshMs: 30000`, `nbMoisEvolution: 12`, `ecartCoutAnormalPct: 50`).
+**Constantes :** [src/app/constants/stock-v2-valorisation.constants.ts](src/app/constants/stock-v2-valorisation.constants.ts) — libellés/couleurs des méthodes, couleurs de marge, `PARAMETRES_VALORISATION` (`intervalRefreshMs: 30000`, `nbMoisEvolution: 12` ; dérive, marge minimale et écart anormal sont lus sur le serveur depuis 1c). La méthode globale est un paramètre daté : `PUT /valorisation/parametrage {methodeDefaut, dateEffet, motif}`.
 
 **Décisions de modélisation (validées, impactent 7.3 et le backend)** :
 - **Méthode hybride** : `ParametrageValorisation.methodeDefaut` global + `Produit.methodeValorisation?` (override ; `null` ⇒ hérite du global). Valeurs `CUMP | DERNIER_PRIX | FIXE`. `Produit.prixUnitaire` devient le **coût courant** (statique si FIXE, calculé serveur sinon). `Produit.prixVente?` ajouté (marges). **Édition via endpoints PATCH dédiés** (`/valorisation`, `/prix-vente`) — le formulaire produit 7.3 n'est PAS modifié.

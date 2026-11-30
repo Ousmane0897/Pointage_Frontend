@@ -43,21 +43,15 @@ export const COULEURS_MARGE = {
 
 // ─── Paramètres de valorisation ─────────────────────────────────────────────
 
+// Valeurs d'affichage seulement ; les seuils de dérive, de marge et d'écart de coût sont des
+// paramètres datés lus sur le serveur (lot 1 / 1c, `npm run verif:seuils` en CI).
 export const PARAMETRES_VALORISATION = {
-  /** Méthode appliquée par défaut tant qu'aucun paramétrage global n'est défini. */
-  methodeDefaut: 'FIXE' as MethodeValorisation,
-  /** Au-delà de cet écart (%) vs période de référence, une dérive budgétaire est signalée. */
-  seuilDeriveBudgetPct: 20,
-  /** En-dessous de ce taux de marge (%), un produit est considéré comme peu rentable. */
-  seuilMargeMinPct: 15,
   /** Intervalle (ms) de rafraîchissement automatique de la valeur de stock temps réel. */
   intervalRefreshMs: 30000,
   /** Nombre de mois affichés dans les courbes d'évolution. */
   nbMoisEvolution: 12,
   /** Pagination par défaut des tables financières. */
   pageSize: 20,
-  /** Au-delà de cet écart (%) entre deux coûts successifs, on signale un écart anormal. */
-  ecartCoutAnormalPct: 50,
   /** Nombre d'éléments des classements (top sites / produits). */
   topElements: 10,
 };

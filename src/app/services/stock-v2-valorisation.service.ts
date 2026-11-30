@@ -102,12 +102,15 @@ export class StockV2ValorisationService {
 
   // ─── Helper pur : gravité d'une dérive selon le seuil paramétré ───────────
 
-  /** CRITIQUE au-delà de 2× le seuil, ATTENTION au-delà du seuil, sinon null. */
-  classerDerive(ecartPct: number): 'CRITIQUE' | 'ATTENTION' | null {
-    const seuil = PARAMETRES_VALORISATION.seuilDeriveBudgetPct;
+  /**
+   * CRITIQUE au-delà du seuil critique, ATTENTION au-delà du seuil d'alerte, sinon null — mêmes
+   * règles que le serveur. Seuils lus dans les paramètres datés `stock.valorisation.seuilDerivePct`
+   * et `seuilDeriveCritiquePct` (1c), passés par l'appelant.
+   */
+  classerDerive(ecartPct: number, seuilPct: number, seuilCritiquePct: number): 'CRITIQUE' | 'ATTENTION' | null {
     const abs = Math.abs(ecartPct);
-    if (abs >= seuil * 2) return 'CRITIQUE';
-    if (abs >= seuil) return 'ATTENTION';
+    if (abs >= seuilCritiquePct) return 'CRITIQUE';
+    if (abs >= seuilPct) return 'ATTENTION';
     return null;
   }
 }

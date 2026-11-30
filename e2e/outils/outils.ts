@@ -23,10 +23,9 @@ export const ROUTES = {
 };
 
 /**
- * Zone de contenu de l'espace admin (le `<main>` de la sidebar). Les écrans y sont cherchés :
- * la coquille admin rend aujourd'hui chaque écran deux fois (second `<router-outlet>` dans
- * admin.component.html, bug connu, voir docs/tests/e2e.md). Les boîtes de dialogue (overlay
- * Material), le menu et la déconnexion restent cherchés dans toute la page.
+ * Zone de contenu de l'espace admin (le `<main>` de la sidebar, seule sortie de routeur depuis
+ * 1c). Les écrans y sont cherchés ; les boîtes de dialogue (overlay Material), le menu et la
+ * déconnexion restent cherchés dans toute la page.
  */
 export function ecran(page: Page): Locator {
   return page.getByTestId('contenu');
@@ -43,6 +42,22 @@ export async function seConnecter(page: Page, compte: { email: string; motDePass
   const [reponse] = await Promise.all([
     page.waitForResponse(r => r.url().endsWith('/api/login') && r.request().method() === 'POST', { timeout: 30_000 }),
     page.getByTestId('connexion-valider').click(),
+  ]);
+  expect(reponse.status(), `connexion de ${compte.email}`).toBe(200);
+  await expect(page).toHaveURL(/\/admin\//);
+}
+
+/**
+ * Connexion par la page `/super-admin-login` (celle où renvoie une session expirée) ; attend
+ * l'arrivée dans l'espace admin.
+ */
+export async function seConnecterParSuperAdminLogin(page: Page, compte: { email: string; motDePasse: string }): Promise<void> {
+  await page.goto('/super-admin-login');
+  await page.getByTestId('super-admin-email').fill(compte.email);
+  await page.getByTestId('super-admin-mot-de-passe').fill(compte.motDePasse);
+  const [reponse] = await Promise.all([
+    page.waitForResponse(r => r.url().endsWith('/api/login') && r.request().method() === 'POST', { timeout: 30_000 }),
+    page.getByTestId('super-admin-valider').click(),
   ]);
   expect(reponse.status(), `connexion de ${compte.email}`).toBe(200);
   await expect(page).toHaveURL(/\/admin\//);

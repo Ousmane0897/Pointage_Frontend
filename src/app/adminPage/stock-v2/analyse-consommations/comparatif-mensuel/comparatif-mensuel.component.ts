@@ -32,8 +32,9 @@ import {
   DEVISE,
   LIBELLES_TYPE_SORTIE,
   ORDRE_TYPES_SORTIE,
-  PARAMETRES_ANALYSE_CONSO,
 } from '../../../../constants/stock.constants';
+import { ParametresService, nombreParametre } from '../../../../services/parametres.service';
+import { CLES_STOCK } from '../../../../models/parametres.model';
 
 /**
  * Comparatif mensuel — Module Stock v2 / 7.5 (fonctionnalité 4).
@@ -69,7 +70,8 @@ export class ComparatifMensuelComponent implements OnInit, OnDestroy {
     dateFin: new FormControl<string>(this.moisCourant(), { nonNullable: true, validators: [Validators.required] }),
     siteId: new FormControl<string>('', { nonNullable: true }),
     typeSortie: new FormControl<TypeSortie | ''>('', { nonNullable: true }),
-    seuilPct: new FormControl<number>(PARAMETRES_ANALYSE_CONSO.seuilSurconsommationPct, { nonNullable: true, validators: [Validators.required, Validators.min(0)] }),
+    // Proposé par le paramètre daté `stock.analyse.seuilSurconsommationPct` (1c).
+    seuilPct: new FormControl<number | null>(null, { validators: [Validators.required, Validators.min(0)] }),
   });
 
   lineData: ChartData<'line'> | null = null;
@@ -88,12 +90,21 @@ export class ComparatifMensuelComponent implements OnInit, OnDestroy {
     private pdfService: StockV2PdfService,
     private toastr: ToastrService,
     private cdr: ChangeDetectorRef,
+    private parametres: ParametresService,
   ) {
     Chart.register(...registerables);
   }
 
   ngOnInit(): void {
-    this.charger();
+    this.parametres.valeurs('stock').pipe(takeUntil(this.destroy$)).subscribe({
+      next: v => {
+        const seuil = this.filtres.controls.seuilPct;
+        const n = nombreParametre(v, CLES_STOCK.surconsommationPct);
+        if (n !== undefined && seuil.value === null) seuil.setValue(n);
+        this.charger();
+      },
+      error: () => this.toastr.warning("Seuil d'alerte par défaut indisponible : saisissez-le."),
+    });
   }
 
   ngOnDestroy(): void {
@@ -111,7 +122,7 @@ export class ComparatifMensuelComponent implements OnInit, OnDestroy {
       dateFin: v.dateFin,
       siteId: v.siteId || undefined,
       typeSortie: v.typeSortie || undefined,
-      seuilPct: v.seuilPct,
+      seuilPct: v.seuilPct ?? 0,
     };
     this.service.getMatrice(filtres)
       .pipe(finalize(() => { this.loading = false; this.cdr.markForCheck(); }), takeUntil(this.destroy$))

@@ -1,9 +1,4 @@
 import { Routes } from '@angular/router';
-import { PageCodePinComponent } from './page-code-pin/page-code-pin.component';
-import { HomePageComponent } from './home-page/home-page.component';
-import { FinalPage1Component } from './final-page1/final-page1.component';
-import { FinalPage2Component } from './final-page2/final-page2.component';
-import { AdminComponent } from './adminPage/admin/admin.component';
 import { AuthGuard } from './guards/auth.guard';
 import { moduleGuard } from './guards/module.guard';
 
@@ -33,6 +28,9 @@ export const routes: Routes = [
         children: [
             { path: 'page-par-defaut-apres-login', loadComponent: () => import('./adminPage/page-par-defaut-apres-login/page-par-defaut-apres-login.component').then(m => m.PageParDefautApresLoginComponent) }, // lazy loading de la page par défaut après login
             { path: 'gestion-privilege', loadComponent: () => import('./adminPage/gestion-privilege/gestion-privilege.component').then(m => m.GestionPrivilegeComponent),}, // lazy loading de la page gestion privilege
+
+            // ─── Paramètres et accès (lot 1 / 1c) ───────────────────────────
+            { path: 'parametres/seuils-et-listes', loadComponent: () => import('./adminPage/parametres/seuils-et-listes/seuils-et-listes.component').then(m => m.SeuilsEtListesComponent) },
 
             // ─── Gestion du Personnel ────────────────────────────────────
             { path: 'rh/gestion-du-personnel/dossier-employe', loadComponent: () => import('./adminPage/ressources-humaines/gestion-du-personnel/dossier-employe/liste-employes/liste-employes.component').then(m => m.ListeEmployesComponent) },

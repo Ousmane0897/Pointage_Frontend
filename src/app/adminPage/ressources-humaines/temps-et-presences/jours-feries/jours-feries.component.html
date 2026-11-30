@@ -13,7 +13,7 @@
         <lucide-icon name="CalendarPlus" class="w-4 h-4"></lucide-icon>
         Reprendre {{ annee - 1 }}
       </button>
-      <button (click)="ouvrirCreation()"
+      <button (click)="ouvrirCreation()" data-testid="ferie-ajouter"
         class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-lg font-medium">
         <lucide-icon name="Plus" class="w-4 h-4"></lucide-icon>
         Nouveau jour férié
@@ -25,8 +25,8 @@
   <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
     <div class="flex flex-wrap items-end gap-4">
       <div class="w-40">
-        <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Année</label>
-        <select [value]="annee" (change)="changerAnnee($any($event.target).value)"
+        <label for="ferie-annee" class="block text-xs font-medium text-gray-600 uppercase mb-1">Année</label>
+        <select id="ferie-annee" [value]="annee" (change)="changerAnnee($any($event.target).value)"
           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
           <option *ngFor="let a of annees" [value]="a">{{ a }}</option>
         </select>
@@ -85,11 +85,20 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
-          <tr *ngFor="let f of feries; trackBy: trackById" class="hover:bg-gray-50">
-            <td class="px-4 py-3 whitespace-nowrap text-gray-900 first-letter:uppercase">
+          <tr *ngFor="let f of feries; trackBy: trackById" class="hover:bg-gray-50"
+              [class.opacity-60]="f.annule" [attr.data-testid]="'ferie-' + f.date.slice(0, 10)">
+            <td class="px-4 py-3 whitespace-nowrap text-gray-900 first-letter:uppercase"
+                [class.line-through]="f.annule">
               {{ formaterDate(f.date) }}
             </td>
-            <td class="px-4 py-3 text-gray-800">{{ f.libelle }}</td>
+            <td class="px-4 py-3 text-gray-800">
+              <span [class.line-through]="f.annule">{{ f.libelle }}</span>
+              <span *ngIf="f.annule" data-testid="ferie-annule"
+                class="ml-2 inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700"
+                [title]="f.motifAnnulation ?? ''">
+                Annulé{{ f.annuleParNom ? ' par ' + f.annuleParNom : '' }}
+              </span>
+            </td>
             <td class="px-4 py-3">
               <span *ngIf="f.chome !== false"
                 class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">
@@ -105,20 +114,48 @@
               <span *ngIf="!f.recurrent" class="text-amber-700">À ressaisir chaque année</span>
             </td>
             <td class="px-4 py-3">
-              <div class="flex justify-end gap-1">
+              <div *ngIf="!f.annule" class="flex justify-end gap-1">
                 <button (click)="ouvrirEdition(f)" title="Modifier"
                   class="p-2 rounded-lg text-gray-500 hover:text-indigo-600 hover:bg-indigo-50">
                   <lucide-icon name="Pencil" class="w-4 h-4"></lucide-icon>
                 </button>
-                <button (click)="supprimer(f)" title="Supprimer"
+                <button (click)="ouvrirAnnulation(f)" title="Annuler ce jour férié"
+                  data-testid="ferie-annuler"
                   class="p-2 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50">
-                  <lucide-icon name="Trash2" class="w-4 h-4"></lucide-icon>
+                  <lucide-icon name="CircleX" class="w-4 h-4"></lucide-icon>
                 </button>
               </div>
             </td>
           </tr>
         </tbody>
       </table>
+    </div>
+  </div>
+
+  <!-- MODALE D'ANNULATION (lot 1 / 1c : plus de suppression) -->
+  <div *ngIf="aAnnuler" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 space-y-4" data-testid="ferie-annulation">
+      <h2 class="font-semibold text-gray-800">Annuler « {{ aAnnuler.libelle }} »</h2>
+      <p class="text-sm text-gray-600">
+        Le {{ formaterDate(aAnnuler.date) }} redeviendra un jour ouvrable dans les récapitulatifs
+        et les congés. Le férié reste visible, barré, avec votre motif.
+      </p>
+      <label class="block text-sm text-gray-700">
+        Motif (obligatoire, {{ MOTIF_MIN }} caractères au moins)
+        <input type="text" [formControl]="motifAnnulation" maxlength="500" data-testid="ferie-motif"
+          class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+      </label>
+      <div class="flex justify-end gap-2">
+        <button type="button" (click)="fermerAnnulation()"
+          class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 border border-gray-300 hover:bg-gray-50">
+          Fermer
+        </button>
+        <button type="button" (click)="confirmerAnnulation()" data-testid="ferie-confirmer-annulation"
+          [disabled]="enregistrement || motifAnnulation.invalid"
+          class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 disabled:opacity-50">
+          Annuler le jour férié
+        </button>
+      </div>
     </div>
   </div>
 
@@ -136,16 +173,16 @@
 
       <form [formGroup]="form" (ngSubmit)="enregistrer()" class="p-5 space-y-4">
         <div>
-          <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Date *</label>
-          <input type="date" formControlName="date"
+          <label for="ferie-date" class="block text-xs font-medium text-gray-600 uppercase mb-1">Date *</label>
+          <input id="ferie-date" type="date" formControlName="date"
             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
           <p *ngIf="form.get('date')?.touched && form.get('date')?.invalid"
             class="mt-1 text-xs text-red-600">La date est obligatoire.</p>
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Libellé *</label>
-          <input type="text" formControlName="libelle" placeholder="Fête de l'Indépendance, Korité…"
+          <label for="ferie-libelle" class="block text-xs font-medium text-gray-600 uppercase mb-1">Libellé *</label>
+          <input id="ferie-libelle" type="text" formControlName="libelle" placeholder="Fête de l'Indépendance, Korité…"
             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
           <p *ngIf="form.get('libelle')?.touched && form.get('libelle')?.invalid"
             class="mt-1 text-xs text-red-600">Le libellé est obligatoire (80 caractères maximum).</p>

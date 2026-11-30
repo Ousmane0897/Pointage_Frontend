@@ -23,7 +23,8 @@ import { Produit } from '../../../../../models/stock-v2-produit.model';
 import { CategorieStock } from '../../../../../models/stock-v2-categorie.model';
 import { SelecteurSiteComponent } from '../../shared/selecteur-site/selecteur-site.component';
 import { SelecteurProduitComponent } from '../../shared/selecteur-produit/selecteur-produit.component';
-import { PARAMETRES_STOCK } from '../../../../../constants/stock.constants';
+import { ParametresService, nombreParametre } from '../../../../../services/parametres.service';
+import { CLES_STOCK } from '../../../../../models/parametres.model';
 
 @Component({
   selector: 'app-planification-inventaire',
@@ -53,7 +54,6 @@ export class PlanificationInventaireComponent implements OnInit, OnDestroy {
   ajoutProduitControl = new FormControl<string>('', { nonNullable: true });
   produitsSelectionnes: Produit[] = [];
 
-  readonly PARAMS = PARAMETRES_STOCK;
   readonly PERIMETRES: { valeur: PerimetreInventaire; libelle: string; icone: string }[] = [
     { valeur: 'TOUS', libelle: 'Tout le stock', icone: 'Boxes' },
     { valeur: 'CATEGORIE', libelle: 'Une catégorie', icone: 'FolderTree' },
@@ -70,6 +70,7 @@ export class PlanificationInventaireComponent implements OnInit, OnDestroy {
     private categorieService: StockV2CategorieService,
     private toastr: ToastrService,
     private cdr: ChangeDetectorRef,
+    private parametres: ParametresService,
   ) {}
 
   ngOnInit(): void {
@@ -79,16 +80,35 @@ export class PlanificationInventaireComponent implements OnInit, OnDestroy {
       siteId: [''],
       perimetre: ['TOUS' as PerimetreInventaire, Validators.required],
       categorieId: [''],
-      seuilEcartJustification: [this.PARAMS.seuilEcartJustificationDefaut, [Validators.required, Validators.min(0)]],
+      // Proposé par le paramètre daté `stock.inventaire.seuilEcartJustificationDefautPct` (1c).
+      seuilEcartJustification: [null as number | null, [Validators.required, Validators.min(0)]],
       commentaire: [''],
     });
 
     this.categorieService.listerToutes()
       .pipe(takeUntil(this.destroy$))
-      .subscribe({ next: c => { this.categories = c ?? []; this.cdr.markForCheck(); }, error: () => {} });
+      .subscribe({ next: c => { this.categories = c ?? []; this.cdr.markForCheck(); }, error: () => { this.categories = []; } });
 
     this.inventaireId = this.route.snapshot.paramMap.get('id');
-    if (this.inventaireId) this.charger(this.inventaireId);
+    if (this.inventaireId) {
+      this.charger(this.inventaireId);
+    } else {
+      this.proposerSeuilEcart();
+    }
+  }
+
+  private proposerSeuilEcart(): void {
+    this.parametres.valeurs('stock').pipe(takeUntil(this.destroy$)).subscribe({
+      next: v => {
+        const seuil = this.form.get('seuilEcartJustification');
+        const n = nombreParametre(v, CLES_STOCK.ecartInventaireDefautPct);
+        if (seuil && n !== undefined && seuil.pristine && seuil.value === null) {
+          seuil.setValue(n);
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => this.toastr.warning("Seuil d'écart par défaut indisponible : saisissez-le."),
+    });
   }
 
   ngOnDestroy(): void {
@@ -182,7 +202,7 @@ export class PlanificationInventaireComponent implements OnInit, OnDestroy {
       });
   }
 
-  get f() { return this.form.controls as { [key: string]: any }; }
+  get f(): FormGroup['controls'] { return this.form.controls; }
 
   trackById(_: number, p: Produit): string { return p.id ?? p.code; }
 

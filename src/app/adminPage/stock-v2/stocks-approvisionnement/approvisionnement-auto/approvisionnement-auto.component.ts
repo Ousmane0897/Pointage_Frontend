@@ -23,7 +23,9 @@ import {
 } from '../../../../models/stock-v2-approvisionnement.model';
 import { CategorieStock } from '../../../../models/stock-v2-categorie.model';
 import { SelecteurSiteComponent } from '../shared/selecteur-site/selecteur-site.component';
-import { LIBELLES_UNITE, PARAMETRES_STOCK } from '../../../../constants/stock.constants';
+import { LIBELLES_UNITE } from '../../../../constants/stock.constants';
+import { ParametresService, nombreParametre } from '../../../../services/parametres.service';
+import { CLES_STOCK } from '../../../../models/parametres.model';
 
 @Component({
   selector: 'app-approvisionnement-auto',
@@ -38,7 +40,8 @@ export class ApprovisionnementAutoComponent implements OnInit, OnDestroy {
   suggestions: SuggestionAppro[] = [];
   loading = false;
 
-  nMoisControl = new FormControl<number>(PARAMETRES_STOCK.nMoisApproDefaut, { nonNullable: true });
+  /** Horizon saisi ; pré-rempli par le paramètre `stock.appro.nbMoisConsommation`, vide = valeur du serveur. */
+  nMoisControl = new FormControl<number | null>(null);
   siteControl = new FormControl<string>('', { nonNullable: true });
   categorieControl = new FormControl<string>('', { nonNullable: true });
 
@@ -58,13 +61,24 @@ export class ApprovisionnementAutoComponent implements OnInit, OnDestroy {
     private pdfService: StockV2PdfService,
     private toastr: ToastrService,
     private cdr: ChangeDetectorRef,
+    private parametres: ParametresService,
   ) {}
 
   ngOnInit(): void {
     this.quantites = this.fb.array<FormControl<number>>([]);
     this.categorieService.listerToutes()
       .pipe(takeUntil(this.destroy$))
-      .subscribe({ next: c => { this.categories = c ?? []; this.cdr.markForCheck(); }, error: () => {} });
+      .subscribe({ next: c => { this.categories = c ?? []; this.cdr.markForCheck(); }, error: () => { this.categories = []; } });
+    this.parametres.valeurs('stock').pipe(takeUntil(this.destroy$)).subscribe({
+      next: v => {
+        const n = nombreParametre(v, CLES_STOCK.approNbMois);
+        if (n !== undefined && this.nMoisControl.pristine && this.nMoisControl.value === null) {
+          this.nMoisControl.setValue(n);
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => { this.nMoisControl.setValue(null); },
+    });
     this.charger();
   }
 
@@ -75,7 +89,7 @@ export class ApprovisionnementAutoComponent implements OnInit, OnDestroy {
 
   charger(): void {
     const params: ParametresAppro = {
-      nMois: this.nMoisControl.value || PARAMETRES_STOCK.nMoisApproDefaut,
+      nMois: this.nMoisControl.value || undefined,
       siteId: this.siteControl.value || undefined,
       categorieId: this.categorieControl.value || undefined,
     };

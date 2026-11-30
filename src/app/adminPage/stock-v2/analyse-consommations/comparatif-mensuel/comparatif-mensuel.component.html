@@ -27,37 +27,37 @@
   <div [formGroup]="filtres" class="bg-white rounded-xl border border-gray-100 p-4 mb-6">
     <div class="flex flex-wrap items-end gap-4">
       <div>
-        <label class="block text-xs font-semibold text-gray-500 mb-1">Axe d'analyse</label>
-        <select formControlName="axe"
+        <label for="cmp-axe" class="block text-xs font-semibold text-gray-500 mb-1">Axe d'analyse</label>
+        <select id="cmp-axe" formControlName="axe"
           class="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
           @for (a of AXES; track a.value) { <option [value]="a.value">{{ a.libelle }}</option> }
         </select>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-gray-500 mb-1">Du mois <span class="text-red-500">*</span></label>
-        <input type="month" formControlName="dateDebut"
+        <label for="cmp-debut" class="block text-xs font-semibold text-gray-500 mb-1">Du mois <span class="text-red-500">*</span></label>
+        <input id="cmp-debut" type="month" formControlName="dateDebut"
           class="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
       </div>
       <div>
-        <label class="block text-xs font-semibold text-gray-500 mb-1">Au mois <span class="text-red-500">*</span></label>
-        <input type="month" formControlName="dateFin"
+        <label for="cmp-fin" class="block text-xs font-semibold text-gray-500 mb-1">Au mois <span class="text-red-500">*</span></label>
+        <input id="cmp-fin" type="month" formControlName="dateFin"
           class="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
       </div>
       <div class="min-w-[170px]">
-        <label class="block text-xs font-semibold text-gray-500 mb-1">Site</label>
-        <app-selecteur-site formControlName="siteId"></app-selecteur-site>
+        <label for="cmp-site" class="block text-xs font-semibold text-gray-500 mb-1">Site</label>
+        <app-selecteur-site id="cmp-site" formControlName="siteId"></app-selecteur-site>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-gray-500 mb-1">Type de sortie</label>
-        <select formControlName="typeSortie"
+        <label for="cmp-type" class="block text-xs font-semibold text-gray-500 mb-1">Type de sortie</label>
+        <select id="cmp-type" formControlName="typeSortie"
           class="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
           <option value="">Tous</option>
           @for (t of TYPES_SORTIE; track t) { <option [value]="t">{{ LIBELLES_TYPE_SORTIE[t] }}</option> }
         </select>
       </div>
       <div class="w-28">
-        <label class="block text-xs font-semibold text-gray-500 mb-1">Seuil alerte %</label>
-        <input type="number" formControlName="seuilPct" min="0"
+        <label for="cmp-seuil" class="block text-xs font-semibold text-gray-500 mb-1">Seuil alerte %</label>
+        <input id="cmp-seuil" data-testid="comparatif-seuil" type="number" formControlName="seuilPct" min="0"
           class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
       </div>
       <button (click)="charger()"
@@ -104,7 +104,7 @@
                 <td class="px-4 py-2.5 text-gray-800 font-medium sticky left-0 bg-white">{{ l.libelle }}</td>
                 @for (c of l.cellules; track trackByCellule($index, c)) {
                   <td class="px-3 py-2.5 text-right tabular-nums" [ngClass]="classeCellule(c.sens)"
-                    [title]="c.evolutionPct != null ? (c.evolutionPct | number:'1.0-1':'fr') + '% vs mois préc.' : ''">
+                    [title]="c.evolutionPct !== undefined && c.evolutionPct !== null ? (c.evolutionPct | number:'1.0-1':'fr') + '% vs mois préc.' : ''">
                     {{ c.valeur | number:'1.0-0':'fr' }}
                   </td>
                 }

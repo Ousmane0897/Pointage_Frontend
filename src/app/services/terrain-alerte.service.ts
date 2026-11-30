@@ -81,7 +81,8 @@ export class TerrainAlerteService {
     return this.http.get<ParametresEscalade>(`${this.baseUrl}/parametres`);
   }
 
-  modifierParametres(parametres: ParametresEscalade): Observable<ParametresEscalade> {
+  /** Lot 1 / 1c : nouvelle version datée ; n'envoyer que les champs modifiés, avec `dateEffet` et `motif`. */
+  modifierParametres(parametres: Partial<ParametresEscalade>): Observable<ParametresEscalade> {
     return this.http.put<ParametresEscalade>(`${this.baseUrl}/parametres`, parametres);
   }
 }

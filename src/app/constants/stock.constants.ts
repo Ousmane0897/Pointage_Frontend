@@ -204,12 +204,17 @@ export const STATUTS_FILTRE_INVENTAIRE: StatutInventaire[] = [
 
 // ─── Palette graphiques (alignée sur RH / Production Chimie) ─────────────────
 
-export const COULEURS_CHARTS: ReadonlyArray<string> = [
+export const COULEURS_CHARTS: readonly string[] = [
   '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
   '#EC4899', '#14B8A6', '#F97316', '#6366F1', '#84CC16',
 ];
 
 // ─── Paramètres généraux ────────────────────────────────────────────────────
+//
+// Valeurs d'affichage seulement. Les seuils métier (dormance, horizon d'approvisionnement, écart
+// d'inventaire, jauges de plafonds, surconsommation, valorisation) sont des paramètres datés lus
+// sur le serveur (`ParametresService`, lot 1 / 1c) : n'en ajoutez aucun ici, le script
+// `npm run verif:seuils` (CI) refuse tout nombre hors de sa liste blanche d'affichage.
 
 export const PARAMETRES_STOCK = {
   /** Pagination par défaut (lignes par page). */
@@ -222,12 +227,6 @@ export const PARAMETRES_STOCK = {
   typesImageAcceptes: ['image/jpeg', 'image/png', 'image/webp'] as const,
   /** Types acceptés pour la fiche technique. */
   typesFicheAcceptes: ['application/pdf'] as const,
-  /** Seuil d'écart par défaut au-delà duquel une justification d'inventaire est exigée. */
-  seuilEcartJustificationDefaut: 5,
-  /** Horizon par défaut (mois) pour le calcul de consommation moyenne (appro auto). */
-  nMoisApproDefaut: 3,
-  /** Seuil de dormance par défaut (mois sans mouvement) pour le tableau de bord. */
-  moisDormanceDefaut: 6,
   /** Nombre d'éléments du top consommations. */
   topConsommations: 10,
 };
@@ -420,10 +419,6 @@ export const PARAMETRES_CONTROLE_MOUVEMENTS = {
   prefixeBonEntree: 'BE',
   /** Préfixe des numéros de bon de sortie (BS-AAAAMMJJ-XXX). */
   prefixeBonSortie: 'BS',
-  /** Seuil (%) de consommation déclenchant une alerte « attention » sur une jauge. */
-  seuilAlertePlafondPct: 90,
-  /** Au-delà de ce seuil (%) la jauge passe en dépassement. */
-  seuilDepassementPlafondPct: 100,
   /** Nombre de mois affichés par défaut dans les courbes d'évolution. */
   nbMoisEvolutionDefaut: 12,
   /**
@@ -464,8 +459,6 @@ export const COULEURS_ECART = {
 // ─── Paramètres de l'analyse des consommations ──────────────────────────────
 
 export const PARAMETRES_ANALYSE_CONSO = {
-  /** Au-delà de cet écart (%) vs mois précédent, on signale une surconsommation. */
-  seuilSurconsommationPct: 30,
   /** Nombre d'éléments du top produits / bénéficiaires. */
   topProduits: 10,
   /** Nombre de mois affichés par défaut dans les courbes d'évolution. */

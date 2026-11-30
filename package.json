@@ -12,6 +12,7 @@
     "e2e:rapport": "playwright show-report e2e-resultats/rapport",
     "lint": "ng lint",
     "lint:modifies": "node scripts/lint-modifies.mjs",
+    "verif:seuils": "node scripts/verifier-seuils-stock.mjs",
     "test:ci": "ng test --configuration ci",
     "e2e:serve": "ng serve --configuration e2e"
   },
