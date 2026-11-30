@@ -38,6 +38,12 @@ export interface ParametresConges {
   dateModification?: string;
   modifieParId?: string;
   modifieParNom?: string;
+
+  /** Lot 1 / 1c (D7). En écriture : date d'effet (`yyyy-MM-dd`, jamais passée) et motif (10 car.). */
+  dateEffet?: string;
+  motif?: string;
+  /** En lecture : prochaine version déjà programmée, ou `null`. */
+  prochaineDateEffet?: string | null;
 }
 
 /**

@@ -86,6 +86,30 @@ describe('JourFerieService', () => {
     expect(dates!.has('2026-01-01')).toBeTrue();
   });
 
+  it('écarte les fériés annulés des calculs (lot 1 / 1c)', () => {
+    let dates: Set<string> | undefined;
+    service.datesFeriees(2026).subscribe(d => (dates = d));
+    http.expectOne(r => r.params.get('annee') === '2026').flush([
+      { id: '1', date: '2026-01-01', libelle: 'Jour de l’an' },
+      { id: '2', date: '2026-04-04', libelle: 'Indépendance', annule: true },
+    ]);
+
+    expect([...dates!]).toEqual(['2026-01-01']);
+  });
+
+  it('annule un férié par POST /{id}/annuler avec le motif, puis invalide le cache', () => {
+    service.getParAnnee(2026).subscribe();
+    http.expectOne(r => r.params.get('annee') === '2026').flush(feries);
+
+    service.annuler('2', 'Saisi par erreur sur 2026').subscribe();
+    const req = http.expectOne(r => r.method === 'POST' && r.url.endsWith('/jours-feries/2/annuler'));
+    expect(req.request.body).toEqual({ motif: 'Saisi par erreur sur 2026' });
+    req.flush({ id: '2', date: '2026-04-04', libelle: 'Indépendance', annule: true });
+
+    service.getParAnnee(2026).subscribe();
+    expect(http.match(r => r.params.get('annee') === '2026').length).toBe(1);
+  });
+
   it('invalide le cache après une écriture', () => {
     service.getParAnnee(2026).subscribe();
     http.expectOne(r => r.params.get('annee') === '2026').flush(feries);

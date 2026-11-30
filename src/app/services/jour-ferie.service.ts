@@ -25,11 +25,15 @@ export class JourFerieService {
 
   constructor(private http: HttpClient) {}
 
-  /** Fériés d'une année, cachés, avec repli sur liste vide en cas d'échec. */
+  /**
+   * Fériés **en vigueur** d'une année (les annulés sont écartés, lot 1 / 1c), cachés, avec
+   * repli sur liste vide en cas d'échec.
+   */
   getParAnnee(annee: number): Observable<JourFerie[]> {
     let flux = this.cache.get(annee);
     if (!flux) {
       flux = this.http.get<JourFerie[]>(this.url, { params: new HttpParams().set('annee', annee) }).pipe(
+        map(feries => feries.filter(f => !f.annule)),
         catchError(() => of([] as JourFerie[])),
         shareReplay({ bufferSize: 1, refCount: false }),
       );
@@ -48,7 +52,10 @@ export class JourFerieService {
     return this.getParAnnee(annee).pipe(map(feries => new Set(feries.map(f => f.date.slice(0, 10)))));
   }
 
-  /** Lecture **non cachée et non protégée** — l'écran de saisie doit voir ses erreurs. */
+  /**
+   * Lecture **non cachée et non protégée** — l'écran de saisie doit voir ses erreurs. Annulés
+   * compris (affichés barrés).
+   */
   charger(annee: number): Observable<JourFerie[]> {
     return this.http.get<JourFerie[]>(this.url, { params: new HttpParams().set('annee', annee) });
   }
@@ -62,8 +69,13 @@ export class JourFerieService {
     return this.http.put<JourFerie>(`${this.url}/${id}`, payload).pipe(tap(() => this.invalider()));
   }
 
-  supprimer(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.url}/${id}`).pipe(tap(() => this.invalider()));
+  /**
+   * Annule un férié (lot 1 / 1c, remplace la suppression) : motif de 10 caractères au moins.
+   * 409 s'il est déjà annulé, 403 hors RH / super-admin.
+   */
+  annuler(id: string, motif: string): Observable<JourFerie> {
+    return this.http.post<JourFerie>(`${this.url}/${id}/annuler`, { motif })
+      .pipe(tap(() => this.invalider()));
   }
 
   /**

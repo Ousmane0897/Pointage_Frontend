@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { LucideAngularModule } from 'lucide-angular';
 import { ToastrService } from 'ngx-toastr';
@@ -9,6 +9,7 @@ import { Subject, finalize, takeUntil } from 'rxjs';
 import { JourFerieService } from '../../../../services/jour-ferie.service';
 import { JourFerie, JourFeriePayload } from '../../../../models/jour-ferie.model';
 import { ConfirmDialogComponent } from '../../../confirm-dialog/confirm-dialog.component';
+import { MOTIF_MIN } from '../../../../shared/programmation-datee/programmation-datee.component';
 
 /**
  * Calendrier des jours fériés — saisie RH, année par année.
@@ -17,6 +18,10 @@ import { ConfirmDialogComponent } from '../../../confirm-dialog/confirm-dialog.c
  * Tabaski, Tamkharit et Maouloud sont mobiles et annoncées à quelques jours. Le bouton
  * « Reprendre l'année précédente » ne reporte que les fériés **à date fixe** (drapeau
  * `recurrent`), les autres restant à saisir — c'est le serveur qui applique cette règle.
+ *
+ * Lot 1 / 1c : un férié ne se supprime plus, il **s'annule** avec un motif (trace et audit
+ * serveur). Annulé, il reste affiché barré et sort des calculs ; le recréer à la même date le
+ * réactive.
  *
  * ⚠ Les dates circulent en **chaînes `yyyy-MM-dd`**, jamais en `Date` : `toISOString()`
  * décalerait d'un jour selon le fuseau (même piège que les affectations et les congés).
@@ -42,6 +47,14 @@ export class JoursFeriesComponent implements OnInit, OnDestroy {
   /** `null` = modale fermée ; sinon le férié en cours d'édition (`id` absent = création). */
   edite: JourFerie | null = null;
   form: FormGroup;
+
+  /** `null` = fenêtre d'annulation fermée ; sinon le férié à annuler. */
+  aAnnuler: JourFerie | null = null;
+  readonly MOTIF_MIN = MOTIF_MIN;
+  readonly motifAnnulation = new FormControl<string>('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.minLength(MOTIF_MIN)],
+  });
 
   private destroy$ = new Subject<void>();
 
@@ -138,22 +151,35 @@ export class JoursFeriesComponent implements OnInit, OnDestroy {
     });
   }
 
-  supprimer(f: JourFerie): void {
-    if (!f.id) return;
-    const ref = this.dialog.open(ConfirmDialogComponent, {
-      width: '460px',
-      data: {
-        message: `Retirer « ${f.libelle} » du ${this.formaterDate(f.date)} ? `
-          + 'Ce jour redeviendra un jour ouvrable dans les récapitulatifs et les congés.',
+  ouvrirAnnulation(f: JourFerie): void {
+    if (!f.id || f.annule) return;
+    this.aAnnuler = f;
+    this.motifAnnulation.reset('');
+  }
+
+  fermerAnnulation(): void {
+    this.aAnnuler = null;
+  }
+
+  /** Le jour redevient ouvrable dans les récapitulatifs et les congés ; la trace reste. */
+  confirmerAnnulation(): void {
+    const f = this.aAnnuler;
+    if (!f?.id) return;
+    if (this.motifAnnulation.invalid) {
+      this.motifAnnulation.markAsTouched();
+      return;
+    }
+    this.enregistrement = true;
+    this.service.annuler(f.id, this.motifAnnulation.value.trim()).pipe(
+      finalize(() => (this.enregistrement = false)),
+      takeUntil(this.destroy$),
+    ).subscribe({
+      next: () => {
+        this.toastr.success('Jour férié annulé.');
+        this.fermerAnnulation();
+        this.charger();
       },
-    });
-    ref.afterClosed().pipe(takeUntil(this.destroy$)).subscribe(confirme => {
-      if (!confirme) return;
-      this.service.supprimer(f.id!).pipe(takeUntil(this.destroy$)).subscribe({
-        next: () => { this.toastr.success('Jour férié supprimé.'); this.charger(); },
-        error: err => this.toastr.error(
-          err?.error?.message ?? 'La suppression a échoué.'),
-      });
+      error: err => this.toastr.error(err?.error?.message ?? "L'annulation a échoué."),
     });
   }
 
@@ -197,11 +223,11 @@ export class JoursFeriesComponent implements OnInit, OnDestroy {
   }
 
   get nbChomes(): number {
-    return this.feries.filter(f => f.chome !== false).length;
+    return this.feries.filter(f => !f.annule && f.chome !== false).length;
   }
 
   get nbMobiles(): number {
-    return this.feries.filter(f => !f.recurrent).length;
+    return this.feries.filter(f => !f.annule && !f.recurrent).length;
   }
 
   trackById(_: number, f: JourFerie): string {

@@ -31,6 +31,15 @@ export interface JourFerie {
   dateModification?: string;
   modifieParId?: string;
   modifieParNom?: string;
+
+  /**
+   * Annulé (lot 1 / 1c) : un férié ne se supprime plus, il s'annule avec un motif. Il reste
+   * affiché (barré) sur l'écran de saisie mais **sort de tous les calculs**.
+   */
+  annule?: boolean;
+  motifAnnulation?: string | null;
+  annuleParNom?: string | null;
+  annuleLe?: string | null;
 }
 
 /** Charge utile de création / modification — les métadonnées sont posées serveur. */

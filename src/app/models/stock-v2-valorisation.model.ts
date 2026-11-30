@@ -17,10 +17,15 @@ export interface ParametrageValorisation {
   methodeDefaut: MethodeValorisation;
   updatedAt?: string;
   updatedBy?: string;            // dénormalisé (JWT serveur)
+  /** Lot 1 / 1c (D7) : prochaine version programmée (`yyyy-MM-dd`), ou absente. */
+  prochaineDateEffet?: string | null;
 }
 
+/** Nouvelle version datée (lot 1 / 1c) : date d'effet jamais passée, motif de 10 caractères. */
 export interface ParametrageValorisationPayload {
   methodeDefaut: MethodeValorisation;
+  dateEffet: string;
+  motif: string;
 }
 
 /** Type d'alerte sur le coût d'un produit. */

@@ -18,13 +18,10 @@ import { DefinitionParametre, VersionParametre } from '../../../../models/parame
 
 type UniteDuree = 'D' | 'M' | 'Y';
 
-/** Motif minimal exigé par le serveur (ParametreService.MOTIF_MIN). */
-export const MOTIF_MIN = 10;
+import { MOTIF_MIN, aujourdhuiIso } from '../../../../shared/programmation-datee/programmation-datee.component';
 
-/** Date du jour en heure de Dakar (UTC+0 toute l'année), au format yyyy-MM-dd. */
-export function aujourdhuiIso(maintenant: Date = new Date()): string {
-  return maintenant.toISOString().substring(0, 10);
-}
+/** Partagés avec les écrans de module datés (`shared/programmation-datee`). */
+export { MOTIF_MIN, aujourdhuiIso };
 
 /**
  * Panneau latéral « Programmer une valeur » ou « Annuler une version future » (lot 1 / 1c, D7).

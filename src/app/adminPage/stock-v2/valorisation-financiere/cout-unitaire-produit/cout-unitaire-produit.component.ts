@@ -15,6 +15,14 @@ import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, finalize, takeUntil } from 'rxjs/operators';
 
 import { StockV2ValorisationService } from '../../../../services/stock-v2-valorisation.service';
+import { LoginService } from '../../../../services/login.service';
+import { ROLE_SUPERADMIN } from '../../../../constants/roles.constants';
+import {
+  GroupeProgrammation,
+  ProgrammationDateeComponent,
+  dateFr,
+  groupeProgrammation,
+} from '../../../../shared/programmation-datee/programmation-datee.component';
 import {
   AlerteCout,
   CoutProduit,
@@ -53,7 +61,7 @@ const LIBELLES_ALERTE: Record<AlerteCout, string> = {
 @Component({
   selector: 'app-cout-unitaire-produit',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule, BaseChartDirective],
+  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule, BaseChartDirective, ProgrammationDateeComponent],
   templateUrl: './cout-unitaire-produit.component.html',
   styleUrl: './cout-unitaire-produit.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,6 +72,11 @@ export class CoutUnitaireProduitComponent implements OnInit, OnDestroy {
   produits: CoutProduit[] = [];
   loading = false;
   savingParam = false;
+  /** Méthode globale choisie, en attente de sa date d'effet et de son motif (super-admin). */
+  methodeChoisie: MethodeValorisation | null = null;
+  readonly programmation: GroupeProgrammation = groupeProgrammation();
+  readonly estSuperAdmin: boolean;
+  readonly dateFr = dateFr;
 
   page = 0;
   size = PARAMETRES_VALORISATION.pageSize;
@@ -100,14 +113,14 @@ export class CoutUnitaireProduitComponent implements OnInit, OnDestroy {
     private service: StockV2ValorisationService,
     private toastr: ToastrService,
     private cdr: ChangeDetectorRef,
+    loginService: LoginService,
   ) {
     Chart.register(...registerables);
+    this.estSuperAdmin = loginService.getUserRole() === ROLE_SUPERADMIN;
   }
 
   ngOnInit(): void {
-    this.service.getParametrage()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({ next: p => { this.parametrage = p; this.cdr.markForCheck(); }, error: () => {} });
+    this.chargerParametrage();
 
     this.qControl.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$))
@@ -148,13 +161,51 @@ export class CoutUnitaireProduitComponent implements OnInit, OnDestroy {
 
   // ─── Paramétrage global ───────────────────────────────────────────────────
 
-  changerParametrage(methode: MethodeValorisation): void {
+  private chargerParametrage(): void {
+    this.service.getParametrage()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({ next: p => { this.parametrage = p; this.cdr.markForCheck(); },
+        error: () => { this.parametrage = null; } }); // sans paramétrage lisible : aucune méthode surlignée
+  }
+
+  /**
+   * Lot 1 / 1c (D7) : la méthode globale est un paramètre daté. Choisir une méthode ouvre la
+   * date d'effet et le motif ; rien n'est écrit avant « Programmer ». Super-admin seulement.
+   */
+  choisirMethode(methode: MethodeValorisation): void {
+    if (!this.estSuperAdmin) return;
+    this.methodeChoisie = methode;
+    this.cdr.markForCheck();
+  }
+
+  abandonnerChoix(): void {
+    this.methodeChoisie = null;
+    this.programmation.reset();
+    this.cdr.markForCheck();
+  }
+
+  programmerMethode(): void {
+    if (!this.estSuperAdmin || !this.methodeChoisie) return;
+    if (this.programmation.invalid) {
+      this.programmation.markAllAsTouched();
+      return;
+    }
+    const dateEffet = this.programmation.controls.dateEffet.value;
     this.savingParam = true;
-    this.service.setParametrage({ methodeDefaut: methode })
+    this.service.setParametrage({
+      methodeDefaut: this.methodeChoisie,
+      dateEffet,
+      motif: this.programmation.controls.motif.value.trim(),
+    })
       .pipe(finalize(() => { this.savingParam = false; this.cdr.markForCheck(); }), takeUntil(this.destroy$))
       .subscribe({
-        next: p => { this.parametrage = p; this.toastr.success('Méthode globale mise à jour.'); this.charger(); },
-        error: () => this.toastr.error('Mise à jour impossible.'),
+        next: () => {
+          this.toastr.success(`Méthode globale programmée au ${dateFr(dateEffet)}.`);
+          this.abandonnerChoix();
+          this.chargerParametrage();
+          this.charger();
+        },
+        error: err => this.toastr.error(err?.error?.message ?? 'Mise à jour impossible.'),
       });
   }
 
