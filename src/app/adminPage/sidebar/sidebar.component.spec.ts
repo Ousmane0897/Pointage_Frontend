@@ -1,3 +1,4 @@
+import { creerEspion } from '../../../testing/espions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
@@ -9,8 +10,8 @@ import { ModulesAutorises } from '../../models/admin.model';
 describe('SidebarComponent', () => {
   let component: SidebarComponent;
   let fixture: ComponentFixture<SidebarComponent>;
-  let router: jasmine.SpyObj<Router>;
-  let loginService: jasmine.SpyObj<LoginService>;
+  let router: jest.Mocked<Router>;
+  let loginService: jest.Mocked<LoginService>;
 
   const basePermissions: ModulesAutorises = {
     dashboard: true,
@@ -42,18 +43,18 @@ describe('SidebarComponent', () => {
   const permissions$ = new BehaviorSubject<ModulesAutorises>(basePermissions);
 
   beforeEach(async () => {
-    router = jasmine.createSpyObj('Router', ['navigateByUrl'], {
+    router = creerEspion('Router', ['navigateByUrl'], {
       url: '/admin/exploitation-v2/dashboard'
     });
 
-    loginService = jasmine.createSpyObj(
+    loginService = creerEspion(
       'LoginService',
       ['getUserRole', 'getUserPermissions'],
       { permissions$ }
     );
 
-    loginService.getUserRole.and.returnValue('ADMIN');
-    loginService.getUserPermissions.and.returnValue(basePermissions);
+    loginService.getUserRole.mockReturnValue('ADMIN');
+    loginService.getUserPermissions.mockReturnValue(basePermissions);
 
     await TestBed.configureTestingModule({
       imports: [SidebarComponent],
@@ -80,33 +81,33 @@ describe('SidebarComponent', () => {
   // =====================================================
   it('should load role and permissions on init', () => {
     expect(component.role).toBe('ADMIN');
-    expect(component.modulesAutorises.dashboard).toBeTrue();
+    expect(component.modulesAutorises.dashboard).toBe(true);
   });
 
   it('should update permissions when permissions$ emits', () => {
     permissions$.next({ ...basePermissions, dashboard: false, admin: true });
 
-    expect(component.modulesAutorises.dashboard).toBeFalse();
-    expect(component.modulesAutorises.admin).toBeTrue();
+    expect(component.modulesAutorises.dashboard).toBe(false);
+    expect(component.modulesAutorises.admin).toBe(true);
   });
 
   // =====================================================
   // 3️⃣ Responsive logic
   // =====================================================
   it('should close sidebar on tablet width', () => {
-    spyOnProperty(window, 'innerWidth').and.returnValue(800);
+    jest.spyOn(window, 'innerWidth', 'get').mockReturnValue(800);
 
     component.handleResize();
 
-    expect(component.isOpen).toBeFalse();
+    expect(component.isOpen).toBe(false);
   });
 
   it('should open sidebar on desktop width', () => {
-    spyOnProperty(window, 'innerWidth').and.returnValue(1200);
+    jest.spyOn(window, 'innerWidth', 'get').mockReturnValue(1200);
 
     component.handleResize();
 
-    expect(component.isOpen).toBeTrue();
+    expect(component.isOpen).toBe(true);
   });
 
   // =====================================================
@@ -124,11 +125,11 @@ describe('SidebarComponent', () => {
   // 5️⃣ Router helpers
   // =====================================================
   it('should return true if route is active', () => {
-    expect(component.isActive('/admin/exploitation-v2/dashboard')).toBeTrue();
+    expect(component.isActive('/admin/exploitation-v2/dashboard')).toBe(true);
   });
 
   it('should return true if route starts with prefix', () => {
-    expect(component.isActivePrefix('/admin')).toBeTrue();
+    expect(component.isActivePrefix('/admin')).toBe(true);
   });
 
   // =====================================================
@@ -141,36 +142,36 @@ describe('SidebarComponent', () => {
 
     it('surligne la rubrique sur le calendrier', () => {
       setUrl('/admin/rh/temps-et-presences/conges');
-      expect(component.estRubriqueConges()).toBeTrue();
+      expect(component.estRubriqueConges()).toBe(true);
     });
 
     it('surligne la rubrique sur les déclarations et leurs sous-routes', () => {
       setUrl('/admin/rh/temps-et-presences/absences');
-      expect(component.estRubriqueConges()).toBeTrue();
+      expect(component.estRubriqueConges()).toBe(true);
 
       setUrl('/admin/rh/temps-et-presences/absences/nouvelle');
-      expect(component.estRubriqueConges()).toBeTrue();
+      expect(component.estRubriqueConges()).toBe(true);
     });
 
     it('surligne la rubrique sur le formulaire et la fiche de demande', () => {
       setUrl('/admin/rh/temps-et-presences/conges/demande');
-      expect(component.estRubriqueConges()).toBeTrue();
+      expect(component.estRubriqueConges()).toBe(true);
 
       setUrl('/admin/rh/temps-et-presences/conges/demandes/abc123');
-      expect(component.estRubriqueConges()).toBeTrue();
+      expect(component.estRubriqueConges()).toBe(true);
     });
 
     it('ne surligne PAS la rubrique sur les entrées de menu restées distinctes', () => {
       setUrl('/admin/rh/temps-et-presences/conges/validation');
-      expect(component.estRubriqueConges()).toBeFalse();
+      expect(component.estRubriqueConges()).toBe(false);
 
       setUrl('/admin/rh/temps-et-presences/conges/mes-demandes');
-      expect(component.estRubriqueConges()).toBeFalse();
+      expect(component.estRubriqueConges()).toBe(false);
     });
 
     it('ignore les query params et le fragment', () => {
       setUrl('/admin/rh/temps-et-presences/conges?tab=1');
-      expect(component.estRubriqueConges()).toBeTrue();
+      expect(component.estRubriqueConges()).toBe(true);
     });
 
     it('atterrit sur les déclarations quand le droit `conges` manque', () => {
@@ -192,31 +193,31 @@ describe('SidebarComponent', () => {
 
     it('surligne la rubrique sur les deux racines', () => {
       setUrl('/admin/stock-v2/controle-mouvements/bons-entree');
-      expect(component.estRubriqueBons()).toBeTrue();
+      expect(component.estRubriqueBons()).toBe(true);
 
       setUrl('/admin/stock-v2/controle-mouvements/bons-sortie');
-      expect(component.estRubriqueBons()).toBeTrue();
+      expect(component.estRubriqueBons()).toBe(true);
     });
 
     it('surligne la rubrique sur les sous-routes (formulaire et fiche)', () => {
       setUrl('/admin/stock-v2/controle-mouvements/bons-entree/nouveau');
-      expect(component.estRubriqueBons()).toBeTrue();
+      expect(component.estRubriqueBons()).toBe(true);
 
       setUrl('/admin/stock-v2/controle-mouvements/bons-sortie/BON123/modifier');
-      expect(component.estRubriqueBons()).toBeTrue();
+      expect(component.estRubriqueBons()).toBe(true);
     });
 
     it('ne surligne PAS la rubrique sur les autres entrées du sous-menu', () => {
       setUrl('/admin/stock-v2/controle-mouvements/plafonds');
-      expect(component.estRubriqueBons()).toBeFalse();
+      expect(component.estRubriqueBons()).toBe(false);
 
       setUrl('/admin/stock-v2/controle-mouvements/workflow');
-      expect(component.estRubriqueBons()).toBeFalse();
+      expect(component.estRubriqueBons()).toBe(false);
     });
 
     it('ignore les query params et le fragment', () => {
       setUrl('/admin/stock-v2/controle-mouvements/bons-sortie?statut=SOUMIS');
-      expect(component.estRubriqueBons()).toBeTrue();
+      expect(component.estRubriqueBons()).toBe(true);
     });
 
     it('atterrit sur les sorties quand le droit `bonsEntree` manque', () => {
@@ -233,30 +234,30 @@ describe('SidebarComponent', () => {
   // 6️⃣ Permissions
   // =====================================================
   it('should allow access if permission is true', () => {
-    expect(component.hasPermission('dashboard')).toBeTrue();
+    expect(component.hasPermission('dashboard')).toBe(true);
   });
 
   it('should deny access if permission is false', () => {
-    expect(component.hasPermission('admin')).toBeFalse();
+    expect(component.hasPermission('admin')).toBe(false);
   });
 
   it('should resolve nested access via hasAccess', () => {
-    expect(component.hasAccess('productionChimie.formulations')).toBeTrue();
-    expect(component.hasAccess('productionChimie.lots')).toBeFalse();
-    expect(component.hasAccess('terrain.sitesClients')).toBeFalse();
+    expect(component.hasAccess('productionChimie.formulations')).toBe(true);
+    expect(component.hasAccess('productionChimie.lots')).toBe(false);
+    expect(component.hasAccess('terrain.sitesClients')).toBe(false);
   });
 
   it('should expose RH section when rh flag is set', () => {
-    expect(component.accessRessourcesHumaines()).toBeTrue();
+    expect(component.accessRessourcesHumaines()).toBe(true);
   });
 
   it('should expose Industrie when a Production Chimie sub-flag is set', () => {
-    expect(component.accessProductionChimie()).toBeTrue();
-    expect(component.accessIndustrie()).toBeTrue();
+    expect(component.accessProductionChimie()).toBe(true);
+    expect(component.accessIndustrie()).toBe(true);
   });
 
   it('should hide Terrain when no terrain sub-flag is set', () => {
-    expect(component.accessTerrain()).toBeFalse();
+    expect(component.accessTerrain()).toBe(false);
   });
 
   // =====================================================
@@ -284,7 +285,7 @@ describe('SidebarComponent', () => {
   // 8️⃣ Logout
   // =====================================================
   it('should logout and navigate to root', () => {
-    spyOn(localStorage, 'removeItem');
+    jest.spyOn(localStorage, 'removeItem').mockImplementation();
 
     component.logout();
 

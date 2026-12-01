@@ -58,7 +58,7 @@ describe('calculerSynthese', () => {
     expect(s.eauQspKg).toBeCloseTo(819, 5);
     expect(s.totalSaisiKg).toBeCloseTo(1000, 5);
     expect(s.ecartTolerancePct).toBeCloseTo(0, 5);
-    expect(s.totalConforme).toBeTrue();
+    expect(s.totalConforme).toBe(true);
     expect(s.nbLignesComplement).toBe(1);
     expect(s.warnings).toEqual([]);
   });
@@ -79,7 +79,7 @@ describe('calculerSynthese', () => {
     const s = calculerSynthese([ligne('SLES', 80)], 1000, new Map([['SLES', mp('SLES', 70, true)]]));
     expect(s.eauQspKg).toBeNull();
     expect(s.nbLignesComplement).toBe(0);
-    expect(s.totalConforme).toBeFalse();
+    expect(s.totalConforme).toBe(false);
   });
 
   it('deux lignes qsp sont signalées', () => {
@@ -87,14 +87,14 @@ describe('calculerSynthese', () => {
     const s = calculerSynthese(lignes, 1000, new Map());
     expect(s.nbLignesComplement).toBe(2);
     expect(s.eauQspKg).toBeNull();
-    expect(s.warnings.some((w) => w.toLowerCase().includes('complément'))).toBeTrue();
+    expect(s.warnings.some((w) => w.toLowerCase().includes('complément'))).toBe(true);
   });
 
   it('somme des autres > lot → eau négative signalée, jamais affichée', () => {
     const lignes = [ligne('A', 700), ligne('B', 500), ligne('EAU', null, true)];
     const s = calculerSynthese(lignes, 1000, new Map());
     expect(s.eauQspKg).toBeNull();
-    expect(s.warnings.some((w) => w.toLowerCase().includes('dépassent'))).toBeTrue();
+    expect(s.warnings.some((w) => w.toLowerCase().includes('dépassent'))).toBe(true);
   });
 
   it('taille de lot absente ou nulle', () => {
@@ -115,12 +115,12 @@ describe('calculerSynthese', () => {
     ]);
     const s = calculerSynthese(lignes, 1000, matieres);
     expect(s.maTotaleKg).toBeCloseTo(56, 5);
-    expect(s.warnings.some((w) => w.includes('Inconnue'))).toBeTrue();
+    expect(s.warnings.some((w) => w.includes('Inconnue'))).toBe(true);
   });
 
   it('tolérance personnalisée bascule le verdict', () => {
     const lignes = [ligne('A', 999)];
-    expect(calculerSynthese(lignes, 1000, new Map(), 0.1).totalConforme).toBeTrue();
-    expect(calculerSynthese(lignes, 1000, new Map(), 0.05).totalConforme).toBeFalse();
+    expect(calculerSynthese(lignes, 1000, new Map(), 0.1).totalConforme).toBe(true);
+    expect(calculerSynthese(lignes, 1000, new Map(), 0.05).totalConforme).toBe(false);
   });
 });

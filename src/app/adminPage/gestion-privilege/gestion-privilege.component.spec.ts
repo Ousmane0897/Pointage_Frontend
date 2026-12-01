@@ -1,3 +1,4 @@
+import { creerEspion } from '../../../testing/espions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GestionPrivilegeComponent } from './gestion-privilege.component';
 import { AdminService } from '../../services/admin.service';
@@ -13,11 +14,11 @@ describe('GestionPrivilegeComponent', () => {
   let component: GestionPrivilegeComponent;
   let fixture: ComponentFixture<GestionPrivilegeComponent>;
 
-  let adminServiceSpy: jasmine.SpyObj<AdminService>;
-  let loginServiceSpy: jasmine.SpyObj<LoginService>;
-  let dialogSpy: jasmine.SpyObj<MatDialog>;
-  let toastrSpy: jasmine.SpyObj<ToastrService>;
-  let routerSpy: jasmine.SpyObj<Router>;
+  let adminServiceSpy: jest.Mocked<AdminService>;
+  let loginServiceSpy: jest.Mocked<LoginService>;
+  let dialogSpy: jest.Mocked<MatDialog>;
+  let toastrSpy: jest.Mocked<ToastrService>;
+  let routerSpy: jest.Mocked<Router>;
 
   const mockAdmins = [
     {
@@ -61,26 +62,26 @@ describe('GestionPrivilegeComponent', () => {
   ];
 
   beforeEach(async () => {
-    adminServiceSpy = jasmine.createSpyObj('AdminService', [
+    adminServiceSpy = creerEspion('AdminService', [
       'getAdmins',
       'createAdmin',
       'updateAdmin',
       'deleteAdmin'
     ]);
 
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['logout']);
-    dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
-    toastrSpy = jasmine.createSpyObj('ToastrService', ['success', 'error']);
-    routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+    loginServiceSpy = creerEspion('LoginService', ['logout']);
+    dialogSpy = creerEspion('MatDialog', ['open']);
+    toastrSpy = creerEspion('ToastrService', ['success', 'error']);
+    routerSpy = creerEspion('Router', ['navigate']);
 
-    adminServiceSpy.getAdmins.and.returnValue(of(mockAdmins));
-    adminServiceSpy.createAdmin.and.returnValue(of(mockAdmins[0]));
-    adminServiceSpy.updateAdmin.and.returnValue(of(mockAdmins[0]));
-    adminServiceSpy.deleteAdmin.and.returnValue(of(undefined));
+    adminServiceSpy.getAdmins.mockReturnValue(of(mockAdmins));
+    adminServiceSpy.createAdmin.mockReturnValue(of(mockAdmins[0]));
+    adminServiceSpy.updateAdmin.mockReturnValue(of(mockAdmins[0]));
+    adminServiceSpy.deleteAdmin.mockReturnValue(of(undefined));
 
-    dialogSpy.open.and.returnValue({
+    dialogSpy.open.mockReturnValue({
       afterClosed: () => of(true)
-    } as any);
+    } as never);
 
     await TestBed.configureTestingModule({
       imports: [GestionPrivilegeComponent],
@@ -119,23 +120,23 @@ describe('GestionPrivilegeComponent', () => {
   it('should open add modal', () => {
     component.openAddModal();
 
-    expect(component.isEditMode).toBeFalse();
-    expect(component.showModal).toBeTrue();
+    expect(component.isEditMode).toBe(false);
+    expect(component.showModal).toBe(true);
     expect(component.selectedId).toBeNull();
   });
 
   it('should open edit modal', () => {
-    component.openEditModal(mockAdmins[0] as any);
+    component.openEditModal(mockAdmins[0] as never);
 
-    expect(component.isEditMode).toBeTrue();
+    expect(component.isEditMode).toBe(true);
     expect(component.selectedId).toBe('1');
-    expect(component.showModal).toBeTrue();
+    expect(component.showModal).toBe(true);
   });
 
   it('should close modal', () => {
     component.showModal = true;
     component.closeModal();
-    expect(component.showModal).toBeFalse();
+    expect(component.showModal).toBe(false);
   });
 
   // ======================
@@ -174,7 +175,7 @@ describe('GestionPrivilegeComponent', () => {
   // ======================
 
   it('should filter admins by search text', () => {
-    component.admins = mockAdmins as any;
+    component.admins = mockAdmins as never;
     component.searchText = 'ousmane';
 
     expect(component.filteredAdmins.length).toBe(1);
@@ -185,7 +186,7 @@ describe('GestionPrivilegeComponent', () => {
   // ======================
 
   it('should toggle admin status', () => {
-    component.toggleStatus(mockAdmins[0] as any);
+    component.toggleStatus(mockAdmins[0] as never);
 
     expect(adminServiceSpy.updateAdmin).toHaveBeenCalled();
     expect(toastrSpy.success).toHaveBeenCalled();
@@ -219,6 +220,6 @@ describe('GestionPrivilegeComponent', () => {
   it('should toggle password visibility', () => {
     component.showPassword = false;
     component.togglePasswordVisibility();
-    expect(component.showPassword).toBeTrue();
+    expect(component.showPassword).toBe(true);
   });
 });

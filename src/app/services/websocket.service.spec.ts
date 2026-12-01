@@ -5,7 +5,7 @@ import { Client, IMessage } from '@stomp/stompjs';
 // ===============================
 // 🔴 MOCK SockJS (global)
 // ===============================
-(window as any).SockJS = function () {
+(window as unknown as { SockJS: () => object }).SockJS = function () {
   return {};
 };
 
@@ -13,11 +13,11 @@ import { Client, IMessage } from '@stomp/stompjs';
 // 🔴 MOCK STOMP CLIENT
 // ===============================
 class MockStompClient {
-  onConnect!: Function;
-  onStompError!: Function;
+  onConnect!: (frame: unknown) => void;
+  onStompError!: (frame: unknown) => void;
 
-  activate = jasmine.createSpy('activate');
-  subscribe = jasmine.createSpy('subscribe');
+  activate = jest.fn();
+  subscribe = jest.fn();
 }
 
 describe('WebsocketService (Jasmine)', () => {
@@ -26,12 +26,12 @@ describe('WebsocketService (Jasmine)', () => {
 
   beforeEach(() => {
     // 🧠 Intercepter la création du Client STOMP
-    spyOn<any>(Client.prototype, 'activate').and.callFake(() => {
+    jest.spyOn(Client.prototype, 'activate').mockImplementation(() => {
       // rien à faire ici, activation simulée
     });
 
     // ⚠️ On remplace directement le Client dans le service
-    spyOn<any>(Client.prototype, 'constructor').and.callFake(() => {
+    jest.spyOn(Client.prototype as unknown as { constructor: () => MockStompClient }, 'constructor').mockImplementation(() => {
       stompClientInstance = new MockStompClient();
       return stompClientInstance;
     });
@@ -43,7 +43,7 @@ describe('WebsocketService (Jasmine)', () => {
     service = TestBed.inject(WebsocketService);
 
     // ⚠️ Récupération directe du client créé dans le service
-    stompClientInstance = (service as any).client;
+    stompClientInstance = (service as unknown as { client: MockStompClient }).client;
   });
 
   // ===============================
@@ -64,17 +64,17 @@ describe('WebsocketService (Jasmine)', () => {
 
     expect(stompClientInstance.subscribe).toHaveBeenCalledWith(
       '/topic/annulationRequests',
-      jasmine.any(Function)
+      expect.any(Function)
     );
 
     expect(stompClientInstance.subscribe).toHaveBeenCalledWith(
       '/topic/annulationDecisions',
-      jasmine.any(Function)
+      expect.any(Function)
     );
 
     expect(stompClientInstance.subscribe).toHaveBeenCalledWith(
       '/user/queue/annulationResponses',
-      jasmine.any(Function)
+      expect.any(Function)
     );
   });
 
@@ -83,9 +83,9 @@ describe('WebsocketService (Jasmine)', () => {
   // ===============================
 
   it('doit émettre une annulation request', (done) => {
-    let callback!: Function;
+    let callback!: (message: IMessage) => void;
 
-    stompClientInstance.subscribe.and.callFake((_, cb) => {
+    stompClientInstance.subscribe.mockImplementation((_, cb) => {
       callback = cb;
     });
 
@@ -100,9 +100,9 @@ describe('WebsocketService (Jasmine)', () => {
   });
 
   it('doit émettre une annulation decision', (done) => {
-    let callback!: Function;
+    let callback!: (message: IMessage) => void;
 
-    stompClientInstance.subscribe.and.callFake((_, cb) => {
+    stompClientInstance.subscribe.mockImplementation((_, cb) => {
       callback = cb;
     });
 
@@ -117,9 +117,9 @@ describe('WebsocketService (Jasmine)', () => {
   });
 
   it('doit émettre une annulation response', (done) => {
-    let callback!: Function;
+    let callback!: (message: IMessage) => void;
 
-    stompClientInstance.subscribe.and.callFake((_, cb) => {
+    stompClientInstance.subscribe.mockImplementation((_, cb) => {
       callback = cb;
     });
 
@@ -138,7 +138,7 @@ describe('WebsocketService (Jasmine)', () => {
   // ===============================
 
   it('doit gérer une erreur STOMP sans planter', () => {
-    spyOn(console, 'error');
+    jest.spyOn(console, 'error').mockImplementation();
 
     stompClientInstance.onStompError({
       headers: { message: 'Broker error' },

@@ -72,7 +72,7 @@ describe('AdminService', () => {
     service.getAdmins().subscribe(admins => {
       expect(admins.length).toBe(1);
       expect(admins[0].email).toBe('admin@test.com');
-      expect(admins[0].modulesAutorises.admin).toBeTrue();
+      expect(admins[0].modulesAutorises.admin).toBe(true);
     });
 
     const req = httpMock.expectOne(`${baseUrl}/superadmin`);
@@ -85,7 +85,7 @@ describe('AdminService', () => {
   it('should create an admin', () => {
     service.createAdmin(mockAdmin).subscribe(admin => {
       expect(admin.nom).toBe('Diouf');
-      expect(admin.active).toBeTrue();
+      expect(admin.active).toBe(true);
     });
 
     const req = httpMock.expectOne(`${baseUrl}/superadmin`);
@@ -99,7 +99,7 @@ describe('AdminService', () => {
   it('should update an admin', () => {
     service.updateAdmin('1', mockAdmin).subscribe(admin => {
       expect(admin.id).toBe('1');
-      expect(admin.modulesAutorises.dashboard).toBeTrue();
+      expect(admin.modulesAutorises.dashboard).toBe(true);
     });
 
     const req = httpMock.expectOne(`${baseUrl}/superadmin/1`);

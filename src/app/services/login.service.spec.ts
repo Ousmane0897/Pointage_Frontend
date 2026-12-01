@@ -1,3 +1,4 @@
+import { creerEspion } from '../../testing/espions';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { LoginService } from './login.service';
@@ -7,7 +8,7 @@ import { environment } from '../../environments/environment';
 describe('LoginService', () => {
   let service: LoginService;
   let httpMock: HttpTestingController;
-  let routerSpy: jasmine.SpyObj<Router>;
+  let routerSpy: jest.Mocked<Router>;
 
   const baseUrl = environment.apiUrl;
 
@@ -24,7 +25,7 @@ describe('LoginService', () => {
     'header.' + btoa(JSON.stringify(fakePayload)) + '.signature';
 
   beforeEach(() => {
-    routerSpy = jasmine.createSpyObj('Router', ['navigateByUrl']);
+    routerSpy = creerEspion('Router', ['navigateByUrl']);
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -139,7 +140,7 @@ describe('LoginService', () => {
       '.s';
 
     localStorage.setItem('token', token);
-    expect(service.getMustChangePassword()).toBeTrue();
+    expect(service.getMustChangePassword()).toBe(true);
   });
 
   // ===============================
@@ -148,7 +149,7 @@ describe('LoginService', () => {
 
   it('doit retourner true si utilisateur connecté', () => {
     localStorage.setItem('token', fakeToken);
-    expect(service.isLoggedIn()).toBeTrue();
+    expect(service.isLoggedIn()).toBe(true);
   });
 
   it('doit retourner false si token expiré', () => {
@@ -160,7 +161,7 @@ describe('LoginService', () => {
       '.s';
 
     localStorage.setItem('token', expiredToken);
-    expect(service.isLoggedIn()).toBeFalse();
+    expect(service.isLoggedIn()).toBe(false);
   });
 
   // ===============================
@@ -170,12 +171,12 @@ describe('LoginService', () => {
   it('doit notifier les permissions', () => {
     localStorage.setItem('token', fakeToken);
 
-    let permissions: any;
+    let permissions: { dashboard?: boolean } | undefined;
     service.permissions$.subscribe(p => (permissions = p));
 
     service.notifyPermissionsChanged();
 
-    expect(permissions.dashboard).toBeTrue();
+    expect(permissions?.dashboard).toBe(true);
   });
 
   it('doit récupérer permissions depuis localStorage', () => {
@@ -185,7 +186,7 @@ describe('LoginService', () => {
     );
 
     const perms = service.getUserPermissions();
-    expect(perms.admin).toBeTrue();
+    expect(perms.admin).toBe(true);
   });
 
   // ===============================

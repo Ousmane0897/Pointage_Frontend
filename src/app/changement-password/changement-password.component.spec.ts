@@ -1,3 +1,4 @@
+import { creerEspion } from '../../testing/espions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { FormsModule, NgForm } from '@angular/forms';
@@ -11,24 +12,24 @@ describe('ChangementPasswordComponent', () => {
   let component: ChangementPasswordComponent;
   let fixture: ComponentFixture<ChangementPasswordComponent>;
 
-  let loginService: jasmine.SpyObj<LoginService>;
-  let toastr: jasmine.SpyObj<ToastrService>;
-  let router: jasmine.SpyObj<Router>;
+  let loginService: jest.Mocked<LoginService>;
+  let toastr: jest.Mocked<ToastrService>;
+  let router: jest.Mocked<Router>;
 
   beforeEach(async () => {
-    const loginSpy = jasmine.createSpyObj('LoginService', [
+    const loginSpy = creerEspion('LoginService', [
       'getUserRole',
       'getUserPoste',
       'getUserEmail',
       'changePassword'
     ]);
 
-    const toastrSpy = jasmine.createSpyObj('ToastrService', [
+    const toastrSpy = creerEspion('ToastrService', [
       'success',
       'error'
     ]);
 
-    const routerSpy = jasmine.createSpyObj('Router', ['navigate', 'navigateByUrl']);
+    const routerSpy = creerEspion('Router', ['navigate', 'navigateByUrl']);
 
     await TestBed.configureTestingModule({
       // ✅ Standalone component → imports
@@ -43,9 +44,9 @@ describe('ChangementPasswordComponent', () => {
     fixture = TestBed.createComponent(ChangementPasswordComponent);
     component = fixture.componentInstance;
 
-    loginService = TestBed.inject(LoginService) as jasmine.SpyObj<LoginService>;
-    toastr = TestBed.inject(ToastrService) as jasmine.SpyObj<ToastrService>;
-    router = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+    loginService = TestBed.inject(LoginService) as jest.Mocked<LoginService>;
+    toastr = TestBed.inject(ToastrService) as jest.Mocked<ToastrService>;
+    router = TestBed.inject(Router) as jest.Mocked<Router>;
   });
 
   // =====================================================
@@ -59,8 +60,8 @@ describe('ChangementPasswordComponent', () => {
   // 2️⃣ ngOnInit
   // =====================================================
   it('should initialize role and poste on init', () => {
-    loginService.getUserRole.and.returnValue('ADMIN');
-    loginService.getUserPoste.and.returnValue('Responsable');
+    loginService.getUserRole.mockReturnValue('ADMIN');
+    loginService.getUserPoste.mockReturnValue('Responsable');
 
     component.ngOnInit();
 
@@ -89,7 +90,7 @@ describe('ChangementPasswordComponent', () => {
   it('should show error if user email is missing', () => {
     const fakeForm = { invalid: false } as NgForm;
 
-    loginService.getUserEmail.and.returnValue(null);
+    loginService.getUserEmail.mockReturnValue(null);
 
     component.submit(fakeForm);
 
@@ -105,8 +106,8 @@ describe('ChangementPasswordComponent', () => {
   it('should change password successfully and navigate', () => {
     const fakeForm = { invalid: false } as NgForm;
 
-    loginService.getUserEmail.and.returnValue('admin@test.com');
-    loginService.changePassword.and.returnValue(
+    loginService.getUserEmail.mockReturnValue('admin@test.com');
+    loginService.changePassword.mockReturnValue(
       of({ message: 'Mot de passe changé', token: 'JWT_TOKEN' })
     );
 
@@ -131,8 +132,8 @@ describe('ChangementPasswordComponent', () => {
   it('should show error message on backend error', () => {
     const fakeForm = { invalid: false } as NgForm;
 
-    loginService.getUserEmail.and.returnValue('admin@test.com');
-    loginService.changePassword.and.returnValue(
+    loginService.getUserEmail.mockReturnValue('admin@test.com');
+    loginService.changePassword.mockReturnValue(
       throwError(() => ({
         error: { message: 'Ancien mot de passe incorrect' }
       }))

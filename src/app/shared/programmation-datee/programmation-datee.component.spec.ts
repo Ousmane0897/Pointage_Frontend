@@ -23,19 +23,19 @@ describe('ProgrammationDateeComponent (paramètres datés, lot 1 / 1c)', () => {
   it('date d\'effet à aujourd\'hui par défaut, motif obligatoire de 10 caractères', () => {
     const g = groupeProgrammation();
     expect(g.controls.dateEffet.value).toBe(aujourdhuiIso());
-    expect(g.valid).toBeFalse();
+    expect(g.valid).toBe(false);
 
     g.controls.motif.setValue('court');
-    expect(g.controls.motif.hasError('minlength')).toBeTrue();
+    expect(g.controls.motif.hasError('minlength')).toBe(true);
     g.controls.motif.setValue('Motif assez long');
-    expect(g.valid).toBeTrue();
+    expect(g.valid).toBe(true);
   });
 
   it('refuse une date d\'effet passée', () => {
     const g = groupeProgrammation();
     g.controls.motif.setValue('Motif assez long');
     g.controls.dateEffet.setValue('2000-01-01');
-    expect(g.controls.dateEffet.hasError('dateEffetPassee')).toBeTrue();
+    expect(g.controls.dateEffet.hasError('dateEffetPassee')).toBe(true);
   });
 
   it('annonce la version déjà programmée, en date française', () => {

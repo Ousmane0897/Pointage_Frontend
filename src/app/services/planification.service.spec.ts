@@ -193,7 +193,7 @@ describe('PlanificationService', () => {
       `${baseUrl}/planification/demander`
     );
     expect(req.request.method).toBe('POST');
-    expect(req.request.headers.has('Authorization')).toBeTrue();
+    expect(req.request.headers.has('Authorization')).toBe(true);
 
     req.flush(payload);
   });

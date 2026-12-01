@@ -7,10 +7,10 @@ describe('WebsocketService — jeton au CONNECT', () => {
   let client: Client;
 
   beforeEach(() => {
-    spyOn(Client.prototype, 'activate').and.callFake(() => { });
-    spyOn(Client.prototype, 'deactivate').and.callFake(() => Promise.resolve());
+    jest.spyOn(Client.prototype, 'activate').mockImplementation(() => undefined);
+    jest.spyOn(Client.prototype, 'deactivate').mockImplementation(() => Promise.resolve());
     TestBed.configureTestingModule({ providers: [WebsocketService] });
-    client = (TestBed.inject(WebsocketService) as any).client;
+    client = (TestBed.inject(WebsocketService) as unknown as { client: Client }).client;
   });
 
   afterEach(() => localStorage.removeItem('token'));

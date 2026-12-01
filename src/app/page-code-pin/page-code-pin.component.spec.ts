@@ -1,3 +1,4 @@
+import { creerEspion } from '../../testing/espions';
 /// <reference types="jasmine" />
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PageCodePinComponent } from './page-code-pin.component';
@@ -7,37 +8,22 @@ import { NgxSpinnerService } from 'ngx-spinner';
 import { ToastrService } from 'ngx-toastr';
 import { ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { of } from 'rxjs';
-import { Pointage } from '../models/pointage.model';
 
 describe('PageCodePinComponent', () => {
   let component: PageCodePinComponent;
   let fixture: ComponentFixture<PageCodePinComponent>;
 
-  let pointageServiceSpy: jasmine.SpyObj<PointageService>;
-  let routerSpy: jasmine.SpyObj<Router>;
-  let spinnerSpy: jasmine.SpyObj<NgxSpinnerService>;
-  let toastrSpy: jasmine.SpyObj<ToastrService>;
+  let pointageServiceSpy: jest.Mocked<PointageService>;
+  let routerSpy: jest.Mocked<Router>;
+  let spinnerSpy: jest.Mocked<NgxSpinnerService>;
+  let toastrSpy: jest.Mocked<ToastrService>;
 
   beforeEach(async () => {
-    pointageServiceSpy = jasmine.createSpyObj('PointageService', ['pointer']);
-    routerSpy = jasmine.createSpyObj('Router', ['navigateByUrl']);
-    spinnerSpy = jasmine.createSpyObj('NgxSpinnerService', ['show', 'hide']);
-    toastrSpy = jasmine.createSpyObj('ToastrService', ['error', 'success']);
+    pointageServiceSpy = creerEspion('PointageService', ['pointer']);
+    routerSpy = creerEspion('Router', ['navigateByUrl']);
+    spinnerSpy = creerEspion('NgxSpinnerService', ['show', 'hide']);
+    toastrSpy = creerEspion('ToastrService', ['error', 'success']);
 
-    const pointage: Pointage = {
-      id: '1',
-      codeSecret: '1234',
-      prenom: 'John',
-      nom: 'Doe',
-      date: '2024-10-01',
-      heureArrive: '08:00',
-      heureDepart: '17:00',
-      adresse: '123 Main St',
-      duree: '9h',
-      status: 'En cours',
-      site: ['Agence A']
-    };
 
 
     await TestBed.configureTestingModule({

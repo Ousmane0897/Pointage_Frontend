@@ -1,3 +1,4 @@
+import { creerEspion } from '../../../../testing/espions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -30,7 +31,7 @@ function version(partiel: Partial<VersionParametre>): VersionParametre {
 
 describe('SeuilsEtListesComponent', () => {
   let fixture: ComponentFixture<SeuilsEtListesComponent>;
-  let service: jasmine.SpyObj<ParametresService>;
+  let service: jest.Mocked<ParametresService>;
 
   const listes: ListeChoix[] = [{
     id: 'entreprise.modesPaiement', libelle: 'Modes de paiement', module: 'entreprise', attributs: [],
@@ -41,14 +42,14 @@ describe('SeuilsEtListesComponent', () => {
   }];
 
   beforeEach(async () => {
-    service = jasmine.createSpyObj<ParametresService>('ParametresService',
+    service = creerEspion<ParametresService>('ParametresService',
       ['catalogue', 'valeursA', 'versions', 'listes', 'programmer', 'annuler', 'ajouterElement', 'cloturerElement']);
-    service.catalogue.and.returnValue(of([DORMANCE, DERIVE, BAREME]));
-    service.valeursA.and.returnValue(of({ [DORMANCE.cle]: 'P6M', [DERIVE.cle]: 20, [BAREME.cle]: [] }));
-    service.versions.and.callFake((cle: string) => of(cle === DORMANCE.cle
+    service.catalogue.mockReturnValue(of([DORMANCE, DERIVE, BAREME]));
+    service.valeursA.mockReturnValue(of({ [DORMANCE.cle]: 'P6M', [DERIVE.cle]: 20, [BAREME.cle]: [] }));
+    service.versions.mockImplementation((cle: string) => of(cle === DORMANCE.cle
       ? [version({}), version({ id: 'f', valeur: 'P90D', dateEffet: '2099-01-01', statut: 'FUTURE', origine: 'PROPOSITION_CDC', motif: 'CDC §13.4' })]
       : []));
-    service.listes.and.callFake((module: string) => of(module === 'entreprise' ? listes : []));
+    service.listes.mockImplementation((module: string) => of(module === 'entreprise' ? listes : []));
 
     await TestBed.configureTestingModule({
       imports: [SeuilsEtListesComponent],
@@ -56,7 +57,7 @@ describe('SeuilsEtListesComponent', () => {
         LucideIconsProvider,
         provideRouter([]),
         { provide: ParametresService, useValue: service },
-        { provide: ToastrService, useValue: jasmine.createSpyObj('ToastrService', ['success', 'error', 'warning']) },
+        { provide: ToastrService, useValue: creerEspion('ToastrService', ['success', 'error', 'warning']) },
       ],
     }).compileComponents();
 

@@ -124,44 +124,6 @@
             "buildTarget": "pointage-agents:build"
           }
         },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing",
-              "src/polyfills.ts"
-            ],
-            "tsConfig": "tsconfig.spec.json",
-            "inlineStyleLanguage": "scss",
-            "assets": [
-              "src/favicon.ico",
-              "src/assets"
-            ],
-            "styles": [
-              "@angular/material/prebuilt-themes/indigo-pink.css",
-              "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
-              "src/styles.scss"
-            ],
-            "scripts": []
-          },
-          "configurations": {
-            "ci": {
-              "watch": false,
-              "progress": false,
-              "browsers": "ChromeHeadless",
-              "exclude": [
-                "src/app/adminPage/admin/admin.component.spec.ts",
-                "src/app/shared/confirm-dialog/confirm-dialog.component.spec.ts",
-                "src/app/adminPage/gestion-privilege/gestion-privilege.component.spec.ts",
-                "src/app/adminPage/header/header.component.spec.ts",
-                "src/app/adminPage/sidebar/sidebar.component.spec.ts",
-                "src/app/super-admin-login-page/super-admin-login-page.component.spec.ts",
-                "src/app/services/websocket.service.spec.ts"
-              ]
-            }
-          }
-        },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {

@@ -1,3 +1,4 @@
+import { creerEspion } from '../../../../../testing/espions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
@@ -16,10 +17,10 @@ const SEUIL: DefinitionParametre = { ...DORMANCE, cle: 'stock.valorisation.seuil
 describe('PanneauProgrammationComponent', () => {
   let fixture: ComponentFixture<PanneauProgrammationComponent>;
   let composant: PanneauProgrammationComponent;
-  let service: jasmine.SpyObj<ParametresService>;
+  let service: jest.Mocked<ParametresService>;
 
   beforeEach(async () => {
-    service = jasmine.createSpyObj<ParametresService>('ParametresService', ['programmer', 'annuler']);
+    service = creerEspion<ParametresService>('ParametresService', ['programmer', 'annuler']);
     await TestBed.configureTestingModule({
       imports: [PanneauProgrammationComponent],
       providers: [LucideIconsProvider, { provide: ParametresService, useValue: service }],
@@ -36,8 +37,8 @@ describe('PanneauProgrammationComponent', () => {
   }
 
   it('programme une durée au format ISO avec date et motif', () => {
-    service.programmer.and.returnValue(of({ statut: 'FUTURE' } as VersionParametre));
-    const enregistre = jasmine.createSpy('enregistre');
+    service.programmer.mockReturnValue(of({ statut: 'FUTURE' } as VersionParametre));
+    const enregistre = jest.fn();
     composant.enregistre.subscribe(enregistre);
     ouvrir(DORMANCE);
 
@@ -65,11 +66,11 @@ describe('PanneauProgrammationComponent', () => {
     composant.form.patchValue({ valeur: 150, dateEffet: aujourdhuiIso(), motif: 'Motif assez long' });
     composant.enregistrer();
     expect(service.programmer).not.toHaveBeenCalled();
-    expect(composant.form.controls.valeur.hasError('max')).toBeTrue();
+    expect(composant.form.controls.valeur.hasError('max')).toBe(true);
   });
 
   it('affiche le refus du serveur (422)', () => {
-    service.programmer.and.returnValue(throwError(() => new HttpErrorResponse({
+    service.programmer.mockReturnValue(throwError(() => new HttpErrorResponse({
       status: 422, error: { error: 'DATE_EFFET_PASSEE', message: 'Date d\'effet passée : 2026-01-01.' },
     })));
     ouvrir(SEUIL);
@@ -81,7 +82,7 @@ describe('PanneauProgrammationComponent', () => {
   });
 
   it('annule une version future avec son motif', () => {
-    service.annuler.and.returnValue(of({ statut: 'ANNULEE' } as VersionParametre));
+    service.annuler.mockReturnValue(of({ statut: 'ANNULEE' } as VersionParametre));
     ouvrir(SEUIL, { id: 'v9', valeur: 25, dateEffet: '2099-01-01' } as VersionParametre);
     composant.form.patchValue({ motif: 'Décision reportée par la Direction' });
     composant.enregistrer();
@@ -89,7 +90,7 @@ describe('PanneauProgrammationComponent', () => {
   });
 
   it('Échap ferme le panneau', () => {
-    const fermer = jasmine.createSpy('fermer');
+    const fermer = jest.fn();
     composant.fermer.subscribe(fermer);
     ouvrir(SEUIL);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
