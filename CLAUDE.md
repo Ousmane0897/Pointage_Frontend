@@ -11,9 +11,10 @@ npm start
 # Production build (output: dist/pointage-agents/)
 npm run build
 
-# Run tests (Karma + Jasmine)
-npm test
-npm run test:ci          # Chrome headless, sans les 7 suites déjà cassées (angular.json, test.configurations.ci)
+# Run tests (Jest + jest-preset-angular, jsdom ; Karma retiré en 1g)
+npm test                 # toutes les suites (jest.config.js)
+npm run test:ci          # sans les 7 suites déjà cassées (jest.ci.config.js) ; 320 tests au passage à Jest
+npx jest src/app/services/login.service.spec.ts   # une suite
 
 # Lint (angular-eslint) : avertissements sur l'existant ; fichiers modifiés depuis refonte/v3 en strict
 npm run lint
