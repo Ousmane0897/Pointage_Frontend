@@ -165,7 +165,7 @@ export class ListeBonsEntreeComponent implements OnInit, OnDestroy {
    * la marchandise réceptionnée dans la même opération (422 si elle a déjà été consommée).
    */
   annuler(b: BonEntree): void {
-    if (!b.id || !this.perms.peutAnnuler(b)) return;
+    if (!b.id || !this.perms.peutAnnuler(b, 'stock.bonsEntree')) return;
     this.dialog.open<AnnulationPieceDialogComponent, unknown, AnnulationPieceDialogResult | null>(
       AnnulationPieceDialogComponent, {
         width: '480px',

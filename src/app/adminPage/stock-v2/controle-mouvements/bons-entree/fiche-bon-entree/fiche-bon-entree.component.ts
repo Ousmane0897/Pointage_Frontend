@@ -160,7 +160,7 @@ export class FicheBonEntreeComponent implements OnInit, OnDestroy {
    */
   annuler(): void {
     const bon = this.bon;
-    if (!bon?.id || !this.perms.peutAnnuler(bon)) return;
+    if (!bon?.id || !this.perms.peutAnnuler(bon, 'stock.bonsEntree')) return;
     this.dialog.open<AnnulationPieceDialogComponent, unknown, AnnulationPieceDialogResult | null>(
       AnnulationPieceDialogComponent, {
         width: '480px',

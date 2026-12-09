@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, catchError, of, shareReplay, tap } from 'rxjs';
 
 import { CongeService } from './conge.service';
-import { LoginService } from './login.service';
-import { ROLE_EXPLOITATION, ROLE_RH, ROLE_SUPERADMIN } from '../constants/roles.constants';
+import { DroitsService } from './droits.service';
 import { NIVEAU_PAR_STATUT, STATUTS_EN_COURS } from '../constants/conges.constants';
 import { DemandeConge, MonProfilConge } from '../models/conge.model';
 
@@ -13,11 +12,14 @@ import { DemandeConge, MonProfilConge } from '../models/conge.model';
  * | Action                              | Autorisation                                   |
  * |-------------------------------------|------------------------------------------------|
  * | Déposer une demande pour soi        | tout profil ayant accès au module              |
- * | Déposer pour un tiers               | `RH`, `SUPERADMIN` (tous) et `EXPLOITATION` (ses subordonnés directs) |
+ * | Déposer pour un tiers               | RH, Direction (tous) et SAISIE sur `rh.congesEquipe` (ses subordonnés directs) |
  * | Valider / refuser au niveau 1       | le supérieur hiérarchique du demandeur         |
- * | Valider / refuser au niveau 2       | `RH` (et `SUPERADMIN`)                         |
- * | Valider / refuser au niveau 3       | `SUPERADMIN` (la Direction générale)           |
- * | Annuler une demande                 | son demandeur, tant qu'elle est dans le circuit, + `RH`/`SUPERADMIN` |
+ * | Valider / refuser au niveau 2       | RH = VALIDATION sur `rh.conges` (et la Direction) |
+ * | Valider / refuser au niveau 3       | Direction = droit sensible `VALIDER_EN_DERNIER` |
+ * | Annuler une demande                 | son demandeur, tant qu'elle est dans le circuit, + RH / Direction |
+ *
+ * Lot 1 / 1g : plus de rôle ; les mêmes règles que le serveur (`CongeIdentiteService`), lues
+ * dans `GET /api/moi/droits`.
  *
  * ⚠ Ces contrôles sont une **commodité d'interface** : l'autorisation fait foi
  * côté serveur (403 attendu sur les endpoints correspondants).
@@ -34,7 +36,7 @@ export class CongePermissionsService {
   private chargement$?: Observable<MonProfilConge | null>;
 
   constructor(
-    private loginService: LoginService,
+    private droits: DroitsService,
     private congeService: CongeService,
   ) {}
 
@@ -69,24 +71,25 @@ export class CongePermissionsService {
     return !!this.profil?.employeId;
   }
 
-  // ─── Rôles ────────────────────────────────────────────────────────────────
+  // ─── Niveaux (lot 1 / 1g, comme `CongeIdentiteService` côté serveur) ─────────
 
+  /** Direction générale : étape finale du circuit, droit sensible `VALIDER_EN_DERNIER`. */
   estSuperAdmin(): boolean {
-    return this.loginService.getUserRole() === ROLE_SUPERADMIN;
+    return this.droits.sensible('VALIDER_EN_DERNIER');
   }
 
+  /** RH : VALIDATION sur `rh.conges`. */
   estRh(): boolean {
-    return this.loginService.getUserRole() === ROLE_RH;
+    return this.droits.peut('rh.conges', 'VALIDATION');
   }
 
-  /** La Direction générale *est* le super-admin — pas de rôle dédié. */
   estDirectionGenerale(): boolean {
     return this.estSuperAdmin();
   }
 
-  /** Responsable d'équipe terrain — dépose pour ses subordonnés directs. */
+  /** Dépôt pour ses subordonnés directs : SAISIE sur `rh.congesEquipe`. */
   estExploitation(): boolean {
-    return this.loginService.getUserRole() === ROLE_EXPLOITATION;
+    return this.droits.peut('rh.congesEquipe', 'SAISIE');
   }
 
   // ─── Création ─────────────────────────────────────────────────────────────

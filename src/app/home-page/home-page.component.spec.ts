@@ -1,3 +1,4 @@
+import { creerEspion } from '../../testing/espions';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HomePageComponent } from './home-page.component';
 import { LoginService } from '../services/login.service';
@@ -12,19 +13,16 @@ describe('HomePageComponent', () => {
   let component: HomePageComponent;
   let fixture: ComponentFixture<HomePageComponent>;
 
-  let loginService: jasmine.SpyObj<LoginService>;
-  let toastr: jasmine.SpyObj<ToastrService>;
+  let loginService: jest.Mocked<LoginService>;
+  let toastr: jest.Mocked<ToastrService>;
   let router: Router; // ✅ Router réel Angular
 
   beforeEach(async () => {
-    loginService = jasmine.createSpyObj('LoginService', [
-      'login',
-      'setToken',
-      'decodeToken',
-      'notifyPermissionsChanged'
-    ]);
+    // Lot 1 / 1g : `login()` garde le jeton en mémoire et charge les droits lui-même ;
+    // le composant ne décode ni ne stocke plus rien.
+    loginService = creerEspion('LoginService', ['login']);
 
-    toastr = jasmine.createSpyObj('ToastrService', ['success', 'error', 'info']);
+    toastr = creerEspion('ToastrService', ['success', 'error', 'info']);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -43,7 +41,7 @@ describe('HomePageComponent', () => {
     component = fixture.componentInstance;
 
     router = TestBed.inject(Router);
-    spyOn(router, 'navigateByUrl').and.returnValue(Promise.resolve(true));
+    jest.spyOn(router, 'navigateByUrl').mockReturnValue(Promise.resolve(true));
 
     fixture.detectChanges();
   });
@@ -57,7 +55,7 @@ describe('HomePageComponent', () => {
   });
 
   it('formulaire invalide au chargement', () => {
-    expect(component.contactForm.valid).toBeFalse();
+    expect(component.contactForm.valid).toBe(false);
   });
 
   // ===============================
@@ -67,19 +65,19 @@ describe('HomePageComponent', () => {
   it('togglePasswordVisibility inverse la visibilité du mot de passe', () => {
     component.showPassword = false;
     component.togglePasswordVisibility();
-    expect(component.showPassword).toBeTrue();
+    expect(component.showPassword).toBe(true);
   });
 
   it('toggleForm affiche le formulaire', () => {
     component.showForm = false;
     component.toggleForm();
-    expect(component.showForm).toBeTrue();
+    expect(component.showForm).toBe(true);
   });
 
   it('closeForm masque le formulaire', () => {
     component.showForm = true;
     component.closeForm();
-    expect(component.showForm).toBeFalse();
+    expect(component.showForm).toBe(false);
   });
 
   // ===============================
@@ -87,11 +85,7 @@ describe('HomePageComponent', () => {
   // ===============================
 
   it('redirige vers change-password si mustChangePassword = true', fakeAsync(() => {
-    loginService.login.and.returnValue(of({ token: 'fake-token' }));
-    loginService.decodeToken.and.returnValue({
-      mustChangePassword: true,
-      modules: {}
-    });
+    loginService.login.mockReturnValue(of({ token: 'fake-token', mustChangePassword: true }));
 
     component.contactForm.setValue({
       email: 'test@mail.com',
@@ -101,7 +95,8 @@ describe('HomePageComponent', () => {
     component.login();
     tick(200); // simule le passage du temps pour les opérations asynchrones
 
-    expect(loginService.setToken).toHaveBeenCalledWith('fake-token');
+    expect(loginService.login).toHaveBeenCalledWith('test@mail.com', '123456');
+    expect(component.showForm).toBe(false);
     expect(toastr.info).toHaveBeenCalled();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/change-password');
 
@@ -113,11 +108,7 @@ describe('HomePageComponent', () => {
   // ===============================
 
   it('redirige vers dashboard si login normal', fakeAsync(() => {
-    loginService.login.and.returnValue(of({ token: 'fake-token' }));
-    loginService.decodeToken.and.returnValue({
-      mustChangePassword: false,
-      modules: {}
-    });
+    loginService.login.mockReturnValue(of({ token: 'fake-token', mustChangePassword: false }));
 
     component.contactForm.setValue({
       email: 'admin@test.com',
@@ -127,7 +118,7 @@ describe('HomePageComponent', () => {
     component.login();
     tick(200); // simule le passage du temps pour les opérations asynchrones
 
-    expect(loginService.notifyPermissionsChanged).toHaveBeenCalled();
+    expect(loginService.login).toHaveBeenCalledWith('admin@test.com', '123456');
     expect(toastr.success).toHaveBeenCalled();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/admin/exploitation-v2/dashboard');
 
@@ -139,7 +130,7 @@ describe('HomePageComponent', () => {
   // ===============================
 
   it('affiche une erreur toastr si login échoue', () => {
-    loginService.login.and.returnValue(
+    loginService.login.mockReturnValue(
       throwError(() => ({ error: { message: 'Erreur login' } }))
     );
 
@@ -154,6 +145,26 @@ describe('HomePageComponent', () => {
       'Erreur login',
       'Erreur de connexion'
     );
+  });
+
+  it('message par défaut si le serveur n’en donne pas', () => {
+    loginService.login.mockReturnValue(throwError(() => ({ status: 0 })));
+
+    component.contactForm.setValue({ email: 'test@mail.com', password: 'x' });
+    component.login();
+
+    expect(toastr.error).toHaveBeenCalledWith('Email ou mot de passe incorrect', 'Erreur de connexion');
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('ne stocke plus rien dans le localStorage', () => {
+    localStorage.clear();
+    loginService.login.mockReturnValue(of({ token: 'fake-token' }));
+
+    component.contactForm.setValue({ email: 'test@mail.com', password: '123456' });
+    component.login();
+
+    expect(localStorage.length).toBe(0);
   });
 
   // ===============================

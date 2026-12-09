@@ -13,7 +13,7 @@ import {
   FilePlus, FilePlus2, FileQuestion, FileSearch, FileSignature,
   FileSpreadsheet, FileText, FileX, Filter, FlaskConical, FolderArchive,
   FolderOpen, Factory, Gauge, GitBranch, GraduationCap, GripVertical, Hammer, HeartPulse,
-  HelpCircle, History, IdCard, Image, ImagePlus, Inbox, Infinity, Info, Layers,
+  HelpCircle, History, IdCard, Image, ImagePlus, Inbox, Infinity as InfinityIcon, Info, Layers,
   LayoutGrid, Leaf, LineChart, ListChecks, Loader, Loader2, LoaderCircle, Locate,
   LocateFixed, Lock, Mail, MapPin, MapPinCheck, MapPinHouse, MapPinned, MessageSquare,
   Minus, MoreVertical, Move, Navigation, Network, NotebookPen, Package,
@@ -32,6 +32,8 @@ import {
   CalendarRange, ChartColumn, ChartPie, Grid3x3, HardHat, Gift, Coins, CircleCheck,
   // ─── Stock v2 (7.6 Valorisation financière) ───
   Percent, Receipt, ChevronUp,
+  // ─── Paramètres et accès (1g) ───
+  ShieldCheck, ScrollText, KeyRound, UserCog,
   // ─── Terrain (5.2 Planning — annulation d'affectation) ───
   CircleX,
 } from 'lucide-angular';
@@ -51,7 +53,8 @@ export const LucideIconsProvider = importProvidersFrom(
     FilePlus, FilePlus2, FileQuestion, FileSearch, FileSignature,
     FileSpreadsheet, FileText, FileX, Filter, FlaskConical, FolderArchive,
     FolderOpen, Factory, Gauge, GitBranch, GraduationCap, GripVertical, Hammer, HeartPulse,
-    HelpCircle, History, IdCard, Image, ImagePlus, Inbox, Infinity, Info, Layers,
+    // Clé « Infinity » conservée : les gabarits utilisent name="Infinity".
+    HelpCircle, History, IdCard, Image, ImagePlus, Inbox, Infinity: InfinityIcon, Info, Layers,
     LayoutGrid, Leaf, LineChart, ListChecks, Loader, Loader2, LoaderCircle, Locate,
     LocateFixed, Lock, Mail, MapPin, MapPinCheck, MapPinHouse, MapPinned, MessageSquare,
     Minus, MoreVertical, Move, Navigation, Network, NotebookPen, Package,
@@ -70,6 +73,8 @@ export const LucideIconsProvider = importProvidersFrom(
     CalendarRange, ChartColumn, ChartPie, Grid3x3, HardHat, Gift, Coins, CircleCheck,
     // ─── Stock v2 (7.6 Valorisation financière) ───
     Percent, Receipt, ChevronUp,
+    // ─── Paramètres et accès (1g) ───
+    ShieldCheck, ScrollText, KeyRound, UserCog,
     // ─── Terrain (5.2 Planning — annulation d'affectation) ───
     CircleX,
   })

@@ -1,29 +1,30 @@
+import { creerEspion } from '../../../testing/espions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 
 import { NotificationComponent } from './notification.component';
-import { WebsocketService } from '../../services/websocket.service';
+import { MessageAnnulation, MessageDemandeAnnulation, WebsocketService } from '../../services/websocket.service';
 
 describe('NotificationComponent', () => {
   let component: NotificationComponent;
   let fixture: ComponentFixture<NotificationComponent>;
-  let wsService: jasmine.SpyObj<WebsocketService>;
+  let wsService: jest.Mocked<WebsocketService>;
 
   // 🔹 Subjects pour simuler les flux WebSocket
-  const annulationRequests$ = new Subject<any>();
-  const annulationDecisions$ = new Subject<any>();
-  const annulationResponses$ = new Subject<any>();
+  const annulationRequests$ = new Subject<MessageDemandeAnnulation>();
+  const annulationDecisions$ = new Subject<MessageAnnulation>();
+  const annulationResponses$ = new Subject<MessageAnnulation>();
 
   beforeEach(async () => {
-    wsService = jasmine.createSpyObj('WebsocketService', [
+    wsService = creerEspion('WebsocketService', [
       'onAnnulationRequests',
       'onAnnulationDecisions',
       'onAnnulationResponses'
     ]);
 
-    wsService.onAnnulationRequests.and.returnValue(annulationRequests$);
-    wsService.onAnnulationDecisions.and.returnValue(annulationDecisions$);
-    wsService.onAnnulationResponses.and.returnValue(annulationResponses$);
+    wsService.onAnnulationRequests.mockReturnValue(annulationRequests$);
+    wsService.onAnnulationDecisions.mockReturnValue(annulationDecisions$);
+    wsService.onAnnulationResponses.mockReturnValue(annulationResponses$);
 
     await TestBed.configureTestingModule({
       imports: [NotificationComponent],
@@ -34,7 +35,7 @@ describe('NotificationComponent', () => {
     component = fixture.componentInstance;
 
     // 🔇 Mock de l’audio (évite erreur navigateur)
-    spyOn(component as any, 'playNotificationSound');
+    jest.spyOn(component as unknown as { playNotificationSound: () => void }, 'playNotificationSound').mockImplementation();
 
     fixture.detectChanges(); // déclenche ngOnInit
   });
@@ -56,7 +57,7 @@ describe('NotificationComponent', () => {
 
     expect(component.pendingRequests.length).toBe(1);
     expect(component.pendingCount).toBe(1);
-    expect((component as any).playNotificationSound).toHaveBeenCalled();
+    expect((component as unknown as { playNotificationSound: () => void }).playNotificationSound).toHaveBeenCalled();
   });
 
   // =====================================================
@@ -94,17 +95,17 @@ describe('NotificationComponent', () => {
   // =====================================================
   it('should open and close validation modal', () => {
     component.openModal();
-    expect(component.showValidationModal).toBeTrue();
+    expect(component.showValidationModal).toBe(true);
 
     component.closeValidationModal();
-    expect(component.showValidationModal).toBeFalse();
+    expect(component.showValidationModal).toBe(false);
   });
 
   // =====================================================
   // 6️⃣ ngOnDestroy → unsubscribe
   // =====================================================
   it('should unsubscribe from all subscriptions on destroy', () => {
-    const spy = spyOn(component['subs'][0], 'unsubscribe').and.callThrough();
+    const spy = jest.spyOn(component['subs'][0], 'unsubscribe');
 
     component.ngOnDestroy();
 

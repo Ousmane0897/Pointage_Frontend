@@ -15,7 +15,7 @@ function jour(decalage: number): string {
 }
 
 async function ouvrirStock(page: Page): Promise<void> {
-  await seConnecter(page, COMPTES.superadmin);
+  await seConnecter(page, COMPTES.directrice);
   await page.getByTestId('menu-seuils-et-listes').click();
   await expect(page).toHaveURL(new RegExp(`${ECRAN}$`));
   await expect(ecran(page).getByTestId(`parametre-${CLE}`)).toBeVisible();
@@ -63,7 +63,7 @@ test('une date d\'effet passée est refusée', async ({ page }) => {
 });
 
 test('ajouter un élément à une liste de choix', async ({ page }) => {
-  await seConnecter(page, COMPTES.superadmin);
+  await seConnecter(page, COMPTES.directrice);
   await page.goto(ECRAN);
   await ecran(page).getByTestId('seuils-onglet-listes').click();
   await ecran(page).getByTestId('liste-choix-select').selectOption('entreprise.modesPaiement');

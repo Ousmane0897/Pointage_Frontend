@@ -5,10 +5,26 @@ const env = require('./environnement.cjs');
 
 const reglages = env.chargerEnvironnement();
 
+/**
+ * Comptes d'essai créés par le backend (`E2eComptesSeed`, profil Spring `e2e`, 1g) :
+ * - `directrice` : DIRECTION + ADMIN (l'ex-super-admin : tout en lecture, validations, paramètres) ;
+ * - `stock` : contrôleur de stock, droits d'avant 1g convertis (saisie des bons, inventaires) ;
+ * - `limite` : catalogue et état du stock seulement, **sans PRIX_ACHAT** (champ masqué) ;
+ * - `admin` : ADMIN seul (ne peut attribuer ni ADMIN ni DIRECTION).
+ * `E2E_SUPERADMIN_PASSWORD` pour la Directrice, `E2E_STOCK_PASSWORD` pour les autres.
+ */
 export const COMPTES = {
-  superadmin: { email: 'superadmin@e2e.pointic.test', motDePasse: process.env['E2E_SUPERADMIN_PASSWORD'] ?? '' },
+  directrice: { email: 'directrice@e2e.pointic.test', motDePasse: process.env['E2E_SUPERADMIN_PASSWORD'] ?? '' },
   stock: { email: 'stock@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
+  limite: { email: 'limite@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
+  admin: { email: 'admin@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
 } as const;
+
+/** URL du backend d'essai (profil e2e), pour les appels d'API directs d'un parcours. */
+export const URL_BACKEND: string = reglages.urlBackend;
+
+/** Fiche du Personnel sans compte du jeu d'essai, d'où la Directrice crée un compte. */
+export const EMAIL_RECRUE = 'recrue@e2e.pointic.test';
 
 /** Exercice de numérotation : année civile, heure de Dakar (UTC+0 toute l'année). */
 export const EXERCICE = new Date().getUTCFullYear();
@@ -20,6 +36,9 @@ export const ROUTES = {
   produits: '/admin/stock-v2/stocks-approvisionnement/produits',
   dashboard: '/admin/exploitation-v2/dashboard',
   pageParDefaut: '/admin/page-par-defaut-apres-login',
+  comptes: '/admin/parametres/comptes',
+  profils: '/admin/parametres/profils',
+  journalAcces: '/admin/parametres/journal-acces',
 };
 
 /**

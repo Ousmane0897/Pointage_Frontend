@@ -1,9 +1,11 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import SockJS from 'sockjs-client';
 import { Client, IMessage } from '@stomp/stompjs';
 import { Subject, Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { LoginService } from './login.service';
 import { AlerteTerrain } from '../models/terrain-alerte.model';
+import { PointageTerrain } from '../models/terrain-pointage.model';
 import {
   TOPIC_ALERTES_TERRAIN,
   TOPIC_POINTAGES_TERRAIN,
@@ -33,16 +35,33 @@ export interface NotificationTerrain {
   dateEmission: string;
 }
 
+/**
+ * Demande d'annulation de planification (`/topic/annulationRequests`, ancien module).
+ * Format non contractualisé : champs connus facultatifs, le reste conservé tel quel.
+ */
+export interface MessageDemandeAnnulation {
+  id?: string;
+  planificationId?: string;
+  prenomNom?: string;
+  motif?: string;
+  requestedBy?: string;
+  dateRequest?: string;
+  [champ: string]: unknown;
+}
+
+/** Décision ou réponse d'annulation (`/topic/annulationDecisions`, `/user/queue/annulationResponses`). */
+export type MessageAnnulation = Record<string, unknown>;
+
 @Injectable({ providedIn: 'root' })
 export class WebsocketService {
   private client: Client;
-  private annulationRequests$ = new Subject<any>();
-  private annulationDecisions$ = new Subject<any>();
-  private annulationResponses$ = new Subject<any>();
+  private annulationRequests$ = new Subject<MessageDemandeAnnulation>();
+  private annulationDecisions$ = new Subject<MessageAnnulation>();
+  private annulationResponses$ = new Subject<MessageAnnulation>();
 
   // ─── Module Exploitation Terrain (5.2) ─────────────────────────────────
   private alertesTerrain$ = new Subject<AlerteTerrain>();
-  private pointagesTerrain$ = new Subject<any>();
+  private pointagesTerrain$ = new Subject<PointageTerrain>();
   private notificationsTerrain$ = new Subject<NotificationTerrain>();
 
   // ─── Module Stock v2 (7.4 Contrôle des mouvements) ─────────────────────
@@ -52,6 +71,9 @@ export class WebsocketService {
   // ─── Module RH (6.2 — validation des congés) ───────────────────────────
   private congesValidations$ = new Subject<NotificationValidationConge>();
   private notificationsConges$ = new Subject<NotificationValidationConge>();
+
+  /** Jeton d'accès en mémoire (lot 1 / 1g), relu à chaque (re)connexion. */
+  private readonly loginService = inject(LoginService);
 
   constructor() {
     // SockJS exige une URL absolue. En dev/local on configure wsUrl en relatif ('/ws',
@@ -69,7 +91,7 @@ export class WebsocketService {
       // (re)connexion — jamais figé au démarrage du service, qui précède souvent la connexion
       // de l'utilisateur. Sans jeton, on n'envoie rien : la tentative serait refusée.
       beforeConnect: () => {
-        const token = localStorage.getItem('token');
+        const token = this.loginService.getToken();
         if (!token) {
           this.client.deactivate();
           return;
@@ -83,15 +105,15 @@ export class WebsocketService {
 
       // Souscriptions aux topics
       this.client.subscribe('/topic/annulationRequests', (msg: IMessage) => {
-        this.annulationRequests$.next(JSON.parse(msg.body));
+        this.annulationRequests$.next(JSON.parse(msg.body) as MessageDemandeAnnulation);
       });
 
       this.client.subscribe('/topic/annulationDecisions', (msg: IMessage) => {
-        this.annulationDecisions$.next(JSON.parse(msg.body));
+        this.annulationDecisions$.next(JSON.parse(msg.body) as MessageAnnulation);
       });
 
       this.client.subscribe('/user/queue/annulationResponses', (msg: IMessage) => {
-        this.annulationResponses$.next(JSON.parse(msg.body));
+        this.annulationResponses$.next(JSON.parse(msg.body) as MessageAnnulation);
       });
 
       // ─── Module Exploitation Terrain (5.2) ─────────────────────────────
@@ -105,7 +127,7 @@ export class WebsocketService {
 
       this.client.subscribe(TOPIC_POINTAGES_TERRAIN, (msg: IMessage) => {
         try {
-          this.pointagesTerrain$.next(JSON.parse(msg.body));
+          this.pointagesTerrain$.next(JSON.parse(msg.body) as PointageTerrain);
         } catch (e) {
           console.error('Payload pointage terrain invalide', e);
         }
@@ -164,15 +186,15 @@ export class WebsocketService {
   }
 
   // Observables exposés pour les composants
-  onAnnulationRequests(): Observable<any> {
+  onAnnulationRequests(): Observable<MessageDemandeAnnulation> {
     return this.annulationRequests$.asObservable();
   }
 
-  onAnnulationDecisions(): Observable<any> {
+  onAnnulationDecisions(): Observable<MessageAnnulation> {
     return this.annulationDecisions$.asObservable();
   }
 
-  onAnnulationResponses(): Observable<any> {
+  onAnnulationResponses(): Observable<MessageAnnulation> {
     return this.annulationResponses$.asObservable();
   }
 
@@ -184,7 +206,7 @@ export class WebsocketService {
   }
 
   /** Flux temps réel des pointages terrain (optionnel — broadcast). */
-  onPointagesTerrain(): Observable<any> {
+  onPointagesTerrain(): Observable<PointageTerrain> {
     return this.pointagesTerrain$.asObservable();
   }
 

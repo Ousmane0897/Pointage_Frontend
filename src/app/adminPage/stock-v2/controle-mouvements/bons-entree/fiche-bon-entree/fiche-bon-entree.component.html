@@ -58,7 +58,7 @@
             Abandonner
           </button>
         }
-        @if (perms.peutAnnuler(bon)) {
+        @if (perms.peutAnnuler(bon, 'stock.bonsEntree')) {
           <!-- Réservé au super-admin : masqué ailleurs. -->
           <button data-testid="bon-annuler" (click)="annuler()" [disabled]="action"
             class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 disabled:opacity-50 transition-colors">

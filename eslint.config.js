@@ -31,7 +31,8 @@ function avertissementsSeulement(configs) {
 module.exports = avertissementsSeulement(tseslint.config(
   {
     // Sorties de build, rapports et artefacts : jamais analysés.
-    ignores: ['dist/**', '.angular/**', 'coverage/**', 'e2e-resultats/**'],
+    // src/app/api : client généré par ng-openapi-gen (1g), jamais modifié à la main.
+    ignores: ['dist/**', '.angular/**', 'coverage/**', 'e2e-resultats/**', 'src/app/api/**'],
   },
   {
     files: ["**/*.ts"],

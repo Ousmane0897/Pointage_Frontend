@@ -1,3 +1,4 @@
+import { creerEspion } from '../../../../testing/espions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ResetPasswordComponent } from './reset-password.component';
 import { AuthService } from '../../../services/auth.service';
@@ -9,14 +10,14 @@ describe('ResetPasswordComponent', () => {
   let component: ResetPasswordComponent;
   let fixture: ComponentFixture<ResetPasswordComponent>;
 
-  let authSpy: jasmine.SpyObj<AuthService>;
-  let toastrSpy: jasmine.SpyObj<ToastrService>;
-  let routerSpy: jasmine.SpyObj<Router>;
+  let authSpy: jest.Mocked<AuthService>;
+  let toastrSpy: jest.Mocked<ToastrService>;
+  let routerSpy: jest.Mocked<Router>;
 
   beforeEach(async () => {
-    authSpy = jasmine.createSpyObj('AuthService', ['resetPassword']);
-    toastrSpy = jasmine.createSpyObj('ToastrService', ['success', 'error']);
-    routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+    authSpy = creerEspion('AuthService', ['resetPassword']);
+    toastrSpy = creerEspion('ToastrService', ['success', 'error']);
+    routerSpy = creerEspion('Router', ['navigate']);
 
     await TestBed.configureTestingModule({
       imports: [ResetPasswordComponent],
@@ -66,7 +67,7 @@ describe('ResetPasswordComponent', () => {
     component.newPassword = 'password';
     component.confirmPassword = 'password';
 
-    authSpy.resetPassword.and.returnValue(
+    authSpy.resetPassword.mockReturnValue(
       of({ message: 'Mot de passe réinitialisé avec succès' })
     );
 
@@ -87,7 +88,7 @@ describe('ResetPasswordComponent', () => {
     component.newPassword = 'password';
     component.confirmPassword = 'password';
 
-    authSpy.resetPassword.and.returnValue(
+    authSpy.resetPassword.mockReturnValue(
       throwError(() => ({
         error: { message: 'Code invalide ou expiré' }
       }))
@@ -104,7 +105,7 @@ describe('ResetPasswordComponent', () => {
     component.newPassword = 'password';
     component.confirmPassword = 'password';
 
-    authSpy.resetPassword.and.returnValue(
+    authSpy.resetPassword.mockReturnValue(
       throwError(() => ({}))
     );
 

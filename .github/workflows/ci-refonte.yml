@@ -39,9 +39,9 @@ jobs:
       - name: ng build
         run: npx ng build
 
-      # Suites Karma déjà cassées avant la refonte : écartées par la configuration « ci »
-      # (angular.json, test.configurations.ci.exclude), dette listée dans docs/refonte/outillage.md.
-      - name: Tests unitaires (Karma, Chrome headless)
+      # Jest (jest-preset-angular, jsdom) depuis 1g. Suites déjà cassées avant la refonte
+      # écartées par jest.ci.config.js, dette listée dans docs/refonte/outillage.md (backend).
+      - name: Tests unitaires (Jest)
         run: npm run test:ci
 
       - name: Lint (avertissements sur l'existant)

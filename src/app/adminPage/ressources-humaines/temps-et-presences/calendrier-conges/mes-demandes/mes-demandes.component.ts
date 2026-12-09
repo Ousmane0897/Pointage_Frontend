@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterModule } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { LucideAngularModule } from 'lucide-angular';
@@ -8,7 +9,7 @@ import { Subject, of, catchError, filter, finalize, takeUntil } from 'rxjs';
 
 import { CongeService } from '../../../../../services/conge.service';
 import { CongePermissionsService } from '../../../../../services/conge-permissions.service';
-import { LoginService } from '../../../../../services/login.service';
+import { DroitsService } from '../../../../../services/droits.service';
 import { WebsocketService } from '../../../../../services/websocket.service';
 import { ConfirmDialogComponent } from '../../../../confirm-dialog/confirm-dialog.component';
 import { DemandeConge, SoldeConge } from '../../../../../models/conge.model';
@@ -75,10 +76,10 @@ export class MesDemandesCongeComponent implements OnInit, OnDestroy {
     private toastr: ToastrService,
     private dialog: MatDialog,
     private parametresConges: ParametresCongesService,
-    loginService: LoginService,
+    droits: DroitsService,
   ) {
-    this.accesCalendrier = loginService.accesRh('conges');
-    this.accesDeclarations = loginService.accesRh('absences');
+    this.accesCalendrier = droits.peut('rh.conges');
+    this.accesDeclarations = droits.peut('rh.absences');
   }
 
   ngOnInit(): void {
@@ -177,7 +178,7 @@ export class MesDemandesCongeComponent implements OnInit, OnDestroy {
     return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
   }
 
-  private handleError(err: any): void {
+  private handleError(err: HttpErrorResponse): void {
     console.error(err);
     if (err?.status === 0) this.toastr.error('Serveur injoignable.', 'Erreur réseau');
     else if (err?.status === 403) this.toastr.error('Action non autorisée pour votre profil.', 'Accès refusé');

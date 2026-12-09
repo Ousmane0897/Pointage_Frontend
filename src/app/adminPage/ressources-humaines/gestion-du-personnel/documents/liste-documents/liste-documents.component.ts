@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -13,7 +14,7 @@ import { DossierEmployeService } from '../../../../../services/dossier-employe.s
 import { DocumentEmploye, CategorieDocument, StatutDocument } from '../../../../../models/document-employe.model';
 import { DossierEmploye } from '../../../../../models/dossier-employe.model';
 import { PageResponse } from '../../../../../models/pageResponse.model';
-import { LoginService } from '../../../../../services/login.service';
+import { DroitsService } from '../../../../../services/droits.service';
 import { ConfirmDialogComponent } from '../../../../confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -46,7 +47,6 @@ export class ListeDocumentsComponent implements OnInit, OnDestroy {
   filtreCategorie: CategorieDocument | '' = '';
 
   // ─── Rôle courant ─────────────────────────────────────────────────────────
-  currentRole = '';
 
   // ─── Formulaire d'upload (Reactive Form) ──────────────────────────────────
   showUploadForm = false;
@@ -67,12 +67,11 @@ export class ListeDocumentsComponent implements OnInit, OnDestroy {
     private router: Router,
     private toastr: ToastrService,
     private dialog: MatDialog,
-    private loginService: LoginService,
+    private droits: DroitsService,
     private fb: FormBuilder,
   ) {}
 
   ngOnInit(): void {
-    this.currentRole = this.loginService.getUserRole();
     this.initUploadForm();
     this.loadEmployes();
     this.loadDocuments();
@@ -380,8 +379,9 @@ export class ListeDocumentsComponent implements OnInit, OnDestroy {
     return map[statut] ?? statut;
   }
 
+  /** Valider ou refuser un document : VALIDATION sur `rh.documents` (1g, comme le serveur). */
   isRH(): boolean {
-    return this.currentRole === 'RH' || this.currentRole === 'ADMIN' || this.currentRole === 'SUPERADMIN';
+    return this.droits.peut('rh.documents', 'VALIDATION');
   }
 
   formatFileSize(bytes?: number): string {
@@ -418,7 +418,7 @@ export class ListeDocumentsComponent implements OnInit, OnDestroy {
   }
 
   // ─── Gestion des erreurs ──────────────────────────────────────────────────
-  private handleError(err: any): void {
+  private handleError(err: HttpErrorResponse): void {
     console.error('Erreur:', err);
     if (err?.status === 0) {
       this.toastr.error('Impossible de contacter le serveur.', 'Erreur réseau');

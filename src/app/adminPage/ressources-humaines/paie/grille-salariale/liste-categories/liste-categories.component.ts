@@ -22,11 +22,12 @@ import {
   FiltreGrilleSalariale,
   RegimeIpres,
 } from '../../../../../models/grille-salariale.model';
+import { ChampMasqueComponent } from '../../../../../shared/champ-masque/champ-masque.component';
 
 @Component({
   selector: 'app-liste-categories',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, ChampMasqueComponent],
   templateUrl: './liste-categories.component.html',
   styleUrl: './liste-categories.component.scss',
 })
@@ -64,7 +65,7 @@ export class ListeCategoriesComponent implements OnInit, OnDestroy {
           this.loading = true;
           this.errorMessage = '';
           return this.grilleService.lister(this.buildFiltres()).pipe(
-            catchError(err => {
+            catchError(() => {
               this.errorMessage = 'Impossible de charger la grille salariale.';
               return of([] as CategorieProfessionnelle[]);
             }),

@@ -13,7 +13,7 @@ describe('PointageService', () => {
     localStorage.clear();
 
     // 2️⃣ Mock UUID AVANT la création du service
-    spyOn(crypto, 'randomUUID').and.returnValue('123e4567-e89b-12d3-a456-426614174000');
+    jest.spyOn(crypto, 'randomUUID').mockReturnValue('123e4567-e89b-12d3-a456-426614174000');
 
     // 3️⃣ Configurer TestBed
     TestBed.configureTestingModule({

@@ -11,7 +11,7 @@ Sous-branche `refonte/v3-outillage` (26/11/2026). Les essais pilotent un vrai na
 | MongoDB local en **replica set** `rs0` sur `localhost:27017` (service Windows MongoDB, ou `docker compose -f docker-compose.dev.yml up -d` dans le backend) | transactions du backend (lot 1 / 1a) |
 | JDK 21 (`java` dans le PATH) ; dépôt backend à côté du front (`../Pointage-Cleanic-Backend`, sinon `E2E_BACKEND_DIR`) | le lanceur construit le jar du backend (`gradlew bootJar`) puis le démarre |
 | `npm ci` puis `npx playwright install chromium` | navigateur des essais |
-| `e2e/.env.e2e` (copie de `e2e/.env.e2e.example`, **non suivie par git**) | mots de passe des deux comptes d'essai |
+| `e2e/.env.e2e` (copie de `e2e/.env.e2e.example`, **non suivie par git**) | mots de passe des comptes d'essai (`E2E_SUPERADMIN_PASSWORD` pour la Directrice, `E2E_STOCK_PASSWORD` pour les autres) |
 
 `e2e/.env.e2e` :
 
@@ -53,12 +53,15 @@ Le profil `e2e` crée le jeu de départ par Mongock (ChangeUnits `9101` et `9102
 
 | Donnée | Valeur |
 |---|---|
-| Super-admin | `superadmin@e2e.pointic.test` / `E2E_SUPERADMIN_PASSWORD` |
-| Compte limité au Stock | `stock@e2e.pointic.test` / `E2E_STOCK_PASSWORD` (rôle `CONTROLEUR_STOCK`, tous les drapeaux `stock.*`, rien d'autre) |
+| Directrice (DIRECTION + ADMIN, l'ex-super-admin, 1g) | `directrice@e2e.pointic.test` / `E2E_SUPERADMIN_PASSWORD` |
+| Compte Stock | `stock@e2e.pointic.test` / `E2E_STOCK_PASSWORD` (profil `E2E-STOCK` : droits d'avant 1g d'un contrôleur de stock, tous les `stock.*`, rien d'autre) |
+| Compte limité (1g) | `limite@e2e.pointic.test` / `E2E_STOCK_PASSWORD` (profil `E2E-LIMITE` : catalogue en saisie, état du stock en lecture, **sans PRIX_ACHAT**) |
+| ADMIN désigné (1g) | `admin@e2e.pointic.test` / `E2E_STOCK_PASSWORD` (profil ADMIN seul : ne peut attribuer ni ADMIN ni DIRECTION) |
+| Fiche du Personnel sans compte (1g) | `recrue@e2e.pointic.test` (matricule `E2E-0001`) |
 | Site | « Site d'essai E2E » (`E2E-SITE`) |
 | Articles (un par parcours) et stock initial | `E2E-ENTREE` 0, `E2E-SORTIE` 50, `E2E-ABANDON` 0, `E2E-ANNULATION` 30, `E2E-INVENTAIRE` 20 |
 
-Le front d'essai est servi sur `127.0.0.1:4300`, déjà autorisé par le CORS du backend (motif `http://127.0.0.1:*`) : aucune origine n'a été ajoutée.
+Le front d'essai est servi sur `127.0.0.1:4300`, déjà autorisé par le CORS du backend (motif `http://127.0.0.1:*`) : aucune origine n'a été ajoutée. Il appelle l'API sur **`127.0.0.1:8089`** (et non `localhost`) : depuis 1g, le cookie de rafraîchissement est `SameSite=Strict` et n'est envoyé qu'entre front et API du même site ; avec `localhost`, chaque rechargement perdait la session.
 
 Le dev (backend 8080, front 4200, base `cleanic`) peut tourner en même temps, si la mémoire le permet.
 
@@ -66,7 +69,7 @@ Le dev (backend 8080, front 4200, base `cleanic`) peut tourner en même temps, s
 
 | Fichier | Vérifie |
 |---|---|
-| `connexion.spec.ts` | connexion super-admin, puis tableau de bord ; déconnexion, jeton effacé, espace admin refusé |
+| `connexion.spec.ts` | connexion de la Directrice, puis tableau de bord, aucun jeton dans `localStorage` (1g) ; déconnexion, espace admin refusé |
 | `bon-entree.spec.ts` | création (`BROUILLON-…`), soumission, validation, puis numéro `BE-<année>-0001` ; stock 0 → 25 |
 | `bon-sortie-annulation.spec.ts` | création, validation (`BS-<année>-…`), stock 50 → 40 ; annulation motivée, puis bandeau « annulé » avec le motif, stock rétabli à 50 |
 | `abandon-brouillon.spec.ts` | brouillon abandonné, puis bandeau « abandonné », toujours `BROUILLON-…`, compteur `compteurs_pieces` inchangé |
@@ -76,8 +79,12 @@ Le dev (backend 8080, front 4200, base `cleanic`) peut tourner en même temps, s
 | `ecran-unique.spec.ts` | la liste des produits n'appelle `GET /api/stock/produits` qu'une fois à son ouverture (une seule sortie de routeur, 1c) |
 | `connexion-super-admin.spec.ts` | le compte Stock connecté par `/super-admin-login` voit le menu Stock et pas les autres ; les droits chargés ouvrent les routes Stock (1c) |
 | `seuils-stock.spec.ts` | les écrans Stock lisent leurs seuils dans les paramètres du serveur : dormance 6 mois, horizon d'approvisionnement 3, écart d'inventaire 5, surconsommation 30 ; la liste des plafonds se charge (1c) |
-| `seuils-et-listes.spec.ts` | « Seuils et listes » (super-admin) : programmer une valeur future puis l'annuler avec un motif ; date d'effet passée refusée ; ajout d'un élément à une liste de choix ; un compte Stock n'a ni le menu ni l'écran (1c) |
+| `seuils-et-listes.spec.ts` | « Seuils et listes » (Directrice) : programmer une valeur future puis l'annuler avec un motif ; date d'effet passée refusée ; ajout d'un élément à une liste de choix ; un compte Stock n'a ni le menu ni l'écran (1c) |
 | `parametres-dates.spec.ts` | écrans de module datés : barème des congés, escalade Terrain et méthode globale de valorisation programment une version au lendemain, annoncée à l'écran, la valeur du jour restant inchangée ; jour férié créé puis annulé (motif trop court refusé), affiché barré sans action (1c) |
+| `comptes-profils.spec.ts` | la Directrice crée un compte depuis la fiche sans compte et lui attribue `E2E-LIMITE` ; un ADMIN désigné qui coche DIRECTION reçoit 403 `RESERVE_DIRECTION`, message affiché, rien ne change ; matrice des profils et aperçu du menu (1g) |
+| `masquage.spec.ts` | sans PRIX_ACHAT, le serveur renvoie `prixUnitaire: null` + `_masques` et l'écran affiche « — masqué » ; la Directrice voit le prix (1g) |
+| `session.spec.ts` | aucun JWT stocké, rechargement repris par le cookie ; deux onglets rechargés ensemble restent connectés (grâce de 30 s) ; 31 min sans activité (`page.clock`) : déconnexion et message (1g) |
+| `journal-acces.spec.ts` | une connexion échouée figure au journal avec l'identifiant masqué ; sans `parametres.journaux`, ni menu ni écran (1g) |
 
 Chaque écran parcouru est aussi capturé en **360 px de large** (Android d'entrée de gamme, CDC §14) dans `e2e-resultats/captures-360/`.
 
@@ -86,7 +93,7 @@ Chaque écran parcouru est aussi capturé en **360 px de large** (Android d'entr
 1. **Sélecteurs** : ajoutez un attribut `data-testid` à l'élément visé dans le template (`data-testid="bon-valider"`, ou `[attr.data-testid]="'produit-' + p.code"` dans une boucle). Ne ciblez jamais un texte ni une classe CSS : ils changent avec l'interface.
 2. **Données** : un parcours ne dépend que de ses propres données. Ajoutez au besoin un article dans `E2eStockSeed.ARTICLES` (backend), ou créez-les par l'écran dans le parcours. N'attendez jamais l'état laissé par un autre parcours.
 3. **Attentes** : uniquement des assertions qui attendent l'état de l'écran (`await expect(locator).toHaveText(...)`, `toBeVisible()`, `expect.poll(...)`), jamais `waitForTimeout` ni de pause fixe.
-4. **Outils** (`e2e/outils/outils.ts`) : `ecran(page)` (zone de contenu, voir ci-dessous), `seConnecter(page, COMPTES.superadmin)` (par le formulaire de l'accueil), `seConnecterParSuperAdminLogin(page, compte)` (par `/super-admin-login`, qui charge les droits des modules depuis 1c), `choisirDansSelecteur(...)` (autocomplete site/produit), `attendreStock(page, code, quantite)`, `compteurPieces('BE')`, `capture360(page, 'nn-nom')`. Les bons ont les leurs dans `e2e/parcours/bons.ts`.
+4. **Outils** (`e2e/outils/outils.ts`) : `ecran(page)` (zone de contenu, voir ci-dessous), `seConnecter(page, COMPTES.directrice)` (comptes `directrice`, `stock`, `limite`, `admin`) (par le formulaire de l'accueil), `seConnecterParSuperAdminLogin(page, compte)` (par `/super-admin-login`, qui charge les droits des modules depuis 1c), `choisirDansSelecteur(...)` (autocomplete site/produit), `attendreStock(page, code, quantite)`, `compteurPieces('BE')`, `capture360(page, 'nn-nom')`. Les bons ont les leurs dans `e2e/parcours/bons.ts`.
 5. Capture 360 px de chaque nouvel écran parcouru.
 6. `npm run e2e` vert **trois fois de suite** avant de committer un nouveau parcours.
 

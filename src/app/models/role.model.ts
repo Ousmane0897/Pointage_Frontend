@@ -1,8 +1,0 @@
-export type Role =
-  | "MAGASINIER"
-  | "SUPERVISEUR"
-  | "EXPLOITATION"
-  | "BACKOFFICE"
-  | "SUPERADMIN"
-  | "RESPONSABLE_CHIMIE"
-  | "RH";

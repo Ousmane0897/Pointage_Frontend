@@ -111,7 +111,7 @@
                   <td class="px-4 py-3 text-right text-gray-700">
                     {{ l.quantite | number:'1.0-0':'fr' }} <span class="text-xs text-gray-400">{{ l.unite ? LIBELLES_UNITE[l.unite] : '' }}</span>
                   </td>
-                  <td class="px-4 py-3 text-right text-gray-600">{{ (l.prixUnitaire ?? 0) | number:'1.0-0':'fr' }}</td>
+                  <td class="px-4 py-3 text-right text-gray-600"><app-champ-masque [objet]="l" champ="prixUnitaire">{{ (l.prixUnitaire ?? 0) | number:'1.0-0':'fr' }}</app-champ-masque></td>
                   <td class="px-4 py-3 text-right font-medium text-gray-700">{{ l.montant | number:'1.0-0':'fr' }}</td>
                   <td class="px-4 py-3 text-gray-500 text-xs">
                     {{ l.premiereDate ? (l.premiereDate | date:'dd/MM/yy':'':'fr') : '—' }}

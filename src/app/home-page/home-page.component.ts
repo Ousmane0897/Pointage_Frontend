@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,8 +20,8 @@ import { ToastrService } from 'ngx-toastr';
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss'
 })
-export class HomePageComponent {
-  showPassword: boolean = false;
+export class HomePageComponent implements OnInit {
+  showPassword = false;
 
 
   togglePasswordVisibility() {
@@ -32,7 +32,7 @@ export class HomePageComponent {
   logoMoved = false;
   showForm = false;
   toastMessage: string | null = null;
-  toastTimeout: any;
+  toastTimeout: ReturnType<typeof setTimeout> | null = null;
   prenomNom: string | null = null;
   role: string | null = null;
   poste: string | null = null;
@@ -65,42 +65,20 @@ export class HomePageComponent {
 
     this.loginService.login(email, password).subscribe({
       next: (res) => {
-
-        // 1️⃣ Stocker le token
-        this.loginService.setToken(res.token);
-
-        // 2️⃣ Décoder le token JWT
-        const decoded = this.loginService.decodeToken();
-        console.log("TOKEN DECODED :", decoded);
-
-        // 2.1️⃣ Vérifier si l'utilisateur doit changer son mot de passe
-        const mustChangePassword = decoded.mustChangePassword === true;
-
-        // 3️⃣ Propager les permissions depuis le claim `modules` du JWT
-        this.loginService.notifyPermissionsChanged();
-
+        // Jeton en mémoire, cookie de rafraîchissement posé par le serveur, droits lus dans
+        // GET /api/moi/droits (lot 1 / 1g) : plus rien n'est décodé ni stocké ici.
+        const mustChangePassword = res.mustChangePassword === true;
         this.closeForm();
-        if (decoded.mustChangePassword) {
+        if (mustChangePassword) {
           this.toastr.info('Veuillez changer votre mot de passe lors de votre première connexion.', 'Information');
         } else {
           this.toastr.success('Connexion réussie !', 'Bienvenue');
         }
-
-        // 5️⃣ Redirection basée sur mustChangePassword
-        setTimeout(() => {
-
-          if (mustChangePassword) {
-            console.log("Première connexion → redirection vers change-password");
-            this.router.navigateByUrl('/change-password');
-          } else {
-            console.log('Connexion normale → dashboard');
-            this.router.navigateByUrl('/admin/exploitation-v2/dashboard');
-          }
-
-        }, 200);
+        this.router.navigateByUrl(mustChangePassword ? '/change-password' : '/admin/exploitation-v2/dashboard');
       },
 
       error: (err) => {
+        // 401 IDENTIFIANTS_INVALIDES, 423 COMPTE_VERROUILLE, 403 COMPTE_DESACTIVE : message du serveur.
         const errorMessage = err.error?.message || 'Email ou mot de passe incorrect';
         this.toastr.error(errorMessage, 'Erreur de connexion');
       }

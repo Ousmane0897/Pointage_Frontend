@@ -193,7 +193,10 @@ describe('PlanificationService', () => {
       `${baseUrl}/planification/demander`
     );
     expect(req.request.method).toBe('POST');
-    expect(req.request.headers.has('Authorization')).toBeTrue();
+    expect(req.request.body).toEqual(payload);
+    // Lot 1 / 1g : plus d'en-tête figé lu dans le localStorage ; le jeton en mémoire est
+    // ajouté par AuthInterceptor (absent de ce test unitaire).
+    expect(req.request.headers.has('Authorization')).toBe(false);
 
     req.flush(payload);
   });

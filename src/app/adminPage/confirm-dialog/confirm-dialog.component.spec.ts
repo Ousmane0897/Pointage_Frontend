@@ -1,3 +1,4 @@
+import { creerEspion } from '../../../testing/espions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -6,14 +7,14 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 describe('ConfirmDialogComponent', () => {
   let component: ConfirmDialogComponent;
   let fixture: ComponentFixture<ConfirmDialogComponent>;
-  let dialogRefSpy: jasmine.SpyObj<MatDialogRef<ConfirmDialogComponent>>;
+  let dialogRefSpy: jest.Mocked<MatDialogRef<ConfirmDialogComponent>>;
 
   const mockDialogData = {
     message: 'Êtes-vous sûr de vouloir continuer ?'
   };
 
   beforeEach(async () => {
-    dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
+    dialogRefSpy = creerEspion('MatDialogRef', ['close']);
 
     await TestBed.configureTestingModule({
       imports: [

@@ -1,3 +1,4 @@
+import { creerEspion } from '../../../../testing/espions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ForgotPasswordComponent } from './forgot-password.component';
 import { AuthService } from '../../../services/auth.service';
@@ -9,14 +10,14 @@ describe('ForgotPasswordComponent', () => {
   let component: ForgotPasswordComponent;
   let fixture: ComponentFixture<ForgotPasswordComponent>;
 
-  let authSpy: jasmine.SpyObj<AuthService>;
-  let toastrSpy: jasmine.SpyObj<ToastrService>;
-  let routerSpy: jasmine.SpyObj<Router>;
+  let authSpy: jest.Mocked<AuthService>;
+  let toastrSpy: jest.Mocked<ToastrService>;
+  let routerSpy: jest.Mocked<Router>;
 
   beforeEach(async () => {
-    authSpy = jasmine.createSpyObj('AuthService', ['forgotPassword']);
-    toastrSpy = jasmine.createSpyObj('ToastrService', ['success', 'error']);
-    routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+    authSpy = creerEspion('AuthService', ['forgotPassword']);
+    toastrSpy = creerEspion('ToastrService', ['success', 'error']);
+    routerSpy = creerEspion('Router', ['navigate']);
 
     await TestBed.configureTestingModule({
       imports: [ForgotPasswordComponent],
@@ -50,7 +51,7 @@ describe('ForgotPasswordComponent', () => {
     component.submit();
 
     expect(authSpy.forgotPassword).not.toHaveBeenCalled();
-    expect(component.loading).toBeFalse();
+    expect(component.loading).toBe(false);
   });
 
   /* =========================
@@ -60,13 +61,13 @@ describe('ForgotPasswordComponent', () => {
   it('should call forgotPassword, show success and navigate on success', () => {
     component.email = 'test@email.com';
 
-    authSpy.forgotPassword.and.returnValue(
+    authSpy.forgotPassword.mockReturnValue(
       of({ message: 'Email envoyé avec succès' })
     );
 
     component.submit();
 
-    expect(component.loading).toBeFalse();
+    expect(component.loading).toBe(false);
     expect(authSpy.forgotPassword).toHaveBeenCalledWith('test@email.com');
     expect(toastrSpy.success).toHaveBeenCalledWith('Email envoyé avec succès');
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/reset-password'], { state: { email: 'test@email.com' } });
@@ -79,13 +80,13 @@ describe('ForgotPasswordComponent', () => {
   it('should stop loading and show error on failure', () => {
     component.email = 'test@email.com';
 
-    authSpy.forgotPassword.and.returnValue(
+    authSpy.forgotPassword.mockReturnValue(
       throwError(() => ({ status: 404 }))
     );
 
     component.submit();
 
-    expect(component.loading).toBeFalse();
+    expect(component.loading).toBe(false);
     expect(toastrSpy.error).toHaveBeenCalledWith('Une erreur est survenue. Réessayez dans quelques instants.');
   });
 
@@ -96,12 +97,12 @@ describe('ForgotPasswordComponent', () => {
   it('should set loading true before request and false after response', () => {
     component.email = 'test@email.com';
 
-    authSpy.forgotPassword.and.returnValue(
+    authSpy.forgotPassword.mockReturnValue(
       of({ message: 'OK' })
     );
 
     component.submit();
 
-    expect(component.loading).toBeFalse(); // après succès
+    expect(component.loading).toBe(false); // après succès
   });
 });

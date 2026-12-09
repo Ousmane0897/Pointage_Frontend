@@ -19,12 +19,13 @@
     <div class="flex flex-wrap gap-3 items-end">
 
       <div class="flex flex-col gap-1 flex-1 min-w-[240px]">
-        <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">Recherche</label>
+        <label for="liste-categories-recherche" class="text-xs font-medium text-gray-500 uppercase tracking-wide">Recherche</label>
         <div class="relative">
           <span class="absolute inset-y-0 left-3 flex items-center pointer-events-none">
             <lucide-icon name="Search" class="w-4 h-4 text-gray-400"></lucide-icon>
           </span>
           <input
+            id="liste-categories-recherche"
             type="text"
             formControlName="q"
             placeholder="Code ou libellé…"
@@ -33,8 +34,9 @@
       </div>
 
       <div class="flex flex-col gap-1 min-w-[200px]">
-        <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">Régime IPRES</label>
+        <label for="liste-categories-regime-ipres" class="text-xs font-medium text-gray-500 uppercase tracking-wide">Régime IPRES</label>
         <select
+          id="liste-categories-regime-ipres"
           formControlName="regimeIpres"
           class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
           <option value="">Tous</option>
@@ -44,8 +46,9 @@
       </div>
 
       <div class="flex flex-col gap-1 min-w-[160px]">
-        <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">Statut</label>
+        <label for="liste-categories-statut" class="text-xs font-medium text-gray-500 uppercase tracking-wide">Statut</label>
         <select
+          id="liste-categories-statut"
           formControlName="actif"
           class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
           <option value="">Toutes</option>
@@ -111,7 +114,7 @@
             <div class="font-medium text-gray-800">{{ cat.libelle }}</div>
             <div class="text-xs text-gray-500" *ngIf="cat.description">{{ cat.description }}</div>
           </td>
-          <td class="px-4 py-3 text-right font-medium text-gray-800">{{ formaterFCFA(cat.salaireBase) }}</td>
+          <td class="px-4 py-3 text-right font-medium text-gray-800"><app-champ-masque [objet]="cat" champ="salaireBase">{{ formaterFCFA(cat.salaireBase) }}</app-champ-masque></td>
           <td class="px-4 py-3 text-right text-gray-600">
             <span class="text-xs text-gray-400 mr-1">({{ cat.primes.length }})</span>
             {{ formaterFCFA(totalPrimes(cat)) }}

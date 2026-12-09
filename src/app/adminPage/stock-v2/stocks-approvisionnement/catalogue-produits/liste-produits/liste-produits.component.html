@@ -183,7 +183,7 @@
                     }
                   </td>
                   <td class="px-4 py-3 text-right tabular-nums text-gray-700">
-                    {{ p.prixUnitaire | number:'1.0-0':'fr' }} FCFA
+                    <app-champ-masque [objet]="p" champ="prixUnitaire">{{ p.prixUnitaire | number:'1.0-0':'fr' }} FCFA</app-champ-masque>
                   </td>
                   <td class="px-4 py-3 text-center">
                     @if (p.actif) {

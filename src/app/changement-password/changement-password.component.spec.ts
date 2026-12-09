@@ -1,3 +1,4 @@
+import { creerEspion } from '../../testing/espions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { FormsModule, NgForm } from '@angular/forms';
@@ -11,24 +12,20 @@ describe('ChangementPasswordComponent', () => {
   let component: ChangementPasswordComponent;
   let fixture: ComponentFixture<ChangementPasswordComponent>;
 
-  let loginService: jasmine.SpyObj<LoginService>;
-  let toastr: jasmine.SpyObj<ToastrService>;
-  let router: jasmine.SpyObj<Router>;
+  let loginService: jest.Mocked<LoginService>;
+  let toastr: jest.Mocked<ToastrService>;
+  let router: jest.Mocked<Router>;
 
   beforeEach(async () => {
-    const loginSpy = jasmine.createSpyObj('LoginService', [
-      'getUserRole',
-      'getUserPoste',
-      'getUserEmail',
-      'changePassword'
-    ]);
+    // Lot 1 / 1g : plus de rôle ni de poste ; le compte est celui du jeton, côté serveur.
+    const loginSpy = creerEspion('LoginService', ['changePassword']);
 
-    const toastrSpy = jasmine.createSpyObj('ToastrService', [
+    const toastrSpy = creerEspion('ToastrService', [
       'success',
       'error'
     ]);
 
-    const routerSpy = jasmine.createSpyObj('Router', ['navigate', 'navigateByUrl']);
+    const routerSpy = creerEspion('Router', ['navigate', 'navigateByUrl']);
 
     await TestBed.configureTestingModule({
       // ✅ Standalone component → imports
@@ -43,9 +40,9 @@ describe('ChangementPasswordComponent', () => {
     fixture = TestBed.createComponent(ChangementPasswordComponent);
     component = fixture.componentInstance;
 
-    loginService = TestBed.inject(LoginService) as jasmine.SpyObj<LoginService>;
-    toastr = TestBed.inject(ToastrService) as jasmine.SpyObj<ToastrService>;
-    router = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+    loginService = TestBed.inject(LoginService) as jest.Mocked<LoginService>;
+    toastr = TestBed.inject(ToastrService) as jest.Mocked<ToastrService>;
+    router = TestBed.inject(Router) as jest.Mocked<Router>;
   });
 
   // =====================================================
@@ -53,20 +50,6 @@ describe('ChangementPasswordComponent', () => {
   // =====================================================
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  // =====================================================
-  // 2️⃣ ngOnInit
-  // =====================================================
-  it('should initialize role and poste on init', () => {
-    loginService.getUserRole.and.returnValue('ADMIN');
-    loginService.getUserPoste.and.returnValue('Responsable');
-
-    component.ngOnInit();
-
-    expect(component.role).toBe('ADMIN');
-    expect(component.poste).toBe('Responsable');
-    expect(component.model.role).toBe('ADMIN');
   });
 
   // =====================================================
@@ -84,45 +67,38 @@ describe('ChangementPasswordComponent', () => {
   });
 
   // =====================================================
-  // 4️⃣ Utilisateur non identifié
-  // =====================================================
-  it('should show error if user email is missing', () => {
-    const fakeForm = { invalid: false } as NgForm;
-
-    loginService.getUserEmail.and.returnValue(null);
-
-    component.submit(fakeForm);
-
-    expect(toastr.error).toHaveBeenCalledWith(
-      'Utilisateur non identifié',
-      'Erreur'
-    );
-  });
-
-  // =====================================================
   // 5️⃣ Succès changement mot de passe
   // =====================================================
   it('should change password successfully and navigate', () => {
     const fakeForm = { invalid: false } as NgForm;
 
-    loginService.getUserEmail.and.returnValue('admin@test.com');
-    loginService.changePassword.and.returnValue(
+    loginService.changePassword.mockReturnValue(
       of({ message: 'Mot de passe changé', token: 'JWT_TOKEN' })
     );
 
     component.model.oldPassword = 'old';
     component.model.newPassword = 'new';
     component.model.confirmNewPassword = 'new';
-    component.model.role = 'ADMIN';
 
     component.submit(fakeForm);
 
-    expect(loginService.changePassword).toHaveBeenCalled();
+    expect(loginService.changePassword).toHaveBeenCalledWith('old', 'new', 'new');
     expect(toastr.success).toHaveBeenCalledWith(
       'Mot de passe changé',
       'Succès'
     );
     expect(router.navigateByUrl).toHaveBeenCalledWith('/admin/exploitation-v2/dashboard');
+  });
+
+  it('formulaire invalide : aucun appel serveur', () => {
+    component.submit({ invalid: true } as NgForm);
+    expect(loginService.changePassword).not.toHaveBeenCalled();
+  });
+
+  it('message par défaut en cas de succès sans message', () => {
+    loginService.changePassword.mockReturnValue(of({ message: '' }));
+    component.submit({ invalid: false } as NgForm);
+    expect(toastr.success).toHaveBeenCalledWith('Mot de passe changé', 'Succès');
   });
 
   // =====================================================
@@ -131,8 +107,7 @@ describe('ChangementPasswordComponent', () => {
   it('should show error message on backend error', () => {
     const fakeForm = { invalid: false } as NgForm;
 
-    loginService.getUserEmail.and.returnValue('admin@test.com');
-    loginService.changePassword.and.returnValue(
+    loginService.changePassword.mockReturnValue(
       throwError(() => ({
         error: { message: 'Ancien mot de passe incorrect' }
       }))
@@ -144,5 +119,6 @@ describe('ChangementPasswordComponent', () => {
       'Ancien mot de passe incorrect',
       'Erreur'
     );
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 });

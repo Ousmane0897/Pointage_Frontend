@@ -5,7 +5,7 @@ import { creerBonEntree } from './bons';
 const ARTICLE = 'E2E-ABANDON';
 
 test('brouillon abandonné ⇒ bandeau abandonné, aucun numéro consommé', async ({ page }) => {
-  await seConnecter(page, COMPTES.superadmin);
+  await seConnecter(page, COMPTES.directrice);
   const compteurAvant = await compteurPieces('BE');
 
   await creerBonEntree(page, ARTICLE, 5);

@@ -158,14 +158,14 @@
       </p>
     </div>
 
-    <p *ngIf="!estSuperAdmin" class="text-sm text-gray-600" data-testid="parametres-lecture-seule">
+    <p *ngIf="!peutProgrammer" class="text-sm text-gray-600" data-testid="parametres-lecture-seule">
       Barème en lecture seule : sa modification est réservée au super-administrateur.
     </p>
 
-    <app-programmation-datee *ngIf="estSuperAdmin" [groupe]="programmation"
+    <app-programmation-datee *ngIf="peutProgrammer" [groupe]="programmation"
                              [prochaineDateEffet]="prochaineDateEffet"></app-programmation-datee>
 
-    <div *ngIf="estSuperAdmin" class="flex flex-wrap items-center justify-end gap-3">
+    <div *ngIf="peutProgrammer" class="flex flex-wrap items-center justify-end gap-3">
       <button type="button" (click)="retablirBaremeLegal()"
               class="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 font-medium">
         Rétablir le barème légal

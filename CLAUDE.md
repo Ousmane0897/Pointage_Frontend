@@ -11,9 +11,10 @@ npm start
 # Production build (output: dist/pointage-agents/)
 npm run build
 
-# Run tests (Karma + Jasmine)
-npm test
-npm run test:ci          # Chrome headless, sans les 7 suites déjà cassées (angular.json, test.configurations.ci)
+# Run tests (Jest + jest-preset-angular, jsdom ; Karma retiré en 1g)
+npm test                 # toutes les suites (jest.config.js)
+npm run test:ci          # sans les 7 suites déjà cassées (jest.ci.config.js) ; 320 tests au passage à Jest
+npx jest src/app/services/login.service.spec.ts   # une suite
 
 # Lint (angular-eslint) : avertissements sur l'existant ; fichiers modifiés depuis refonte/v3 en strict
 npm run lint
@@ -46,28 +47,32 @@ docker-compose up
 
 All routes are lazy-loaded via `loadComponent()`. Public routes (`/home`, `/code-pin`, `/forgot-password`, `/reset-password`, `/super-admin-login`) are open. Protected routes (`/admin/**`, `/change-password`) require `AuthGuard`.
 
-`AuthGuard` checks for a valid JWT in `localStorage`. `AuthInterceptor` (`src/app/auth.interceptor.ts`) automatically attaches the JWT to every outgoing HTTP request and handles token expiry.
+**Session (lot 1 / 1g, backend `docs/refonte/1g-droits.md` §10).** Le jeton d'accès (15 min) est gardé **en mémoire** par `LoginService`, **jamais** dans `localStorage` ; le jeton de rafraîchissement est un cookie HttpOnly `pointic_rt` (`withCredentials` sur `/api/login/**`). Au démarrage, `provideAppInitializer` appelle `LoginService.reprendreSession()` (rafraîchissement par le cookie, puis droits) et démarre `InactiviteService` (fermeture après `inactiviteMinutes`, 30). `AuthInterceptor` ajoute le jeton à `/api/**` (sauf connexion, rafraîchissement, déconnexion et `POST /api/pointages`) ; sur 401 : un seul `rafraichir()` partagé, puis rejeu, sinon retour à l'accueil ; 403 `COMPTE_DESACTIVE` ferme la session, 403 `ACCES_REFUSE` affiche un message. `AuthGuard` exige une session ouverte. ⚠ **Le front et l'API doivent être sur le même site** (cookie `SameSite=Strict`) : `localhost` avec `localhost`, `127.0.0.1` avec `127.0.0.1` (le profil e2e appelle `127.0.0.1:8089`).
 
 ### Admin Shell
 
-`AdminComponent` (`src/app/adminPage/admin/`) is the protected shell: it renders a `HeaderComponent` and a `SidebarComponent`; the **only** `<router-outlet>` for the 25+ lazy-loaded child screens is the sidebar's `<main data-testid="contenu">` (a second outlet in `admin.component.html` rendered every screen twice, removed in 1c — never add one back). Both login pages (home form and `/super-admin-login`) call `LoginService.notifyPermissionsChanged()` after `setToken`: any new login path must do the same, or the sidebar and `moduleGuard` read empty module rights.
+`AdminComponent` (`src/app/adminPage/admin/`) is the protected shell: it renders a `HeaderComponent` and a `SidebarComponent`; the **only** `<router-outlet>` for the 25+ lazy-loaded child screens is the sidebar's `<main data-testid="contenu">` (a second outlet in `admin.component.html` rendered every screen twice, removed in 1c — never add one back). `LoginService.login()` charge les droits avant de rendre la main : tout nouveau chemin de connexion doit passer par lui, sinon la barre latérale et `moduleGuard` lisent des droits vides.
 
 **Paramètres datés et listes de choix (refonte V3, lot 1 / 1c, backend `docs/refonte/1c-parametres.md`).** Toute règle chiffrée vit **sur le serveur**, en versions datées : jamais de seuil en constante.
 - `services/parametres.service.ts` : `valeurs(module)` (cache de session, une requête, vidé après une écriture), `valeursA(module, date)`, `catalogue`, `versions`, `programmer`, `annuler`, listes de choix ; aides `nombreParametre`, `dureeEnTexte`. Les écrans Stock lisent leurs seuils ainsi (`CLES_STOCK` dans `models/parametres.model.ts`).
 - `npm run verif:seuils` (`scripts/verifier-seuils-stock.mjs`, en CI) échoue sur toute valeur de seuil dans `constants/stock*.ts` hors de la liste blanche d'affichage (`pageSize`, `topProduits`…).
-- Écran **« Seuils et listes »** (`adminPage/parametres/seuils-et-listes`, route `/admin/parametres/seuils-et-listes`, `moduleGuard` sur `parametres.seuils`, menu `menu-seuils-et-listes` pour le super-admin) : une page par module, valeur en vigueur, valeurs programmées annulables, historique, panneau latéral de programmation ; étiquette « proposée (CDC §13.4), à confirmer » pour `origine = PROPOSITION_CDC` ; onglet des listes de choix.
-- **Écrans de module datés** (barème des congés, escalade Terrain, méthode globale de valorisation) : enregistrer programme une **nouvelle version** avec le composant `shared/programmation-datee` (`groupeProgrammation()` : date d'effet ≥ aujourd'hui, motif ≥ `MOTIF_MIN` = 10 ; annonce de `prochaineDateEffet`). Saisie réservée au super-admin (`getUserRole() === ROLE_SUPERADMIN`) jusqu'au droit `parametres.seuils` (1g) ; les autres profils voient l'écran en lecture seule. Le serveur reste juge : afficher son message (422 `DATE_EFFET_PASSEE`, `PARAMETRE_INVALIDE`, 403).
+- Écran **« Seuils et listes »** (`adminPage/parametres/seuils-et-listes`, route `/admin/parametres/seuils-et-listes`, `moduleGuard` sur `parametres.seuils`, menu `menu-seuils-et-listes`) : une page par module, valeur en vigueur, valeurs programmées annulables, historique, panneau latéral de programmation ; étiquette « proposée (CDC §13.4), à confirmer » pour `origine = PROPOSITION_CDC` ; onglet des listes de choix.
+- **Écrans de module datés** (barème des congés, escalade Terrain, méthode globale de valorisation) : enregistrer programme une **nouvelle version** avec le composant `shared/programmation-datee` (`groupeProgrammation()` : date d'effet ≥ aujourd'hui, motif ≥ `MOTIF_MIN` = 10 ; annonce de `prochaineDateEffet`). Saisie ouverte par `droits.peut('parametres.seuils', 'SAISIE')` (1g, comme le serveur) ; les autres profils voient l'écran en lecture seule. Le serveur reste juge : afficher son message (422 `DATE_EFFET_PASSEE`, `PARAMETRE_INVALIDE`, 403).
 - **Une base par entreprise (D16, Q4 tranchée le 01/12/2026)** : commercialisation laissée de côté ; aucune notion multi-entreprises côté front. Toute valeur propre à Cleanic (raison sociale, NINEA, adresse, signature…) se lit dans les paramètres `entreprise.*`, jamais en dur. Dette connue : `services/bulletin-pdf.service.ts`, `production-fiche-pdf.service.ts` et `production-etiquette-pdf.service.ts` écrivent encore ces valeurs en dur (backend `docs/refonte/lot-1-conception.md`, D16).
 - **Jours fériés** : plus de suppression ; `JourFerieService.annuler(id, motif)` (`POST /{id}/annuler`). Un férié annulé (`annule`) reste affiché barré sur l'écran de saisie, et `getParAnnee` / `datesFeriees` l'écartent des calculs.
 
-Sidebar items are shown/hidden based on `ModulesAutorises` permissions decoded from the JWT via `LoginService`. Permissions are propagated reactively via `BehaviorSubject`.
+**Droits (1g).** Seule source : `GET /api/moi/droits`, lue par `services/droits.service.ts` (`DroitsService`) : niveau par sous-rubrique (`AUCUN < LECTURE < SAISIE < VALIDATION < TOUT`), `peut(cle, niveau)`, joker `module.*`, `peutUnParmi`, `sensible('PRIX_ACHAT')`, identité du compte, `inactiviteMinutes`. **Plus aucun rôle ni claim de droits dans le JWT** (`roles.constants`, `admin.service`, `JwtPayload`, `gestion-privilege` supprimés). La barre latérale, `moduleGuard` (plus long préfixe de route → sous-rubrique, LECTURE minimale), `CongePermissionsService`, `StockV2BonPermissionsService` et les écrans lisent `DroitsService`. Le front masque ou ouvre ; **le serveur tranche** (afficher son message de refus).
+- **Paramètres et accès** (`adminPage/parametres/`) : `comptes`, `profils` (matrice profil × rubrique, aperçu du menu), `journal-acces` (lecture seule), `seuils-et-listes` ; erreurs du serveur par `parametres/message-erreur.ts`.
+- **Client généré** : `src/app/api/` (`npm run api:generate`, `ng-openapi-gen.json`, contrat `openapi/pointic-api.json` exporté par le backend). Jamais modifié à la main, exclu du lint ; tags limités aux écrans 1g pour l'instant.
+- **Champs sensibles masqués** : le serveur met la valeur à `null` et liste le champ dans `_masques`. Afficher avec `<app-champ-masque [objet]="x" champ="prixUnitaire">…</app-champ-masque>` (`shared/champ-masque`, « — masqué ») ; dans un formulaire, désactiver le champ masqué (`estMasque(objet, champ)`) pour qu'il parte absent : le serveur conserve la valeur, alors qu'une valeur envoyée sans le droit est refusée (403 `CHAMP_SENSIBLE`).
 
 ### Service Layer
 
 Business logic lives in `src/app/services/` (36+ services). Key ones:
 
-- `login.service.ts` — JWT decode, role/permission extraction, stored in `localStorage`
-- `auth.interceptor.ts` — HTTP JWT injection
+- `login.service.ts` — connexion, jeton en mémoire, rafraîchissement par cookie, déconnexion (1g)
+- `droits.service.ts` — droits du compte (`/api/moi/droits`) ; `inactivite.service.ts` — fermeture après inactivité
+- `auth.interceptor.ts` — jeton, rafraîchissement sur 401, 403
 - `websocket.service.ts` — STOMP over SockJS (`ws://localhost:8080/ws`), topics: `/topic/annulationRequests`, `/topic/annulationDecisions`, `/user/queue/annulationResponses`
 - `pointage.service.ts` — Attendance API calls
 - `planification.service.ts` — Scheduling
@@ -80,7 +85,7 @@ REST API at `http://localhost:8080/api` (dev) — configured in `src/environment
 ### Key Patterns
 
 - **Standalone Components** — Angular 19; no NgModules
-- **RBAC** — `ModulesAutorises` model controls UI visibility per user role
+- **Droits** — `DroitsService` (niveaux par sous-rubrique, 1g) contrôle la visibilité ; plus de rôles
 - **Reactive state** — RxJS `BehaviorSubject` for permissions and live data
 - **Models** — Typed interfaces in `src/app/models/` (20 files)
 - **PDF/Excel export** — jsPDF + jspdf-autotable, XLSX library used in several feature components
@@ -93,7 +98,7 @@ REST API at `http://localhost:8080/api` (dev) — configured in `src/environment
 |---|---|
 | `ressources-humaines/` | Module RH complet (voir section dédiée ci-dessous) |
 | `exploitation-v2/` | Module Exploitation (5.1 Production Chimie + 5.2 Terrain Nettoyage/Phytosanitaire). ⚠️ Dans la sidebar, 5.1 est présenté sous le menu **Industrie** et 5.2 sous le menu **Exploitation** — les routes restent `exploitation-v2/` pour les deux (voir note Navigation ci-dessous) |
-| `gestion-privilege/` | Permission management |
+| `parametres/` | Paramètres et accès : comptes, profils, journal des accès, seuils et listes (1g, 1c) |
 | `notification/` | Notification system |
 | `stock/` | ⚠️ ANCIEN module Stock (legacy, à supprimer après bascule sur stock-v2/) |
 | `stock-v2/` | NOUVEAU module Stock complet (Stocks & Approvisionnement, Contrôle des mouvements, Analyse des consommations, Valorisation financière) |
@@ -507,6 +512,8 @@ Une demande de congé n'est plus tranchée par un décideur unique : elle remont
 niveau étant notifié par e-mail. Statuts :
 `EN_ATTENTE_SUPERIEUR → EN_ATTENTE_RH → EN_ATTENTE_DG → APPROUVE`, un refus à
 n'importe quel niveau étant **terminal** (`REFUSE`, motif obligatoire).
+
+> ⚠ **1g** : les rôles ci-dessous n'existent plus. Correspondance : `SUPERADMIN` (Direction) = droit sensible `VALIDER_EN_DERNIER` ; `RH` = VALIDATION sur `rh.conges` ; `EXPLOITATION` (dépôt pour l'équipe) = SAISIE sur `rh.congesEquipe`. `CongePermissionsService` lit `DroitsService`. Le texte qui suit garde l'historique.
 
 **Rôles.** Niveau 1 = l'employé désigné comme `superieurHierarchiqueId` du demandeur
 (pas un rôle). Niveau 2 = le rôle **`RH` existant**. Niveau 3 = **`SUPERADMIN`** — *la

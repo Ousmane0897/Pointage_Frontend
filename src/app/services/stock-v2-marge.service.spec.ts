@@ -46,18 +46,18 @@ describe('StockV2MargeService', () => {
   describe('estRentable', () => {
     it('rentable au-dessus du seuil (seuil 15%)', () => {
       // taux 33% > 15%
-      expect(service.estRentable(1500, 1000, 15)).toBeTrue();
+      expect(service.estRentable(1500, 1000, 15)).toBe(true);
     });
     it('non rentable si marge négative', () => {
-      expect(service.estRentable(800, 1000, 15)).toBeFalse();
+      expect(service.estRentable(800, 1000, 15)).toBe(false);
     });
     it('non rentable si taux sous le seuil', () => {
       // (1050-1000)/1050 = 4.7% < 15%
-      expect(service.estRentable(1050, 1000, 15)).toBeFalse();
+      expect(service.estRentable(1050, 1000, 15)).toBe(false);
     });
     it('seuil personnalisé respecté', () => {
       // taux 4.7% ≥ seuil 4%
-      expect(service.estRentable(1050, 1000, 4)).toBeTrue();
+      expect(service.estRentable(1050, 1000, 4)).toBe(true);
     });
   });
 });

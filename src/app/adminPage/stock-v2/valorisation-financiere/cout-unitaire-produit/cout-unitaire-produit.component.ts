@@ -15,8 +15,7 @@ import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, finalize, takeUntil } from 'rxjs/operators';
 
 import { StockV2ValorisationService } from '../../../../services/stock-v2-valorisation.service';
-import { LoginService } from '../../../../services/login.service';
-import { ROLE_SUPERADMIN } from '../../../../constants/roles.constants';
+import { DroitsService } from '../../../../services/droits.service';
 import {
   GroupeProgrammation,
   ProgrammationDateeComponent,
@@ -45,6 +44,7 @@ import {
   ORDRE_METHODES,
   PARAMETRES_VALORISATION,
 } from '../../../../constants/stock-v2-valorisation.constants';
+import { ChampMasqueComponent } from '../../../../shared/champ-masque/champ-masque.component';
 
 const LIBELLES_ALERTE: Record<AlerteCout, string> = {
   METHODE_NON_DEFINIE: 'Méthode non définie',
@@ -61,7 +61,7 @@ const LIBELLES_ALERTE: Record<AlerteCout, string> = {
 @Component({
   selector: 'app-cout-unitaire-produit',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule, BaseChartDirective, ProgrammationDateeComponent],
+  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule, BaseChartDirective, ProgrammationDateeComponent, ChampMasqueComponent],
   templateUrl: './cout-unitaire-produit.component.html',
   styleUrl: './cout-unitaire-produit.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,7 +75,8 @@ export class CoutUnitaireProduitComponent implements OnInit, OnDestroy {
   /** Méthode globale choisie, en attente de sa date d'effet et de son motif (super-admin). */
   methodeChoisie: MethodeValorisation | null = null;
   readonly programmation: GroupeProgrammation = groupeProgrammation();
-  readonly estSuperAdmin: boolean;
+  /** Méthode globale (paramètre daté) : `parametres.seuils` en SAISIE (1g, comme le serveur). */
+  readonly peutProgrammer: boolean;
   readonly dateFr = dateFr;
 
   page = 0;
@@ -113,10 +114,10 @@ export class CoutUnitaireProduitComponent implements OnInit, OnDestroy {
     private service: StockV2ValorisationService,
     private toastr: ToastrService,
     private cdr: ChangeDetectorRef,
-    loginService: LoginService,
+    droits: DroitsService,
   ) {
     Chart.register(...registerables);
-    this.estSuperAdmin = loginService.getUserRole() === ROLE_SUPERADMIN;
+    this.peutProgrammer = droits.peut('parametres.seuils', 'SAISIE');
   }
 
   ngOnInit(): void {
@@ -173,7 +174,7 @@ export class CoutUnitaireProduitComponent implements OnInit, OnDestroy {
    * date d'effet et le motif ; rien n'est écrit avant « Programmer ». Super-admin seulement.
    */
   choisirMethode(methode: MethodeValorisation): void {
-    if (!this.estSuperAdmin) return;
+    if (!this.peutProgrammer) return;
     this.methodeChoisie = methode;
     this.cdr.markForCheck();
   }
@@ -185,7 +186,7 @@ export class CoutUnitaireProduitComponent implements OnInit, OnDestroy {
   }
 
   programmerMethode(): void {
-    if (!this.estSuperAdmin || !this.methodeChoisie) return;
+    if (!this.peutProgrammer || !this.methodeChoisie) return;
     if (this.programmation.invalid) {
       this.programmation.markAllAsTouched();
       return;

@@ -14,6 +14,7 @@ import { Subject, takeUntil } from 'rxjs';
 
 import { GrilleSalarialeService } from '../../../../../services/grille-salariale.service';
 import { CategorieProfessionnelle } from '../../../../../models/grille-salariale.model';
+import { estMasque } from '../../../../../shared/champ-masque/champ-masque.component';
 
 @Component({
   selector: 'app-formulaire-categorie',
@@ -28,6 +29,8 @@ export class FormulaireCategorieComponent implements OnInit, OnDestroy {
   editingId: string | null = null;
   loading = false;
   saving = false;
+  /** Salaire de base masqué par le serveur (compte sans le droit SALAIRES, 1g). */
+  salaireMasque = false;
 
   private destroy$ = new Subject<void>();
 
@@ -175,6 +178,10 @@ export class FormulaireCategorieComponent implements OnInit, OnDestroy {
             tauxAtMp: cat.tauxAtMp ?? null,
             actif: cat.actif,
           });
+          // 1g (C2) : salaire masqué par le serveur → champ désactivé, donc absent de `form.value` :
+          // le serveur conserve la valeur en base (une valeur envoyée sans SALAIRES serait refusée en 403).
+          this.salaireMasque = estMasque(cat, 'salaireBase');
+          if (this.salaireMasque) this.form.controls['salaireBase'].disable();
           this.loading = false;
         },
         error: () => {

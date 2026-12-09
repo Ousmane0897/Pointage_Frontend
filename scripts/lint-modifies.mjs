@@ -20,9 +20,10 @@ if (fichiers.length === 0) {
   process.exit(0);
 }
 console.log(`ESLint strict sur ${fichiers.length} fichier(s) modifié(s) depuis ${reference} (${base.slice(0, 7)}).`);
-const r = spawnSync(`npx eslint --max-warnings 0 ${fichiers.map(f => JSON.stringify(f)).join(' ')}`, {
+// ESLint lancé par Node, sans shell : cmd.exe limite la ligne à 8 191 caractères, dépassés dès
+// une centaine de fichiers sous Windows (CreateProcess, lui, en accepte 32 767).
+const r = spawnSync(process.execPath, ['node_modules/eslint/bin/eslint.js', '--max-warnings', '0', '--no-warn-ignored', ...fichiers], {
   stdio: 'inherit',
-  shell: true,
   env: { ...process.env, ESLINT_STRICT: '1' },
 });
 process.exit(r.status ?? 1);

@@ -72,8 +72,8 @@ describe('JourFerieService', () => {
 
     http.expectOne(() => true).flush(feries);
 
-    expect(dates!.has('2026-01-01')).toBeTrue();
-    expect(dates!.has('2026-03-20')).toBeTrue();
+    expect(dates!.has('2026-01-01')).toBe(true);
+    expect(dates!.has('2026-03-20')).toBe(true);
     expect(dates!.size).toBe(2);
   });
 
@@ -83,7 +83,7 @@ describe('JourFerieService', () => {
 
     http.expectOne(() => true).flush([{ id: '1', date: '2026-01-01T00:00:00', libelle: 'Jour de l’An' }]);
 
-    expect(dates!.has('2026-01-01')).toBeTrue();
+    expect(dates!.has('2026-01-01')).toBe(true);
   });
 
   it('écarte les fériés annulés des calculs (lot 1 / 1c)', () => {

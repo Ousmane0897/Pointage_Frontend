@@ -1,0 +1,247 @@
+<div class="max-w-7xl mx-auto p-4 space-y-5" data-testid="ecran-comptes">
+
+  <!-- En-tête -->
+  <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <div>
+      <p class="text-sm text-slate-500">Paramètres et accès</p>
+      <h1 class="mt-1 flex items-center gap-2 text-2xl font-bold text-slate-900">
+        <lucide-icon name="Users" class="h-7 w-7 text-indigo-600"></lucide-icon>
+        Comptes
+      </h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Un compte part d'une fiche du Personnel (identité jamais ressaisie) ou est un accès externe daté.
+        Périmètre vide = tous les sites.
+      </p>
+    </div>
+    <div class="flex items-center gap-2">
+      <input type="search" [(ngModel)]="recherche" placeholder="Nom, e-mail, matricule, profil…"
+        data-testid="comptes-recherche"
+        class="w-64 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none">
+      <button *ngIf="peutSaisir" type="button" (click)="ouvrirCreation()" data-testid="comptes-nouveau"
+        class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+        <lucide-icon name="UserPlus" class="h-4 w-4"></lucide-icon>
+        Nouveau compte
+      </button>
+    </div>
+  </div>
+
+  <!-- Message du serveur -->
+  <div *ngIf="erreur" data-testid="comptes-erreur"
+    class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+    {{ erreur }}
+  </div>
+
+  <!-- Liste -->
+  <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-4 py-3">Nom</th>
+          <th class="px-4 py-3">Matricule</th>
+          <th class="px-4 py-3">E-mail</th>
+          <th class="px-4 py-3">Type</th>
+          <th class="px-4 py-3">Profils</th>
+          <th class="px-4 py-3">Périmètre</th>
+          <th class="px-4 py-3">État</th>
+          <th class="px-4 py-3">Dernière connexion</th>
+          <th *ngIf="peutSaisir" class="px-4 py-3 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="chargement"><td colspan="9" class="px-4 py-6 text-center text-slate-500">Chargement…</td></tr>
+        <tr *ngIf="!chargement && comptesFiltres.length === 0">
+          <td colspan="9" class="px-4 py-6 text-center text-slate-500">Aucun compte.</td>
+        </tr>
+        <tr *ngFor="let c of comptesFiltres" class="border-t border-slate-100" [attr.data-testid]="'compte-' + c.email">
+          <td class="px-4 py-3 font-medium text-slate-800">
+            {{ nomComplet(c) }}
+            <span *ngIf="c.aRelier" class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-700"
+              title="Aucune fiche du Personnel rattachée">à relier</span>
+          </td>
+          <td class="px-4 py-3 text-slate-600">{{ c.matricule || '—' }}</td>
+          <td class="px-4 py-3 text-slate-600">{{ c.email }}</td>
+          <td class="px-4 py-3 text-slate-600">
+            {{ c.type }}
+            <span *ngIf="c.type === 'EXTERNE' && c.dateExpiration" class="block text-xs text-slate-400">
+              jusqu'au {{ c.dateExpiration | date: 'dd/MM/yyyy' }}
+            </span>
+          </td>
+          <td class="px-4 py-3" data-testid="compte-profils">
+            <span *ngFor="let p of c.profils" class="mr-1 inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">{{ p }}</span>
+          </td>
+          <td class="px-4 py-3 text-slate-600">{{ perimetre(c) }}</td>
+          <td class="px-4 py-3" [ngSwitch]="etat(c)" data-testid="compte-etat">
+            <span *ngSwitchCase="'ACTIF'" class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700">Actif</span>
+            <span *ngSwitchCase="'VERROUILLE'" class="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700">Verrouillé</span>
+            <span *ngSwitchCase="'DESACTIVE'" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600"
+              [title]="c.motifDesactivation || ''">Désactivé</span>
+            <span *ngIf="c.desactivationProgrammeeLe" class="block text-xs text-slate-400">
+              sortie le {{ c.desactivationProgrammeeLe | date: 'dd/MM/yyyy' }}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-slate-600">{{ c.derniereConnexion ? (c.derniereConnexion | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
+          <td *ngIf="peutSaisir" class="px-4 py-3 text-right whitespace-nowrap">
+            <button type="button" (click)="ouvrirEdition(c)" data-testid="compte-modifier"
+              class="rounded-lg px-2 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-50">Droits</button>
+            <button type="button" (click)="ouvrirReinitialisation(c)" data-testid="compte-mot-de-passe"
+              class="rounded-lg px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100">Mot de passe</button>
+            <button *ngIf="c.actif" type="button" (click)="ouvrirDesactivation(c)" data-testid="compte-desactiver"
+              class="rounded-lg px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50">Désactiver</button>
+            <button *ngIf="!c.actif" type="button" (click)="reactiver(c)" data-testid="compte-reactiver"
+              class="rounded-lg px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50">Réactiver</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Création -->
+  <div *ngIf="creationOuverte" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl space-y-4" data-testid="creation-compte">
+      <h2 class="text-lg font-semibold text-slate-900">Nouveau compte</h2>
+
+      <div class="flex gap-4 text-sm">
+        <label class="flex items-center gap-2">
+          <input type="radio" name="type" value="INTERNE" [(ngModel)]="creation.type" data-testid="creation-type-interne">
+          Depuis une fiche du Personnel
+        </label>
+        <label class="flex items-center gap-2">
+          <input type="radio" name="type" value="EXTERNE" [(ngModel)]="creation.type" data-testid="creation-type-externe">
+          Accès externe (cabinet, auditeur)
+        </label>
+      </div>
+
+      <div *ngIf="creation.type === 'INTERNE'">
+        <label for="comptes-creation-fiche" class="block text-sm font-medium text-slate-700">Fiche du Personnel sans compte</label>
+        <select id="comptes-creation-fiche" [(ngModel)]="creation.employeId" data-testid="creation-fiche"
+          class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <option value="">— Choisir —</option>
+          <option *ngFor="let f of fiches" [value]="f.id">{{ f.libelle }}{{ f.code ? ' · ' + f.code : '' }}{{ f.email ? ' · ' + f.email : '' }}</option>
+        </select>
+        <p *ngIf="fiches.length === 0" class="mt-1 text-xs text-slate-500">Toutes les fiches ont déjà un compte.</p>
+      </div>
+
+      <div *ngIf="creation.type === 'EXTERNE'" class="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <label class="text-sm">E-mail
+          <input type="email" [(ngModel)]="creation.email" data-testid="creation-email"
+            class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </label>
+        <label class="text-sm">Fin d'accès
+          <input type="date" [(ngModel)]="creation.dateExpiration" data-testid="creation-date-fin"
+            class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </label>
+        <label class="text-sm">Prénom
+          <input type="text" [(ngModel)]="creation.prenom" data-testid="creation-prenom"
+            class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </label>
+        <label class="text-sm">Nom
+          <input type="text" [(ngModel)]="creation.nom" data-testid="creation-nom"
+            class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </label>
+      </div>
+
+      <div>
+        <p class="text-sm font-medium text-slate-700">Profils</p>
+        <div class="mt-1 grid grid-cols-1 gap-1 md:grid-cols-2">
+          <label *ngFor="let p of profils" class="flex items-center gap-2 text-sm">
+            <input type="checkbox" [checked]="creationProfils.has(p.id!)" (change)="basculer(creationProfils, p.id)"
+              [attr.data-testid]="'creation-profil-' + p.code">
+            {{ p.libelle }} <span class="text-xs text-slate-400">{{ p.code }}</span>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <p class="text-sm font-medium text-slate-700">Périmètre (aucun site coché = tous les sites)</p>
+        <div class="mt-1 grid max-h-40 grid-cols-1 gap-1 overflow-y-auto md:grid-cols-2">
+          <label *ngFor="let s of sites" class="flex items-center gap-2 text-sm">
+            <input type="checkbox" [checked]="creationSites.has(s.id!)" (change)="basculer(creationSites, s.id)">
+            {{ s.libelle }}
+          </label>
+        </div>
+      </div>
+
+      <label class="block text-sm">Mot de passe provisoire ({{ MOT_DE_PASSE_MIN }} caractères au moins, à changer à la première connexion)
+        <input type="password" [(ngModel)]="creation.motDePasseInitial" autocomplete="new-password" data-testid="creation-mot-de-passe"
+          class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+      </label>
+
+      <div *ngIf="erreur" data-testid="creation-erreur" class="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{{ erreur }}</div>
+
+      <div class="flex justify-end gap-2">
+        <button type="button" (click)="creationOuverte = false" class="rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Annuler</button>
+        <button type="button" (click)="creer()" [disabled]="!creationValide() || envoi" data-testid="creation-valider"
+          class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Créer le compte</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Droits d'un compte -->
+  <div *ngIf="edition" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl space-y-4" data-testid="edition-compte">
+      <h2 class="text-lg font-semibold text-slate-900">Droits de {{ nomComplet(edition.compte) }}</h2>
+      <div>
+        <p class="text-sm font-medium text-slate-700">Profils</p>
+        <div class="mt-1 grid grid-cols-1 gap-1 md:grid-cols-2">
+          <label *ngFor="let p of profils" class="flex items-center gap-2 text-sm">
+            <input type="checkbox" [checked]="edition.profilIds.has(p.id!)" (change)="basculer(edition.profilIds, p.id)"
+              [attr.data-testid]="'edition-profil-' + p.code">
+            {{ p.libelle }} <span class="text-xs text-slate-400">{{ p.code }}</span>
+          </label>
+        </div>
+      </div>
+      <div>
+        <p class="text-sm font-medium text-slate-700">Périmètre (aucun site coché = tous les sites)</p>
+        <div class="mt-1 grid max-h-40 grid-cols-1 gap-1 overflow-y-auto md:grid-cols-2">
+          <label *ngFor="let s of sites" class="flex items-center gap-2 text-sm">
+            <input type="checkbox" [checked]="edition.siteIds.has(s.id!)" (change)="basculer(edition.siteIds, s.id)">
+            {{ s.libelle }}
+          </label>
+        </div>
+      </div>
+      <label *ngIf="edition.compte.type === 'EXTERNE'" class="block text-sm">Fin d'accès
+        <input type="date" [(ngModel)]="edition.dateExpiration" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+      </label>
+      <div *ngIf="erreur" data-testid="edition-erreur" class="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{{ erreur }}</div>
+      <div class="flex justify-end gap-2">
+        <button type="button" (click)="edition = null; erreur = null" class="rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Annuler</button>
+        <button type="button" (click)="enregistrerEdition()" [disabled]="envoi" data-testid="edition-enregistrer"
+          class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Désactivation -->
+  <div *ngIf="desactivation" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl space-y-4" data-testid="desactivation-compte">
+      <h2 class="text-lg font-semibold text-slate-900">Désactiver {{ nomComplet(desactivation.compte) }}</h2>
+      <label class="block text-sm">Motif ({{ MOTIF_MIN }} caractères au moins)
+        <textarea [(ngModel)]="desactivation.motif" rows="3" data-testid="desactivation-motif"
+          class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+      </label>
+      <div *ngIf="erreur" class="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{{ erreur }}</div>
+      <div class="flex justify-end gap-2">
+        <button type="button" (click)="desactivation = null; erreur = null" class="rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Annuler</button>
+        <button type="button" (click)="desactiver()" [disabled]="desactivation.motif.trim().length < MOTIF_MIN || envoi"
+          data-testid="desactivation-valider"
+          class="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Désactiver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nouveau mot de passe provisoire -->
+  <div *ngIf="reinitialisation" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl space-y-4">
+      <h2 class="text-lg font-semibold text-slate-900">Mot de passe provisoire de {{ nomComplet(reinitialisation.compte) }}</h2>
+      <input type="password" [(ngModel)]="reinitialisation.motDePasse" autocomplete="new-password"
+        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+      <p class="text-xs text-slate-500">{{ MOT_DE_PASSE_MIN }} caractères au moins ; à changer à la prochaine connexion. Le verrou éventuel est levé.</p>
+      <div *ngIf="erreur" class="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{{ erreur }}</div>
+      <div class="flex justify-end gap-2">
+        <button type="button" (click)="reinitialisation = null; erreur = null" class="rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Annuler</button>
+        <button type="button" (click)="reinitialiser()" [disabled]="reinitialisation.motDePasse.length < MOT_DE_PASSE_MIN || envoi"
+          class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>

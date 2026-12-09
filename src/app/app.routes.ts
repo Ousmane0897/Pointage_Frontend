@@ -27,9 +27,10 @@ export const routes: Routes = [
         canActivateChild: [moduleGuard], // confort d'affichage : mêmes drapeaux que la sidebar (la protection réelle est serveur)
         children: [
             { path: 'page-par-defaut-apres-login', loadComponent: () => import('./adminPage/page-par-defaut-apres-login/page-par-defaut-apres-login.component').then(m => m.PageParDefautApresLoginComponent) }, // lazy loading de la page par défaut après login
-            { path: 'gestion-privilege', loadComponent: () => import('./adminPage/gestion-privilege/gestion-privilege.component').then(m => m.GestionPrivilegeComponent),}, // lazy loading de la page gestion privilege
-
-            // ─── Paramètres et accès (lot 1 / 1c) ───────────────────────────
+            // ─── Paramètres et accès (lot 1 / 1c seuils et listes, 1g comptes, profils, journal) ───
+            { path: 'parametres/comptes', loadComponent: () => import('./adminPage/parametres/comptes/comptes.component').then(m => m.ComptesComponent) },
+            { path: 'parametres/profils', loadComponent: () => import('./adminPage/parametres/profils/profils.component').then(m => m.ProfilsComponent) },
+            { path: 'parametres/journal-acces', loadComponent: () => import('./adminPage/parametres/journal-acces/journal-acces.component').then(m => m.JournalAccesComponent) },
             { path: 'parametres/seuils-et-listes', loadComponent: () => import('./adminPage/parametres/seuils-et-listes/seuils-et-listes.component').then(m => m.SeuilsEtListesComponent) },
 
             // ─── Gestion du Personnel ────────────────────────────────────

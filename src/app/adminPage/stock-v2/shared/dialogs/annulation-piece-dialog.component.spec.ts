@@ -1,3 +1,4 @@
+import { creerEspion } from '../../../../../testing/espions';
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
@@ -10,10 +11,10 @@ import { LucideIconsProvider } from '../../../../lucide-icons';
 
 describe('AnnulationPieceDialogComponent', () => {
   let component: AnnulationPieceDialogComponent;
-  let dialogRef: jasmine.SpyObj<MatDialogRef<AnnulationPieceDialogComponent>>;
+  let dialogRef: jest.Mocked<MatDialogRef<AnnulationPieceDialogComponent>>;
 
   beforeEach(() => {
-    dialogRef = jasmine.createSpyObj('MatDialogRef', ['close']);
+    dialogRef = creerEspion('MatDialogRef', ['close']);
     TestBed.configureTestingModule({
       imports: [AnnulationPieceDialogComponent, NoopAnimationsModule],
       providers: [
@@ -34,7 +35,7 @@ describe('AnnulationPieceDialogComponent', () => {
   it('refuse un motif trop court, espaces de bord non comptés', () => {
     component.motifCtrl.setValue('   court    ');
     component.confirmer();
-    expect(component.motifCtrl.invalid).toBeTrue();
+    expect(component.motifCtrl.invalid).toBe(true);
     expect(dialogRef.close).not.toHaveBeenCalled();
   });
 

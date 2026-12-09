@@ -1,207 +1,252 @@
+import { creerEspion } from '../../testing/espions';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { LoginService } from './login.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { of } from 'rxjs';
+
+import { LoginService } from './login.service';
+import { DroitsService } from './droits.service';
+import { MoiService } from '../api/services/moi.service';
+import { MoiDroitsDto } from '../api/models/moi-droits-dto';
 import { environment } from '../../environments/environment';
 
+/**
+ * Session du lot 1 / 1g : jeton d'accès en mémoire, rafraîchissement par cookie HttpOnly,
+ * droits lus dans `GET /api/moi/droits` (le vrai `DroitsService`, `MoiService` simulé).
+ */
 describe('LoginService', () => {
   let service: LoginService;
+  let droits: DroitsService;
   let httpMock: HttpTestingController;
-  let routerSpy: jasmine.SpyObj<Router>;
+  let routerSpy: jest.Mocked<Router>;
+  let moi: { droits: jest.Mock };
 
   const baseUrl = environment.apiUrl;
 
-  const fakePayload = {
-    email: 'test@mail.com',
-    role: 'ADMIN',
-    poste: 'Manager',
-    mustChangePassword: false,
-    modules: { dashboard: true },
-    exp: Math.floor(Date.now() / 1000) + 3600
+  const DROITS: MoiDroitsDto = {
+    compte: {
+      email: ' Test@Mail.com ',
+      nomComplet: 'Ousmane Diouf',
+      mustChangePassword: false,
+      profils: ['DIRECTION'],
+    },
+    droits: { dashboard: 'LECTURE' },
   };
 
-  const fakeToken =
-    'header.' + btoa(JSON.stringify(fakePayload)) + '.signature';
+  /** Connexion réussie : jeton reçu, droits chargés. */
+  const connecter = (reponse: { token: string; mustChangePassword?: boolean } = { token: 'jeton-1' }) => {
+    service.login('test@mail.com', '1234').subscribe();
+    httpMock.expectOne(`${baseUrl}/login`).flush(reponse);
+  };
 
   beforeEach(() => {
-    routerSpy = jasmine.createSpyObj('Router', ['navigateByUrl']);
+    routerSpy = creerEspion('Router', ['navigateByUrl']);
+    moi = { droits: jest.fn().mockReturnValue(of(DROITS)) };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         LoginService,
-        { provide: Router, useValue: routerSpy }
+        { provide: Router, useValue: routerSpy },
+        { provide: MoiService, useValue: moi },
       ]
     });
 
     service = TestBed.inject(LoginService);
+    droits = TestBed.inject(DroitsService);
     httpMock = TestBed.inject(HttpTestingController);
     localStorage.clear();
   });
 
   afterEach(() => {
-    if (httpMock) {
-      httpMock.verify();
-    }
+    httpMock.verify();
     localStorage.clear();
   });
 
-
   // ===============================
-  // 🔹 AUTH API
+  // 🔹 CONNEXION
   // ===============================
 
-  it('doit appeler l’API login', () => {
-    service.login('test@mail.com', '1234').subscribe();
+  it('appelle POST /login avec le cookie, garde le jeton en mémoire puis charge les droits', () => {
+    let reponse: unknown;
+    service.login('test@mail.com', '1234').subscribe(r => (reponse = r));
 
     const req = httpMock.expectOne(`${baseUrl}/login`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({
-      email: 'test@mail.com',
-      password: '1234'
-    });
+    expect(req.request.withCredentials).toBe(true);
+    expect(req.request.body).toEqual({ email: 'test@mail.com', password: '1234' });
+    req.flush({ token: 'jeton-1' });
+
+    expect(reponse).toEqual({ token: 'jeton-1' });
+    expect(service.getToken()).toBe('jeton-1');
+    expect(service.isLoggedIn()).toBe(true);
+    expect(moi.droits).toHaveBeenCalledTimes(1);
+    expect(droits.courant).toEqual(DROITS);
   });
 
-  it('doit appeler l’API change-password', () => {
-    service.changePassword(
-      'test@mail.com',
-      'old',
-      'new',
-      'new',
-      'ADMIN'
-    ).subscribe();
-
-    const req = httpMock.expectOne(`${baseUrl}/login/change-password`);
-    expect(req.request.method).toBe('POST');
+  it('ne stocke plus rien dans le localStorage', () => {
+    connecter();
+    expect(localStorage.length).toBe(0);
   });
 
-  // ===============================
-  // 🔹 TOKEN
-  // ===============================
-
-  it('doit stocker le token', () => {
-    service.setToken(fakeToken);
-    expect(localStorage.getItem('token')).toBe(fakeToken);
-  });
-
-  it('doit récupérer le token', () => {
-    localStorage.setItem('token', fakeToken);
-    expect(service.getToken()).toBe(fakeToken);
-  });
-
-  it('doit décoder le token', () => {
-    localStorage.setItem('token', fakeToken);
-    const decoded = service.decodeToken();
-    expect(decoded.email).toBe('test@mail.com');
-  });
-
-  it('doit retourner null si token absent', () => {
-    expect(service.decodeToken()).toBeNull();
-  });
-
-  // ===============================
-  // 🔹 USER INFOS
-  // ===============================
-
-  it('doit retourner email utilisateur', () => {
-    localStorage.setItem('token', fakeToken);
+  it('identité lue dans les droits, plus dans le jeton', () => {
+    connecter();
     expect(service.getUserEmail()).toBe('test@mail.com');
-  });
-
-  it('doit retourner le rôle utilisateur', () => {
-    localStorage.setItem('token', fakeToken);
-    expect(service.getUserRole()).toBe('ADMIN');
-  });
-
-  it('doit retourner le poste utilisateur', () => {
-    localStorage.setItem('token', fakeToken);
-    expect(service.getUserPoste()).toBe('Manager');
-  });
-
-  it('doit retourner prénom + nom', () => {
-    const token =
-      'h.' +
-      btoa(JSON.stringify({ prenom: 'Ousmane', nom: 'Diouf' })) +
-      '.s';
-
-    localStorage.setItem('token', token);
     expect(service.getFirstNameLastName()).toBe('Ousmane Diouf');
   });
 
-  // ===============================
-  // 🔹 MUST CHANGE PASSWORD
-  // ===============================
+  it('pas de session avant la connexion', () => {
+    expect(service.getToken()).toBeNull();
+    expect(service.isLoggedIn()).toBe(false);
+    expect(service.getUserEmail()).toBeNull();
+  });
 
-  it('doit retourner true si mustChangePassword', () => {
-    const token =
-      'h.' +
-      btoa(JSON.stringify({ mustChangePassword: true })) +
-      '.s';
+  it('échec de connexion : aucune session ouverte', () => {
+    let erreur: unknown;
+    service.login('test@mail.com', 'faux').subscribe({ error: e => (erreur = e) });
+    httpMock.expectOne(`${baseUrl}/login`).flush({ error: 'IDENTIFIANTS' }, { status: 401, statusText: 'Unauthorized' });
 
-    localStorage.setItem('token', token);
-    expect(service.getMustChangePassword()).toBeTrue();
+    expect(erreur).toBeTruthy();
+    expect(service.isLoggedIn()).toBe(false);
+    expect(moi.droits).not.toHaveBeenCalled();
   });
 
   // ===============================
-  // 🔹 AUTH STATE
+  // 🔹 MOT DE PASSE À CHANGER
   // ===============================
 
-  it('doit retourner true si utilisateur connecté', () => {
-    localStorage.setItem('token', fakeToken);
-    expect(service.isLoggedIn()).toBeTrue();
+  it('mustChangePassword vient de la réponse de connexion', () => {
+    connecter({ token: 'jeton-1', mustChangePassword: true });
+    expect(service.getMustChangePassword()).toBe(true);
   });
 
-  it('doit retourner false si token expiré', () => {
-    const expiredToken =
-      'h.' +
-      btoa(JSON.stringify({
-        exp: Math.floor(Date.now() / 1000) - 10
-      })) +
-      '.s';
-
-    localStorage.setItem('token', expiredToken);
-    expect(service.isLoggedIn()).toBeFalse();
+  it('mustChangePassword vient aussi du compte (reprise de session)', () => {
+    moi.droits.mockReturnValue(of({ ...DROITS, compte: { ...DROITS.compte, mustChangePassword: true } }));
+    connecter();
+    expect(service.getMustChangePassword()).toBe(true);
   });
 
-  // ===============================
-  // 🔹 PERMISSIONS
-  // ===============================
+  it('change-password envoie l’e-mail du compte, prend le nouveau jeton et recharge les droits', () => {
+    connecter({ token: 'jeton-1', mustChangePassword: true });
+    moi.droits.mockClear();
 
-  it('doit notifier les permissions', () => {
-    localStorage.setItem('token', fakeToken);
+    service.changePassword('old', 'new', 'new').subscribe();
 
-    let permissions: any;
-    service.permissions$.subscribe(p => (permissions = p));
+    const req = httpMock.expectOne(`${baseUrl}/login/change-password`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({
+      email: 'test@mail.com', oldPassword: 'old', newPassword: 'new', confirmPassword: 'new',
+    });
+    req.flush({ message: 'ok', token: 'jeton-2' });
 
-    service.notifyPermissionsChanged();
-
-    expect(permissions.dashboard).toBeTrue();
-  });
-
-  it('doit récupérer permissions depuis localStorage', () => {
-    localStorage.setItem(
-      'modulesAutorises',
-      JSON.stringify({ admin: true })
-    );
-
-    const perms = service.getUserPermissions();
-    expect(perms.admin).toBeTrue();
+    expect(service.getToken()).toBe('jeton-2');
+    expect(service.getMustChangePassword()).toBe(false);
+    expect(moi.droits).toHaveBeenCalledTimes(1);
   });
 
   // ===============================
-  // 🔹 LOGOUT
+  // 🔹 RAFRAÎCHISSEMENT (cookie)
   // ===============================
 
-  it('doit supprimer le token', () => {
-    // `logout()` se contente de retirer le token ; la redirection est laissée
-    // à l'appelant (ex. AuthInterceptor / SidebarComponent).
-    localStorage.setItem('token', fakeToken);
-    service.logout();
+  it('rafraichir() obtient un nouveau jeton par le cookie', () => {
+    let jeton: string | null | undefined;
+    service.rafraichir().subscribe(j => (jeton = j));
 
-    expect(localStorage.getItem('token')).toBeNull();
+    const req = httpMock.expectOne(`${baseUrl}/login/rafraichir`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.withCredentials).toBe(true);
+    req.flush({ token: 'jeton-r' });
+
+    expect(jeton).toBe('jeton-r');
+    expect(service.getToken()).toBe('jeton-r');
   });
 
+  it('des rafraîchissements simultanés partagent une seule requête', () => {
+    const recus: (string | null)[] = [];
+    service.rafraichir().subscribe(j => recus.push(j));
+    service.rafraichir().subscribe(j => recus.push(j));
 
+    httpMock.expectOne(`${baseUrl}/login/rafraichir`).flush({ token: 'jeton-r' });
 
+    expect(recus).toEqual(['jeton-r', 'jeton-r']);
 
+    // Une fois terminé, un nouvel appel repart vers le serveur.
+    service.rafraichir().subscribe();
+    httpMock.expectOne(`${baseUrl}/login/rafraichir`).flush({ token: 'jeton-r2' });
+    expect(service.getToken()).toBe('jeton-r2');
+  });
+
+  it('rafraîchissement refusé : null, session et droits oubliés, sans erreur', () => {
+    connecter();
+    let jeton: string | null | undefined = 'non émis';
+    let erreur: unknown;
+    service.rafraichir().subscribe({ next: j => (jeton = j), error: e => (erreur = e) });
+
+    httpMock.expectOne(`${baseUrl}/login/rafraichir`).flush({}, { status: 401, statusText: 'Unauthorized' });
+
+    expect(jeton).toBeNull();
+    expect(erreur).toBeUndefined();
+    expect(service.isLoggedIn()).toBe(false);
+    expect(droits.courant).toBeNull();
+  });
+
+  // ===============================
+  // 🔹 REPRISE DE SESSION AU DÉMARRAGE
+  // ===============================
+
+  it('reprendreSession() : cookie valide ⇒ jeton puis droits', () => {
+    let resultat: boolean | undefined;
+    service.reprendreSession().subscribe(r => (resultat = r));
+    httpMock.expectOne(`${baseUrl}/login/rafraichir`).flush({ token: 'jeton-r' });
+
+    expect(resultat).toBe(true);
+    expect(moi.droits).toHaveBeenCalledTimes(1);
+    expect(service.isLoggedIn()).toBe(true);
+  });
+
+  it('reprendreSession() : pas de cookie ⇒ false, droits non demandés', () => {
+    let resultat: boolean | undefined;
+    service.reprendreSession().subscribe(r => (resultat = r));
+    httpMock.expectOne(`${baseUrl}/login/rafraichir`).flush({}, { status: 401, statusText: 'Unauthorized' });
+
+    expect(resultat).toBe(false);
+    expect(moi.droits).not.toHaveBeenCalled();
+  });
+
+  // ===============================
+  // 🔹 DÉCONNEXION
+  // ===============================
+
+  it('deconnecter() révoque côté serveur, oublie jeton et droits, revient à l’accueil', () => {
+    connecter();
+    service.deconnecter();
+
+    const req = httpMock.expectOne(`${baseUrl}/login/deconnexion`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.withCredentials).toBe(true);
+    req.flush({});
+
+    expect(service.getToken()).toBeNull();
+    expect(droits.courant).toBeNull();
+    expect(routerSpy.navigateByUrl).toHaveBeenCalledWith('/');
+  });
+
+  it('deconnecter(false) ne navigue pas, et une erreur serveur est ignorée', () => {
+    connecter();
+    service.deconnecter(false);
+    httpMock.expectOne(`${baseUrl}/login/deconnexion`).flush({}, { status: 500, statusText: 'Erreur' });
+
+    expect(service.isLoggedIn()).toBe(false);
+    expect(routerSpy.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('fermer() oublie la session sans appel serveur', () => {
+    connecter({ token: 'jeton-1', mustChangePassword: true });
+    service.fermer();
+
+    expect(service.isLoggedIn()).toBe(false);
+    expect(service.getMustChangePassword()).toBe(false);
+    expect(droits.courant).toBeNull();
+    httpMock.expectNone(`${baseUrl}/login/deconnexion`);
+  });
 });

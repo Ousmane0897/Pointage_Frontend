@@ -1,71 +1,68 @@
+import { creerEspion } from '../../../testing/espions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { Router, provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
 
 import { SidebarComponent } from './sidebar.component';
 import { LoginService } from '../../services/login.service';
-import { ModulesAutorises } from '../../models/admin.model';
+import { DroitsService } from '../../services/droits.service';
+import { CongeService } from '../../services/conge.service';
+import { MoiService } from '../../api/services/moi.service';
+import { MoiDroitsDto } from '../../api/models/moi-droits-dto';
+import { LucideIconsProvider } from '../../lucide-icons';
 
+/**
+ * Barre latérale (lot 1 / 1g) : les entrées dépendent des niveaux lus dans
+ * `GET /api/moi/droits` (vrai `DroitsService`, `MoiService` simulé), LECTURE au moins.
+ */
 describe('SidebarComponent', () => {
   let component: SidebarComponent;
   let fixture: ComponentFixture<SidebarComponent>;
-  let router: jasmine.SpyObj<Router>;
-  let loginService: jasmine.SpyObj<LoginService>;
+  let router: Router;
+  let loginService: jest.Mocked<LoginService>;
+  let congeService: jest.Mocked<CongeService>;
+  let droits: DroitsService;
 
-  const basePermissions: ModulesAutorises = {
-    dashboard: true,
-    admin: false,
-    // forme héritée `rh: true` (accès RH total) — toujours supportée par accessRh()
-    rh: true as unknown as ModulesAutorises['rh'],
-    productionChimie: {
-      formulations: true,
-      ordresFabrication: false,
-      lots: false,
-      controleQualite: false,
-      matieresPremieres: false,
-      conditionnement: false,
-      tableauBord: false
-    },
-    terrain: {
-      sitesClients: false,
-      planning: false,
-      pointage: false,
-      alertes: false,
-      interventions: false,
-      controleQualite: false,
-      materiel: false,
-      phytosanitaire: false,
-      tableauBord: false
-    }
+  const baseDroits: MoiDroitsDto['droits'] = {
+    dashboard: 'LECTURE',
+    'rh.dossierEmploye': 'LECTURE',
+    'productionChimie.formulations': 'SAISIE',
+    'productionChimie.lots': 'AUCUN',
+    'terrain.sitesClients': 'AUCUN',
   };
 
-  const permissions$ = new BehaviorSubject<ModulesAutorises>(basePermissions);
+  /** Remplace les droits du compte connecté. */
+  const avecDroits = (d: MoiDroitsDto['droits']) => droits.droits$.next({ droits: d });
+
+  /** Monte le composant (déclenche ngOnInit). */
+  const monter = () => {
+    fixture = TestBed.createComponent(SidebarComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  };
 
   beforeEach(async () => {
-    router = jasmine.createSpyObj('Router', ['navigateByUrl'], {
-      url: '/admin/exploitation-v2/dashboard'
-    });
-
-    loginService = jasmine.createSpyObj(
-      'LoginService',
-      ['getUserRole', 'getUserPermissions'],
-      { permissions$ }
-    );
-
-    loginService.getUserRole.and.returnValue('ADMIN');
-    loginService.getUserPermissions.and.returnValue(basePermissions);
+    loginService = creerEspion<LoginService>('LoginService', ['deconnecter']);
+    congeService = creerEspion<CongeService>('CongeService', ['compterAValider']);
+    congeService.compterAValider.mockReturnValue(of({ total: 3, parNiveau: {} }) as never);
 
     await TestBed.configureTestingModule({
       imports: [SidebarComponent],
       providers: [
-        { provide: Router, useValue: router },
-        { provide: LoginService, useValue: loginService }
+        // Vrai routeur : le gabarit rend des `routerLink` (ActivatedRoute requis).
+        provideRouter([]),
+        LucideIconsProvider,
+        { provide: LoginService, useValue: loginService },
+        { provide: CongeService, useValue: congeService },
+        { provide: MoiService, useValue: { droits: jest.fn() } },
       ]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SidebarComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges(); // déclenche ngOnInit
+    router = TestBed.inject(Router);
+    Object.defineProperty(router, 'url', { get: () => '/admin/exploitation-v2/dashboard', configurable: true });
+    droits = TestBed.inject(DroitsService);
+    avecDroits(baseDroits);
+    monter();
   });
 
   // =====================================================
@@ -76,37 +73,50 @@ describe('SidebarComponent', () => {
   });
 
   // =====================================================
-  // 2️⃣ ngOnInit
+  // 2️⃣ ngOnInit : pastille « Validation congés »
   // =====================================================
-  it('should load role and permissions on init', () => {
-    expect(component.role).toBe('ADMIN');
-    expect(component.modulesAutorises.dashboard).toBeTrue();
+  it('ne demande pas le compteur de congés sans rh.congesValidation', () => {
+    expect(congeService.compterAValider).not.toHaveBeenCalled();
+    expect(component.nbCongesAValider).toBe(0);
   });
 
-  it('should update permissions when permissions$ emits', () => {
-    permissions$.next({ ...basePermissions, dashboard: false, admin: true });
+  it('charge le compteur de congés pour un valideur', () => {
+    avecDroits({ 'rh.congesValidation': 'VALIDATION' });
+    monter();
+    expect(congeService.compterAValider).toHaveBeenCalledTimes(1);
+    expect(component.nbCongesAValider).toBe(3);
+  });
 
-    expect(component.modulesAutorises.dashboard).toBeFalse();
-    expect(component.modulesAutorises.admin).toBeTrue();
+  it('compteur en échec : silencieux, pastille à zéro', () => {
+    congeService.compterAValider.mockReturnValue(throwError(() => new Error('500')));
+    avecDroits({ 'rh.congesValidation': 'VALIDATION' });
+    monter();
+    expect(component.nbCongesAValider).toBe(0);
   });
 
   // =====================================================
   // 3️⃣ Responsive logic
   // =====================================================
+  /** jsdom expose `innerWidth` en simple valeur (pas d'accesseur à espionner). */
+  const largeur = (px: number) =>
+    Object.defineProperty(window, 'innerWidth', { value: px, configurable: true, writable: true });
+  const largeurInitiale = window.innerWidth;
+  afterEach(() => largeur(largeurInitiale));
+
   it('should close sidebar on tablet width', () => {
-    spyOnProperty(window, 'innerWidth').and.returnValue(800);
+    largeur(800);
 
     component.handleResize();
 
-    expect(component.isOpen).toBeFalse();
+    expect(component.isOpen).toBe(false);
   });
 
   it('should open sidebar on desktop width', () => {
-    spyOnProperty(window, 'innerWidth').and.returnValue(1200);
+    largeur(1200);
 
     component.handleResize();
 
-    expect(component.isOpen).toBeTrue();
+    expect(component.isOpen).toBe(true);
   });
 
   // =====================================================
@@ -124,62 +134,68 @@ describe('SidebarComponent', () => {
   // 5️⃣ Router helpers
   // =====================================================
   it('should return true if route is active', () => {
-    expect(component.isActive('/admin/exploitation-v2/dashboard')).toBeTrue();
+    expect(component.isActive('/admin/exploitation-v2/dashboard')).toBe(true);
   });
 
   it('should return true if route starts with prefix', () => {
-    expect(component.isActivePrefix('/admin')).toBeTrue();
+    expect(component.isActivePrefix('/admin')).toBe(true);
   });
 
   // =====================================================
   // 5️⃣ bis — Rubrique « Congés » (onglets Calendrier / Déclarations)
   // =====================================================
   describe('estRubriqueConges', () => {
-    /** Le spy Router expose `url` en propriété : on la redéfinit pour varier la route. */
+    /** `url` est redéfinie sur l'instance du routeur pour varier la route. */
     const setUrl = (url: string) =>
       Object.defineProperty(router, 'url', { get: () => url, configurable: true });
 
     it('surligne la rubrique sur le calendrier', () => {
       setUrl('/admin/rh/temps-et-presences/conges');
-      expect(component.estRubriqueConges()).toBeTrue();
+      expect(component.estRubriqueConges()).toBe(true);
     });
 
     it('surligne la rubrique sur les déclarations et leurs sous-routes', () => {
       setUrl('/admin/rh/temps-et-presences/absences');
-      expect(component.estRubriqueConges()).toBeTrue();
+      expect(component.estRubriqueConges()).toBe(true);
 
       setUrl('/admin/rh/temps-et-presences/absences/nouvelle');
-      expect(component.estRubriqueConges()).toBeTrue();
+      expect(component.estRubriqueConges()).toBe(true);
     });
 
     it('surligne la rubrique sur le formulaire et la fiche de demande', () => {
       setUrl('/admin/rh/temps-et-presences/conges/demande');
-      expect(component.estRubriqueConges()).toBeTrue();
+      expect(component.estRubriqueConges()).toBe(true);
 
       setUrl('/admin/rh/temps-et-presences/conges/demandes/abc123');
-      expect(component.estRubriqueConges()).toBeTrue();
+      expect(component.estRubriqueConges()).toBe(true);
     });
 
-    it('ne surligne PAS la rubrique sur les entrées de menu restées distinctes', () => {
-      setUrl('/admin/rh/temps-et-presences/conges/validation');
-      expect(component.estRubriqueConges()).toBeFalse();
-
+    it('surligne la rubrique sur « Mes demandes » (onglet de la rubrique)', () => {
       setUrl('/admin/rh/temps-et-presences/conges/mes-demandes');
-      expect(component.estRubriqueConges()).toBeFalse();
+      expect(component.estRubriqueConges()).toBe(true);
+    });
+
+    it('ne surligne PAS la rubrique sur la validation, entrée de menu distincte', () => {
+      setUrl('/admin/rh/temps-et-presences/conges/validation');
+      expect(component.estRubriqueConges()).toBe(false);
     });
 
     it('ignore les query params et le fragment', () => {
       setUrl('/admin/rh/temps-et-presences/conges?tab=1');
-      expect(component.estRubriqueConges()).toBeTrue();
+      expect(component.estRubriqueConges()).toBe(true);
     });
 
     it('atterrit sur les déclarations quand le droit `conges` manque', () => {
-      component.role = 'ADMIN';
-      component.modulesAutorises = { rh: { absences: true } };
+      avecDroits({ 'rh.absences': 'LECTURE' });
       expect(component.lienRubriqueConges()).toBe('/admin/rh/temps-et-presences/absences');
 
-      component.modulesAutorises = { rh: { conges: true, absences: true } };
+      avecDroits({ 'rh.conges': 'LECTURE', 'rh.absences': 'LECTURE' });
       expect(component.lienRubriqueConges()).toBe('/admin/rh/temps-et-presences/conges');
+    });
+
+    it('atterrit sur « Mes demandes » sans aucun droit RH (libre-service)', () => {
+      avecDroits({});
+      expect(component.lienRubriqueConges()).toBe('/admin/rh/temps-et-presences/conges/mes-demandes');
     });
   });
 
@@ -192,71 +208,107 @@ describe('SidebarComponent', () => {
 
     it('surligne la rubrique sur les deux racines', () => {
       setUrl('/admin/stock-v2/controle-mouvements/bons-entree');
-      expect(component.estRubriqueBons()).toBeTrue();
+      expect(component.estRubriqueBons()).toBe(true);
 
       setUrl('/admin/stock-v2/controle-mouvements/bons-sortie');
-      expect(component.estRubriqueBons()).toBeTrue();
+      expect(component.estRubriqueBons()).toBe(true);
     });
 
     it('surligne la rubrique sur les sous-routes (formulaire et fiche)', () => {
       setUrl('/admin/stock-v2/controle-mouvements/bons-entree/nouveau');
-      expect(component.estRubriqueBons()).toBeTrue();
+      expect(component.estRubriqueBons()).toBe(true);
 
       setUrl('/admin/stock-v2/controle-mouvements/bons-sortie/BON123/modifier');
-      expect(component.estRubriqueBons()).toBeTrue();
+      expect(component.estRubriqueBons()).toBe(true);
     });
 
     it('ne surligne PAS la rubrique sur les autres entrées du sous-menu', () => {
       setUrl('/admin/stock-v2/controle-mouvements/plafonds');
-      expect(component.estRubriqueBons()).toBeFalse();
+      expect(component.estRubriqueBons()).toBe(false);
 
       setUrl('/admin/stock-v2/controle-mouvements/workflow');
-      expect(component.estRubriqueBons()).toBeFalse();
+      expect(component.estRubriqueBons()).toBe(false);
     });
 
     it('ignore les query params et le fragment', () => {
       setUrl('/admin/stock-v2/controle-mouvements/bons-sortie?statut=SOUMIS');
-      expect(component.estRubriqueBons()).toBeTrue();
+      expect(component.estRubriqueBons()).toBe(true);
     });
 
     it('atterrit sur les sorties quand le droit `bonsEntree` manque', () => {
-      component.role = 'ADMIN';
-      component.modulesAutorises = { stock: { bonsSortie: true } };
+      avecDroits({ 'stock.bonsSortie': 'SAISIE' });
       expect(component.lienRubriqueBons()).toBe('/admin/stock-v2/controle-mouvements/bons-sortie');
 
-      component.modulesAutorises = { stock: { bonsEntree: true, bonsSortie: true } };
+      avecDroits({ 'stock.bonsEntree': 'LECTURE', 'stock.bonsSortie': 'SAISIE' });
       expect(component.lienRubriqueBons()).toBe('/admin/stock-v2/controle-mouvements/bons-entree');
     });
   });
 
   // =====================================================
-  // 6️⃣ Permissions
+  // 6️⃣ Droits (niveau LECTURE au moins)
   // =====================================================
-  it('should allow access if permission is true', () => {
-    expect(component.hasPermission('dashboard')).toBeTrue();
+  it('hasAccess : sous-rubrique au moins en LECTURE', () => {
+    expect(component.hasAccess('dashboard')).toBe(true);
+    expect(component.hasAccess('productionChimie.formulations')).toBe(true);
+    expect(component.hasAccess('productionChimie.lots')).toBe(false);
+    expect(component.hasAccess('terrain.sitesClients')).toBe(false);
+    expect(component.hasAccess('parametres.utilisateurs')).toBe(false);
   });
 
-  it('should deny access if permission is false', () => {
-    expect(component.hasPermission('admin')).toBeFalse();
+  it('hasAccess : joker module.*', () => {
+    expect(component.hasAccess('productionChimie.*')).toBe(true);
+    expect(component.hasAccess('terrain.*')).toBe(false);
   });
 
-  it('should resolve nested access via hasAccess', () => {
-    expect(component.hasAccess('productionChimie.formulations')).toBeTrue();
-    expect(component.hasAccess('productionChimie.lots')).toBeFalse();
-    expect(component.hasAccess('terrain.sitesClients')).toBeFalse();
+  it('expose la section RH dès qu’une fonctionnalité RH est ouverte', () => {
+    expect(component.accessGestionPersonnel()).toBe(true);
+    expect(component.accessRessourcesHumaines()).toBe(true);
+    expect(component.accessPaie()).toBe(false);
   });
 
-  it('should expose RH section when rh flag is set', () => {
-    expect(component.accessRessourcesHumaines()).toBeTrue();
+  it('masque la section RH sans aucun droit RH', () => {
+    avecDroits({ dashboard: 'LECTURE' });
+    expect(component.accessRessourcesHumaines()).toBe(false);
   });
 
-  it('should expose Industrie when a Production Chimie sub-flag is set', () => {
-    expect(component.accessProductionChimie()).toBeTrue();
-    expect(component.accessIndustrie()).toBeTrue();
+  it('barème des congés : rh.conges ou parametres.seuils', () => {
+    avecDroits({ 'parametres.seuils': 'SAISIE' });
+    expect(component.accessRh('congesParametres')).toBe(true);
+    avecDroits({ 'rh.conges': 'LECTURE' });
+    expect(component.accessRh('congesParametres')).toBe(true);
+    avecDroits({});
+    expect(component.accessRh('congesParametres')).toBe(false);
   });
 
-  it('should hide Terrain when no terrain sub-flag is set', () => {
-    expect(component.accessTerrain()).toBeFalse();
+  it('jours fériés : n’importe quel droit RH', () => {
+    avecDroits({ 'rh.sanctions': 'LECTURE' });
+    expect(component.accessRh('joursFeries')).toBe(true);
+    expect(component.accessTempsPresences()).toBe(true);
+  });
+
+  it('expose Industrie dès qu’une sous-rubrique Production Chimie est ouverte', () => {
+    expect(component.accessProductionChimie()).toBe(true);
+    expect(component.accessIndustrie()).toBe(true);
+  });
+
+  it('masque Terrain quand toutes ses sous-rubriques sont à AUCUN', () => {
+    expect(component.accessTerrain()).toBe(false);
+  });
+
+  it('Stock v2 : chaque bloc selon ses sous-rubriques', () => {
+    avecDroits({ 'stock.marges': 'LECTURE' });
+    expect(component.accessValorisationFinanciere()).toBe(true);
+    expect(component.accessStock()).toBe(false);
+    expect(component.accessControleMouvements()).toBe(false);
+    expect(component.accessAnalyseConsommations()).toBe(false);
+    expect(component.accessStockV2()).toBe(true);
+  });
+
+  it('droits vidés (déconnexion) : plus aucune entrée', () => {
+    droits.vider();
+    expect(component.hasAccess('dashboard')).toBe(false);
+    expect(component.accessRessourcesHumaines()).toBe(false);
+    expect(component.accessStockV2()).toBe(false);
   });
 
   // =====================================================
@@ -283,13 +335,9 @@ describe('SidebarComponent', () => {
   // =====================================================
   // 8️⃣ Logout
   // =====================================================
-  it('should logout and navigate to root', () => {
-    spyOn(localStorage, 'removeItem');
-
+  it('logout délègue la déconnexion (révocation serveur, retour à l’accueil) à LoginService', () => {
     component.logout();
 
-    expect(localStorage.removeItem).toHaveBeenCalledWith('token');
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/');
+    expect(loginService.deconnecter).toHaveBeenCalledTimes(1);
   });
 });
-export { SidebarComponent };

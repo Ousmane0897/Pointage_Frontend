@@ -1,3 +1,4 @@
+import { creerEspion } from '../../../testing/espions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 
@@ -11,12 +12,11 @@ describe('SuperAdminComponent', () => {
   let component: SuperAdminComponent;
   let fixture: ComponentFixture<SuperAdminComponent>;
 
-  let wsService: jasmine.SpyObj<WebsocketService>;
-  let planifService: jasmine.SpyObj<PlanificationService>;
-  let toastr: jasmine.SpyObj<ToastrService>;
+  let planifService: jest.Mocked<PlanificationService>;
+  let toastr: jest.Mocked<ToastrService>;
 
   // 🔔 WebSocket simulé
-  const wsSubject = new Subject<any>();
+  const wsSubject = new Subject<unknown>();
 
   const mockRequest = {
     planificationId: 'REQ-1',
@@ -46,23 +46,23 @@ describe('SuperAdminComponent', () => {
   };
 
   beforeEach(async () => {
-    const wsSpy = jasmine.createSpyObj('WebsocketService', [
+    const wsSpy = creerEspion('WebsocketService', [
       'onAnnulationRequests'
     ]);
 
-    const planifSpy = jasmine.createSpyObj('PlanificationService', [
+    const planifSpy = creerEspion('PlanificationService', [
       'getPendingRequests',
       'validerAnnulation'
     ]);
 
-    const toastrSpy = jasmine.createSpyObj('ToastrService', [
+    const toastrSpy = creerEspion('ToastrService', [
       'success',
       'error',
       'info'
     ]);
 
-    wsSpy.onAnnulationRequests.and.returnValue(wsSubject.asObservable());
-    planifSpy.getPendingRequests.and.returnValue(of([mockRequest]));
+    wsSpy.onAnnulationRequests.mockReturnValue(wsSubject.asObservable());
+    planifSpy.getPendingRequests.mockReturnValue(of([mockRequest]));
 
     await TestBed.configureTestingModule({
       imports: [SuperAdminComponent], // ✅ standalone
@@ -76,12 +76,11 @@ describe('SuperAdminComponent', () => {
     fixture = TestBed.createComponent(SuperAdminComponent);
     component = fixture.componentInstance;
 
-    wsService = TestBed.inject(WebsocketService) as jasmine.SpyObj<WebsocketService>;
-    planifService = TestBed.inject(PlanificationService) as jasmine.SpyObj<PlanificationService>;
-    toastr = TestBed.inject(ToastrService) as jasmine.SpyObj<ToastrService>;
+    planifService = TestBed.inject(PlanificationService) as jest.Mocked<PlanificationService>;
+    toastr = TestBed.inject(ToastrService) as jest.Mocked<ToastrService>;
 
     // 🔕 Neutraliser le son
-    spyOn<any>(component, 'playNotificationSound').and.stub();
+    jest.spyOn(component as unknown as { playNotificationSound: () => void }, 'playNotificationSound').mockImplementation();
   });
 
   // =====================================================
@@ -128,12 +127,12 @@ describe('SuperAdminComponent', () => {
     component.openValidationModal(mockRequest);
 
     expect(component.currentRequest).toEqual(mockRequest);
-    expect(component.showValidationModal).toBeTrue();
+    expect(component.showValidationModal).toBe(true);
 
     component.closeValidationModal();
 
     expect(component.currentRequest).toBeNull();
-    expect(component.showValidationModal).toBeFalse();
+    expect(component.showValidationModal).toBe(false);
   });
 
   // =====================================================
@@ -143,7 +142,7 @@ describe('SuperAdminComponent', () => {
     component.pendingRequests = [mockRequest];
     component.currentRequest = mockRequest;
 
-    planifService.validerAnnulation.and.returnValue(of(mockPlanification));
+    planifService.validerAnnulation.mockReturnValue(of(mockPlanification));
 
     component.validate(true, 'REQ-1');
 
@@ -153,14 +152,14 @@ describe('SuperAdminComponent', () => {
       'Décision envoyée'
     );
     expect(component.pendingRequests.length).toBe(0);
-    expect(component.showValidationModal).toBeFalse();
+    expect(component.showValidationModal).toBe(false);
   });
 
   // =====================================================
   // 6️⃣ Erreur validation
   // =====================================================
   it('should show error if validation fails', () => {
-    planifService.validerAnnulation.and.returnValue(
+    planifService.validerAnnulation.mockReturnValue(
       throwError(() => new Error('Erreur serveur'))
     );
 
@@ -178,10 +177,10 @@ describe('SuperAdminComponent', () => {
   it('should unsubscribe all subscriptions on destroy', () => {
     component.ngOnInit();
 
-    const unsubscribeSpy = spyOn(
+    const unsubscribeSpy = jest.spyOn(
       component['subs'][0],
       'unsubscribe'
-    ).and.callThrough();
+    );
 
     component.ngOnDestroy();
 

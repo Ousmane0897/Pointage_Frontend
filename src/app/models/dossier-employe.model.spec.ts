@@ -48,32 +48,32 @@ describe('splitSites', () => {
 
 describe('affectationTerminee', () => {
   it('est vraie quand la sortie est passée', () => {
-    expect(affectationTerminee(affectation({ dateSortie: '2026-08-31' }), AUJOURD_HUI)).toBeTrue();
+    expect(affectationTerminee(affectation({ dateSortie: '2026-08-31' }), AUJOURD_HUI)).toBe(true);
   });
 
   it('est fausse sans date de sortie — l\'agent est toujours en poste', () => {
-    expect(affectationTerminee(affectation({}), AUJOURD_HUI)).toBeFalse();
+    expect(affectationTerminee(affectation({}), AUJOURD_HUI)).toBe(false);
   });
 
   it('est fausse le jour même et pour une sortie future', () => {
-    expect(affectationTerminee(affectation({ dateSortie: AUJOURD_HUI }), AUJOURD_HUI)).toBeFalse();
-    expect(affectationTerminee(affectation({ dateSortie: '2026-12-31' }), AUJOURD_HUI)).toBeFalse();
+    expect(affectationTerminee(affectation({ dateSortie: AUJOURD_HUI }), AUJOURD_HUI)).toBe(false);
+    expect(affectationTerminee(affectation({ dateSortie: '2026-12-31' }), AUJOURD_HUI)).toBe(false);
   });
 
   it('absorbe un datetime renvoyé par le backend', () => {
     const a = affectation({ dateSortie: '2026-08-31T00:00:00.000+00:00' });
-    expect(affectationTerminee(a, AUJOURD_HUI)).toBeTrue();
+    expect(affectationTerminee(a, AUJOURD_HUI)).toBe(true);
   });
 });
 
 describe('affectationAVenir', () => {
   it('distingue une prise de poste future d\'une prise de poste passée', () => {
-    expect(affectationAVenir(affectation({ dateEntree: '2026-10-01' }), AUJOURD_HUI)).toBeTrue();
-    expect(affectationAVenir(affectation({ dateEntree: '2026-01-01' }), AUJOURD_HUI)).toBeFalse();
+    expect(affectationAVenir(affectation({ dateEntree: '2026-10-01' }), AUJOURD_HUI)).toBe(true);
+    expect(affectationAVenir(affectation({ dateEntree: '2026-01-01' }), AUJOURD_HUI)).toBe(false);
   });
 
   it('est fausse sans date d\'entrée (dossier antérieur)', () => {
-    expect(affectationAVenir(affectation({ dateEntree: null }), AUJOURD_HUI)).toBeFalse();
+    expect(affectationAVenir(affectation({ dateEntree: null }), AUJOURD_HUI)).toBe(false);
   });
 });
 
@@ -195,37 +195,37 @@ describe('helpers enfants — dossier-employe.model', () => {
     it('ne s’applique pas au rythme Lundi - Vendredi', () => {
       // La semaine y porte déjà ses deux jours de repos : en retirer un troisième
       // donnerait une semaine de quatre jours.
-      expect(jourReposApplicable('LUN_VEN')).toBeFalse();
-      expect(jourReposApplicable('LUN_SAM')).toBeTrue();
-      expect(jourReposApplicable('LUN_DIM')).toBeTrue();
+      expect(jourReposApplicable('LUN_VEN')).toBe(false);
+      expect(jourReposApplicable('LUN_SAM')).toBe(true);
+      expect(jourReposApplicable('LUN_DIM')).toBe(true);
     });
 
     it('sans jour de repos, le parc existant est inchangé', () => {
       const a = affectation({ joursTravail: 'LUN_SAM' });
-      expect(jourOuvreAffectation(a, SAMEDI)).toBeTrue();
-      expect(jourOuvreAffectation(a, DIMANCHE)).toBeFalse();
+      expect(jourOuvreAffectation(a, SAMEDI)).toBe(true);
+      expect(jourOuvreAffectation(a, DIMANCHE)).toBe(false);
       expect(libelleJourRepos(a)).toBeNull();
     });
 
     it('retire le jour de repos saisi — le cas Praline', () => {
       // Restaurant ouvert le dimanche : l'agent travaille ce jour-là et se repose le mardi.
       const a = affectation({ joursTravail: 'LUN_DIM', jourRepos: MARDI });
-      expect(jourOuvreAffectation(a, MARDI)).toBeFalse();
-      expect(jourOuvreAffectation(a, DIMANCHE)).toBeTrue();
-      expect(jourOuvreAffectation(a, LUNDI)).toBeTrue();
+      expect(jourOuvreAffectation(a, MARDI)).toBe(false);
+      expect(jourOuvreAffectation(a, DIMANCHE)).toBe(true);
+      expect(jourOuvreAffectation(a, LUNDI)).toBe(true);
     });
 
     it('un jour hors semaine ouvrée reste fermé, jour de repos ou non', () => {
       const a = affectation({ joursTravail: 'LUN_SAM', jourRepos: MARDI });
-      expect(jourOuvreAffectation(a, DIMANCHE)).toBeFalse();
-      expect(jourOuvreAffectation(a, MARDI)).toBeFalse();
-      expect(jourOuvreAffectation(a, SAMEDI)).toBeTrue();
+      expect(jourOuvreAffectation(a, DIMANCHE)).toBe(false);
+      expect(jourOuvreAffectation(a, MARDI)).toBe(false);
+      expect(jourOuvreAffectation(a, SAMEDI)).toBe(true);
     });
 
     it('ignore un jour de repos resté en base sur un rythme Lundi - Vendredi', () => {
       // Cas d'un rythme changé après coup : la garde évite une semaine de quatre jours.
       const a = affectation({ joursTravail: 'LUN_VEN', jourRepos: MARDI });
-      expect(jourOuvreAffectation(a, MARDI)).toBeTrue();
+      expect(jourOuvreAffectation(a, MARDI)).toBe(true);
       expect(libelleJourRepos(a)).toBeNull();
     });
 
@@ -250,20 +250,20 @@ describe('helpers enfants — dossier-employe.model', () => {
       // LE besoin : un rythme qu'aucun des trois préréglages n'exprime, et qui faisait
       // compter l'agent absent les quatre autres jours.
       const a = perso([LUNDI, MERCREDI, VENDREDI]);
-      expect(jourOuvreAffectation(a, LUNDI)).toBeTrue();
-      expect(jourOuvreAffectation(a, MERCREDI)).toBeTrue();
-      expect(jourOuvreAffectation(a, VENDREDI)).toBeTrue();
-      expect(jourOuvreAffectation(a, MARDI)).toBeFalse();
-      expect(jourOuvreAffectation(a, JEUDI)).toBeFalse();
-      expect(jourOuvreAffectation(a, SAMEDI)).toBeFalse();
-      expect(jourOuvreAffectation(a, DIMANCHE)).toBeFalse();
+      expect(jourOuvreAffectation(a, LUNDI)).toBe(true);
+      expect(jourOuvreAffectation(a, MERCREDI)).toBe(true);
+      expect(jourOuvreAffectation(a, VENDREDI)).toBe(true);
+      expect(jourOuvreAffectation(a, MARDI)).toBe(false);
+      expect(jourOuvreAffectation(a, JEUDI)).toBe(false);
+      expect(jourOuvreAffectation(a, SAMEDI)).toBe(false);
+      expect(jourOuvreAffectation(a, DIMANCHE)).toBe(false);
     });
 
     it('les jours explicites priment sur le rythme préréglé', () => {
       const a = affectation({ joursTravail: 'LUN_VEN', joursSemaine: [DIMANCHE, SAMEDI] });
-      expect(jourOuvreAffectation(a, SAMEDI)).toBeTrue();
-      expect(jourOuvreAffectation(a, DIMANCHE)).toBeTrue();
-      expect(jourOuvreAffectation(a, MARDI)).toBeFalse();
+      expect(jourOuvreAffectation(a, SAMEDI)).toBe(true);
+      expect(jourOuvreAffectation(a, DIMANCHE)).toBe(true);
+      expect(jourOuvreAffectation(a, MARDI)).toBe(false);
     });
 
     it('les jours explicites ignorent le jour de repos', () => {
@@ -273,7 +273,7 @@ describe('helpers enfants — dossier-employe.model', () => {
         jourRepos: MARDI,
         joursSemaine: [LUNDI, MARDI, MERCREDI],
       });
-      expect(jourOuvreAffectation(a, MARDI)).toBeTrue();
+      expect(jourOuvreAffectation(a, MARDI)).toBe(true);
       expect(libelleJourRepos(a)).toBeNull();
     });
 
@@ -281,20 +281,20 @@ describe('helpers enfants — dossier-employe.model', () => {
       // ⚠ Vide ⇒ on retombe sur le rythme, jamais « aucun jour ouvré » : mettre les jours
       // ouvrables à zéro mettrait aussi les absences à zéro.
       const vide = affectation({ joursTravail: 'LUN_VEN', joursSemaine: [] });
-      expect(jourOuvreAffectation(vide, VENDREDI)).toBeTrue();
-      expect(jourOuvreAffectation(vide, SAMEDI)).toBeFalse();
+      expect(jourOuvreAffectation(vide, VENDREDI)).toBe(true);
+      expect(jourOuvreAffectation(vide, SAMEDI)).toBe(false);
 
       const absente = affectation({ joursTravail: 'LUN_SAM' });
-      expect(jourOuvreAffectation(absente, SAMEDI)).toBeTrue();
-      expect(jourOuvreAffectation(absente, DIMANCHE)).toBeFalse();
+      expect(jourOuvreAffectation(absente, SAMEDI)).toBe(true);
+      expect(jourOuvreAffectation(absente, DIMANCHE)).toBe(false);
     });
 
     it('un rythme personnalisé sans jours ne filtre rien', () => {
       // Miroir de l'échelon permissif serveur : ne rien savoir du rythme ne doit pas faire
       // disparaître les créneaux, ce qui masquerait une absence réelle.
       const a = perso(null);
-      expect(jourOuvreAffectation(a, SAMEDI)).toBeTrue();
-      expect(jourOuvreAffectation(a, DIMANCHE)).toBeTrue();
+      expect(jourOuvreAffectation(a, SAMEDI)).toBe(true);
+      expect(jourOuvreAffectation(a, DIMANCHE)).toBe(true);
     });
 
     it('tolère le 7 ISO et les doublons', () => {
@@ -302,20 +302,20 @@ describe('helpers enfants — dossier-employe.model', () => {
       // dimanche jamais reconnu.
       expect(joursSemaineExplicites({ joursSemaine: [7, 1, 1] as unknown as JourSemaine[] }).sort())
         .toEqual([DIMANCHE, LUNDI]);
-      expect(jourOuvreAffectation(perso([7] as unknown as JourSemaine[]), DIMANCHE)).toBeTrue();
+      expect(jourOuvreAffectation(perso([7] as unknown as JourSemaine[]), DIMANCHE)).toBe(true);
     });
 
     it('écarte les valeurs hors intervalle et retombe sur le rythme', () => {
       // Une liste illisible est réputée absente : on ne ferme pas la semaine entière.
       expect(joursSemaineExplicites({ joursSemaine: [9] as unknown as JourSemaine[] })).toEqual([]);
       const a = affectation({ joursTravail: 'LUN_VEN', joursSemaine: [9] as unknown as JourSemaine[] });
-      expect(jourOuvreAffectation(a, VENDREDI)).toBeTrue();
-      expect(jourOuvreAffectation(a, SAMEDI)).toBeFalse();
+      expect(jourOuvreAffectation(a, VENDREDI)).toBe(true);
+      expect(jourOuvreAffectation(a, SAMEDI)).toBe(false);
     });
 
     it('le jour de repos ne s’applique pas au rythme personnalisé', () => {
-      expect(jourReposApplicable('PERSONNALISE')).toBeFalse();
-      expect(jourReposApplicable('LUN_SAM')).toBeTrue();
+      expect(jourReposApplicable('PERSONNALISE')).toBe(false);
+      expect(jourReposApplicable('LUN_SAM')).toBe(true);
     });
 
     it('compose un libellé dans l’ordre de la semaine, pas de la saisie', () => {
@@ -334,27 +334,27 @@ describe('helpers enfants — dossier-employe.model', () => {
     const soir = affectation({ horaireDebut: '15:00', horaireFin: '19:00' });
 
     it('admet deux créneaux disjoints sur le même site le même jour', () => {
-      expect(creneauxEnConflit(matin, soir)).toBeFalse();
+      expect(creneauxEnConflit(matin, soir)).toBe(false);
     });
 
     it('refuse deux plages qui se recoupent', () => {
-      expect(creneauxEnConflit(matin, affectation({ horaireDebut: '09:00', horaireFin: '12:00' }))).toBeTrue();
+      expect(creneauxEnConflit(matin, affectation({ horaireDebut: '09:00', horaireFin: '12:00' }))).toBe(true);
     });
 
     it('admet des bornes jointives', () => {
-      expect(creneauxEnConflit(matin, affectation({ horaireDebut: '10:00', horaireFin: '12:00' }))).toBeFalse();
+      expect(creneauxEnConflit(matin, affectation({ horaireDebut: '10:00', horaireFin: '12:00' }))).toBe(false);
     });
 
     it('ignore la casse et les espaces du nom de site', () => {
-      expect(creneauxEnConflit(matin, affectation({ site: ' yoff ', horaireDebut: '08:00', horaireFin: '09:00' }))).toBeTrue();
+      expect(creneauxEnConflit(matin, affectation({ site: ' yoff ', horaireDebut: '08:00', horaireFin: '09:00' }))).toBe(true);
     });
 
     it("n'oppose jamais deux sites différents", () => {
-      expect(creneauxEnConflit(matin, affectation({ site: 'Ouakam', horaireDebut: '06:00', horaireFin: '10:00' }))).toBeFalse();
+      expect(creneauxEnConflit(matin, affectation({ site: 'Ouakam', horaireDebut: '06:00', horaireFin: '10:00' }))).toBe(false);
     });
 
     it('réputé en conflit quand un horaire manque (le rattachement ne pourrait pas départager)', () => {
-      expect(creneauxEnConflit(affectation({}), soir)).toBeTrue();
+      expect(creneauxEnConflit(affectation({}), soir)).toBe(true);
     });
 
     it('admet le cas « lundi 14h » : jours disjoints, horaires qui se recoupent', () => {
@@ -364,13 +364,13 @@ describe('helpers enfants — dossier-employe.model', () => {
       const autresJours = affectation({
         joursTravail: 'PERSONNALISE', joursSemaine: [2, 3, 4, 5, 6], horaireDebut: '08:00', horaireFin: '16:00',
       });
-      expect(creneauxEnConflit(lundi, autresJours)).toBeFalse();
+      expect(creneauxEnConflit(lundi, autresJours)).toBe(false);
     });
 
     it("admet un retour sur le site après la sortie d'une affectation précédente", () => {
       const close = affectation({ dateSortie: '2026-06-30', horaireDebut: '06:00', horaireFin: '10:00' });
       const retour = affectation({ dateEntree: '2026-09-01', horaireDebut: '06:00', horaireFin: '10:00' });
-      expect(creneauxEnConflit(close, retour)).toBeFalse();
+      expect(creneauxEnConflit(close, retour)).toBe(false);
     });
   });
 });
