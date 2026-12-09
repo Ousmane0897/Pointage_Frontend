@@ -4,7 +4,7 @@ import { attendreStock, capture360, choisirDansSelecteur, COMPTES, EXERCICE, ROU
 const ARTICLE = 'E2E-INVENTAIRE';
 
 test('inventaire : planifier, compter, valider, clôturer ⇒ écart appliqué au stock', async ({ page }) => {
-  await seConnecter(page, COMPTES.superadmin);
+  await seConnecter(page, COMPTES.directrice);
   await attendreStock(page, ARTICLE, 20);
 
   // Planification : sélection d'un seul article, propre à ce parcours.

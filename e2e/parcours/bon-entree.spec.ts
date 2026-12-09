@@ -5,7 +5,7 @@ import { creerBonEntree, soumettreEtValider } from './bons';
 const ARTICLE = 'E2E-ENTREE';
 
 test("bon d'entrée : brouillon, soumission, validation ⇒ numéro BE et stock augmenté", async ({ page }) => {
-  await seConnecter(page, COMPTES.superadmin);
+  await seConnecter(page, COMPTES.directrice);
   await attendreStock(page, ARTICLE, 0);
   await capture360(page, '10-liste-produits');
 

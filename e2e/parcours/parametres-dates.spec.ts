@@ -24,7 +24,7 @@ async function programmer(page: Page, motif: string): Promise<void> {
 }
 
 test('barème des congés : nouvelle version programmée à une date d\'effet', async ({ page }) => {
-  await seConnecter(page, COMPTES.superadmin);
+  await seConnecter(page, COMPTES.directrice);
   await page.goto('/admin/rh/temps-et-presences/conges/parametres');
   const champ = ecran(page).locator('[formcontrolname="joursAcquisParMois"]');
   await expect(champ).toHaveValue('2');
@@ -38,7 +38,7 @@ test('barème des congés : nouvelle version programmée à une date d\'effet', 
 });
 
 test('escalade Terrain : nouvelle version programmée à une date d\'effet', async ({ page }) => {
-  await seConnecter(page, COMPTES.superadmin);
+  await seConnecter(page, COMPTES.directrice);
   await page.goto('/admin/exploitation-v2/terrain/alertes/parametres');
   const champ = ecran(page).locator('[formcontrolname="delaiRetardMinutes"]');
   await expect(champ).toHaveValue('15');
@@ -52,7 +52,7 @@ test('escalade Terrain : nouvelle version programmée à une date d\'effet', asy
 });
 
 test('méthode globale de valorisation : choix programmé à une date d\'effet', async ({ page }) => {
-  await seConnecter(page, COMPTES.superadmin);
+  await seConnecter(page, COMPTES.directrice);
   await page.goto('/admin/stock-v2/valorisation-financiere/cout-unitaire');
 
   await ecran(page).getByTestId('methode-globale-CUMP').click();
@@ -65,7 +65,7 @@ test('méthode globale de valorisation : choix programmé à une date d\'effet',
 
 test('jour férié : annulé avec un motif, il reste affiché barré', async ({ page }) => {
   const date = `${EXERCICE}-08-15`;
-  await seConnecter(page, COMPTES.superadmin);
+  await seConnecter(page, COMPTES.directrice);
   await page.goto('/admin/rh/temps-et-presences/jours-feries');
 
   await ecran(page).getByTestId('ferie-ajouter').click();

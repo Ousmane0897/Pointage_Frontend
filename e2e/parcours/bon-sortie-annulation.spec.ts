@@ -5,7 +5,7 @@ import { creerBonSortie, soumettreEtValider } from './bons';
 const ARTICLE = 'E2E-SORTIE';
 
 test('bon de sortie : validation puis annulation motivée ⇒ bandeau annulé, stock rétabli', async ({ page }) => {
-  await seConnecter(page, COMPTES.superadmin);
+  await seConnecter(page, COMPTES.directrice);
   await attendreStock(page, ARTICLE, 50);
 
   const fiche = await creerBonSortie(page, ARTICLE, 10, '20-bon-sortie-formulaire');

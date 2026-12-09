@@ -5,7 +5,7 @@ import { creerBonSortie, soumettreEtValider } from './bons';
 const ARTICLE = 'E2E-ANNULATION';
 
 test("motif d'annulation trop court ⇒ refusé à l'écran, pièce inchangée", async ({ page }) => {
-  await seConnecter(page, COMPTES.superadmin);
+  await seConnecter(page, COMPTES.directrice);
   await creerBonSortie(page, ARTICLE, 4);
   await soumettreEtValider(page);
 

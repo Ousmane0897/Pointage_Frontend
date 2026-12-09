@@ -24,7 +24,7 @@ function chargerEnvironnement() {
     base: 'cleanic_e2e',
     portBackend: 8089,
     urlFront: 'http://127.0.0.1:4300',
-    urlBackend: 'http://localhost:8089',
+    urlBackend: 'http://127.0.0.1:8089',
   };
 }
 
