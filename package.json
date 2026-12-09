@@ -14,7 +14,8 @@
     "lint:modifies": "node scripts/lint-modifies.mjs",
     "verif:seuils": "node scripts/verifier-seuils-stock.mjs",
     "test:ci": "jest --ci --config jest.ci.config.js",
-    "e2e:serve": "ng serve --configuration e2e"
+    "e2e:serve": "ng serve --configuration e2e",
+    "api:generate": "ng-openapi-gen --config ng-openapi-gen.json"
   },
   "private": true,
   "dependencies": {
@@ -81,6 +82,7 @@
     "jest-environment-jsdom": "^29.7.0",
     "jest-preset-angular": "^14.6.2",
     "mongodb": "^7.9.1",
+    "ng-openapi-gen": "^0.53.0",
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
     "typescript": "~5.5.4",
