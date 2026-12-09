@@ -16,8 +16,7 @@ import { finalize, takeUntil } from 'rxjs/operators';
 
 import { StockV2InventaireService } from '../../../../../services/stock-v2-inventaire.service';
 import { StockV2PdfService } from '../../../../../services/stock-v2-pdf.service';
-import { LoginService } from '../../../../../services/login.service';
-import { ROLE_SUPERADMIN } from '../../../../../constants/roles.constants';
+import { DroitsService } from '../../../../../services/droits.service';
 import {
   AnnulationPieceDialogComponent,
   AnnulationPieceDialogResult,
@@ -53,8 +52,8 @@ export class SaisieInventaireComponent implements OnInit, OnDestroy {
   readonly ETAPES = ORDRE_STATUTS_INVENTAIRE;
   readonly LIBELLES_UNITE = LIBELLES_UNITE;
 
-  /** Suppression d'un inventaire engagé : super-administrateur seul (mémorisé — OnPush). */
-  readonly estSuperAdmin: boolean;
+  /** Annuler un inventaire clôturé : TOUT sur `stock.inventaires` (1g, comme le serveur). */
+  readonly droitAnnulation: boolean;
 
   private destroy$ = new Subject<void>();
 
@@ -67,9 +66,9 @@ export class SaisieInventaireComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
     private toastr: ToastrService,
     private cdr: ChangeDetectorRef,
-    loginService: LoginService,
+    droits: DroitsService,
   ) {
-    this.estSuperAdmin = loginService.getUserRole() === ROLE_SUPERADMIN;
+    this.droitAnnulation = droits.peut('stock.inventaires', 'TOUT');
   }
 
   ngOnInit(): void {
@@ -229,9 +228,9 @@ export class SaisieInventaireComponent implements OnInit, OnDestroy {
       });
   }
 
-  /** Annuler l'inventaire : clôturé, super-admin seul (le serveur refuse les autres, 403). */
+  /** Annuler l'inventaire : clôturé, TOUT sur `stock.inventaires` (le serveur refuse les autres, 403). */
   get peutAnnuler(): boolean {
-    return this.estSuperAdmin && this.inventaire?.statut === 'CLOTURE';
+    return this.droitAnnulation && this.inventaire?.statut === 'CLOTURE';
   }
 
   /** Abandon du brouillon : l'inventaire est conservé au statut ABANDONNE, sans numéro. */

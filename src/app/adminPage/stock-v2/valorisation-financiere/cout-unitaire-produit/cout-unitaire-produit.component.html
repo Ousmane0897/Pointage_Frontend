@@ -20,7 +20,7 @@
       </div>
       <div class="flex items-center gap-2">
         @for (m of METHODES; track m) {
-          <button (click)="choisirMethode(m)" [disabled]="savingParam || !estSuperAdmin"
+          <button (click)="choisirMethode(m)" [disabled]="savingParam || !peutProgrammer"
             [attr.data-testid]="'methode-globale-' + m"
             class="px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors disabled:opacity-50"
             [ngClass]="(methodeChoisie ?? parametrage?.methodeDefaut) === m
@@ -38,7 +38,7 @@
         (à consulter ou annuler dans « Seuils et listes »).
       </p>
     }
-    @if (!estSuperAdmin) {
+    @if (!peutProgrammer) {
       <p class="mt-3 text-xs text-gray-500" data-testid="parametres-lecture-seule">
         La méthode globale est modifiable par le super-administrateur seulement.
       </p>
@@ -117,7 +117,7 @@
                   <span class="text-gray-800">{{ p.produitLibelle }}</span>
                   <span class="text-xs text-gray-400 ml-2">{{ p.produitCode }}</span>
                 </td>
-                <td class="px-4 py-3 text-right font-medium text-gray-700">{{ p.coutCourant | number:'1.0-0':'fr' }}</td>
+                <td class="px-4 py-3 text-right font-medium text-gray-700"><app-champ-masque [objet]="p" champ="coutCourant">{{ p.coutCourant | number:'1.0-0':'fr' }}</app-champ-masque></td>
                 <td class="px-4 py-3">
                   <select [value]="p.methodeProduit ?? ''"
                     (change)="changerMethodeProduit(p, $any($event.target).value)"

@@ -49,37 +49,37 @@
   <div class="bg-white rounded-xl border border-gray-100 p-4 mb-4">
     <div class="flex flex-wrap items-end gap-3">
       <div class="flex-1 min-w-[220px]">
-        <label class="block text-xs font-semibold text-gray-500 mb-1">Recherche</label>
+        <label for="liste-bons-entree-recherche" class="block text-xs font-semibold text-gray-500 mb-1">Recherche</label>
         <div class="relative">
           <lucide-icon name="Search" [size]="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></lucide-icon>
-          <input type="text" [formControl]="qControl" placeholder="Référence, fournisseur…"
+          <input id="liste-bons-entree-recherche" type="text" [formControl]="qControl" placeholder="Référence, fournisseur…"
             class="w-full pl-9 pr-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
         </div>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-gray-500 mb-1">Statut</label>
-        <select [formControl]="filtreStatut" (change)="appliquerFiltres()"
+        <label for="liste-bons-entree-statut" class="block text-xs font-semibold text-gray-500 mb-1">Statut</label>
+        <select id="liste-bons-entree-statut" [formControl]="filtreStatut" (change)="appliquerFiltres()"
           class="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
           <option value="">Tous</option>
           @for (s of STATUTS; track s) { <option [value]="s">{{ LIBELLES_STATUT_BON[s] }}</option> }
         </select>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-gray-500 mb-1">Type</label>
-        <select [formControl]="filtreType" (change)="appliquerFiltres()"
+        <label for="liste-bons-entree-type" class="block text-xs font-semibold text-gray-500 mb-1">Type</label>
+        <select id="liste-bons-entree-type" [formControl]="filtreType" (change)="appliquerFiltres()"
           class="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
           <option value="">Tous</option>
           @for (t of TYPES; track t) { <option [value]="t">{{ LIBELLES_TYPE_ENTREE[t] }}</option> }
         </select>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-gray-500 mb-1">Du</label>
-        <input type="date" [formControl]="dateDebut" (change)="appliquerFiltres()"
+        <label for="liste-bons-entree-date-debut" class="block text-xs font-semibold text-gray-500 mb-1">Du</label>
+        <input id="liste-bons-entree-date-debut" type="date" [formControl]="dateDebut" (change)="appliquerFiltres()"
           class="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
       </div>
       <div>
-        <label class="block text-xs font-semibold text-gray-500 mb-1">Au</label>
-        <input type="date" [formControl]="dateFin" (change)="appliquerFiltres()"
+        <label for="liste-bons-entree-date-fin" class="block text-xs font-semibold text-gray-500 mb-1">Au</label>
+        <input id="liste-bons-entree-date-fin" type="date" [formControl]="dateFin" (change)="appliquerFiltres()"
           class="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
       </div>
       <button (click)="reinitialiser()" title="Réinitialiser"
@@ -161,7 +161,7 @@
                         class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors">
                         <lucide-icon name="ArchiveX" [size]="16"></lucide-icon>
                       </button>
-                    } @else if (perms.peutAnnuler(b)) {
+                    } @else if (perms.peutAnnuler(b, 'stock.bonsEntree')) {
                       <!-- Réservé au super-admin : masqué (et non grisé) pour les autres profils. -->
                       <button (click)="annuler(b)" title="Annuler le bon (stock rétabli)"
                         class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors">

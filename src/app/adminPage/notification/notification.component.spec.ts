@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 
 import { NotificationComponent } from './notification.component';
-import { WebsocketService } from '../../services/websocket.service';
+import { MessageAnnulation, MessageDemandeAnnulation, WebsocketService } from '../../services/websocket.service';
 
 describe('NotificationComponent', () => {
   let component: NotificationComponent;
@@ -11,9 +11,9 @@ describe('NotificationComponent', () => {
   let wsService: jest.Mocked<WebsocketService>;
 
   // 🔹 Subjects pour simuler les flux WebSocket
-  const annulationRequests$ = new Subject<unknown>();
-  const annulationDecisions$ = new Subject<unknown>();
-  const annulationResponses$ = new Subject<unknown>();
+  const annulationRequests$ = new Subject<MessageDemandeAnnulation>();
+  const annulationDecisions$ = new Subject<MessageAnnulation>();
+  const annulationResponses$ = new Subject<MessageAnnulation>();
 
   beforeEach(async () => {
     wsService = creerEspion('WebsocketService', [

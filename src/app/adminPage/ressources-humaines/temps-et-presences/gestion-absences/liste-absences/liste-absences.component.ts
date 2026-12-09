@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -10,7 +11,7 @@ import { Subject, of, catchError, finalize, takeUntil } from 'rxjs';
 import { AbsenceService } from '../../../../../services/absence.service';
 import { CongePermissionsService } from '../../../../../services/conge-permissions.service';
 import { DossierEmployeService } from '../../../../../services/dossier-employe.service';
-import { LoginService } from '../../../../../services/login.service';
+import { DroitsService } from '../../../../../services/droits.service';
 import {
   Absence,
   FiltreAbsence,
@@ -65,10 +66,10 @@ export class ListeAbsencesComponent implements OnInit, OnDestroy {
     private router: Router,
     private toastr: ToastrService,
     private dialog: MatDialog,
-    loginService: LoginService,
+    droits: DroitsService,
   ) {
-    this.accesCalendrier = loginService.accesRh('conges');
-    this.accesDeclarations = loginService.accesRh('absences');
+    this.accesCalendrier = droits.peut('rh.conges');
+    this.accesDeclarations = droits.peut('rh.absences');
   }
 
   ngOnInit(): void {
@@ -213,7 +214,7 @@ export class ListeAbsencesComponent implements OnInit, OnDestroy {
 
   trackById(_: number, a: Absence): string { return a.id ?? `${a.employeId}-${a.dateDebut}`; }
 
-  private handleError(err: any): void {
+  private handleError(err: HttpErrorResponse): void {
     console.error(err);
     if (err?.status === 0) this.toastr.error('Serveur injoignable.', 'Erreur réseau');
     // Le serveur restreint les déclarations au périmètre de l'appelant : un 403 est un

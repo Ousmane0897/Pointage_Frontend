@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 
-import { LoginService } from './login.service';
-import { ROLE_CONTROLEUR_STOCK, ROLE_SUPERADMIN } from '../constants/roles.constants';
+import { DroitsService } from './droits.service';
 import { StatutBon } from '../models/stock-v2-workflow.model';
 
 /** Bon minimal exploitable par les contrôles de propriété (`BonSortie` ou `BonWorkflow`). */
@@ -22,14 +21,16 @@ export interface BonAvecStatut extends BonAvecAuteur {
  * Règles :
  * - créer un bon : tout profil ayant accès au module ;
  * - consulter / modifier / abandonner un brouillon / reprendre après refus : le créateur du bon
- *   uniquement
- *   (SUPERADMIN et CONTROLEUR_STOCK ont accès à tous les bons) ;
+ *   uniquement (VALIDATION sur `stock.workflowValidation` donne accès à tous les bons) ;
  * - soumettre *un bon* : les mêmes — le créateur doit pouvoir renvoyer dans le circuit le bon
  *   qu'il vient de corriger, sans quoi la reprise après refus serait un cul-de-sac ;
- * - valider / refuser : SUPERADMIN uniquement ;
- * - annuler un bon EFFECTIF (motif obligatoire, mouvements inverses côté serveur) : SUPERADMIN
- *   uniquement — seule règle de ce service qui vaut aussi pour les **bons d'entrée** (ils n'ont pas
- *   de notion de propriété), d'où son usage depuis les écrans `bons-entree/`.
+ * - valider / refuser : VALIDATION sur `stock.bonsSortie` (ou `stock.bonsEntree`) ;
+ * - annuler un bon EFFECTIF (motif obligatoire, mouvements inverses côté serveur) : TOUT sur la
+ *   sous-rubrique du bon — règle qui vaut aussi pour les **bons d'entrée** (ils n'ont pas de
+ *   notion de propriété), d'où son usage depuis les écrans `bons-entree/`.
+ *
+ * Lot 1 / 1g : plus de rôle ; niveaux lus dans `GET /api/moi/droits`, comme le serveur
+ * (`HabilitationStock`).
  *
  * Refonte V3 (lot 1 / 1b) : un bon ne se supprime plus ; un brouillon s'abandonne, un bon EFFECTIF
  * s'annule. Les bons ANNULE et ABANDONNE sont clos : aucune action.
@@ -40,24 +41,29 @@ export interface BonAvecStatut extends BonAvecAuteur {
 @Injectable({ providedIn: 'root' })
 export class StockV2BonPermissionsService {
 
-  constructor(private loginService: LoginService) {}
+  constructor(private droits: DroitsService) {}
 
+  /** Valideur des bons (entrée ou sortie). */
   estSuperAdmin(): boolean {
-    return this.loginService.getUserRole() === ROLE_SUPERADMIN;
+    return this.droits.peutUnParmi(['stock.bonsSortie', 'stock.bonsEntree'], 'VALIDATION');
   }
 
+  /** Agit sur les bons de tous les auteurs : VALIDATION sur `stock.workflowValidation`. */
   estControleurStock(): boolean {
-    return this.loginService.getUserRole() === ROLE_CONTROLEUR_STOCK;
+    return this.droits.peut('stock.workflowValidation', 'VALIDATION');
   }
 
-  /** Rôle habilité à soumettre, hors contexte d'un bon précis. */
+  /** Habilité à soumettre, hors contexte d'un bon précis. */
   peutSoumettre(): boolean {
     return this.estSuperAdmin() || this.estControleurStock();
   }
 
-  /** Valider ou refuser un bon (décrémente le stock réel). */
-  peutValider(): boolean {
-    return this.estSuperAdmin();
+  /**
+   * Valider ou refuser un bon : VALIDATION sur sa sous-rubrique. `sens` : celui du bon
+   * (tableau de workflow, entrées et sorties mêlées), sortie par défaut.
+   */
+  peutValider(sens: 'ENTREE' | 'SORTIE' = 'SORTIE'): boolean {
+    return this.droits.peut(sens === 'ENTREE' ? 'stock.bonsEntree' : 'stock.bonsSortie', 'VALIDATION');
   }
 
   /**
@@ -71,7 +77,7 @@ export class StockV2BonPermissionsService {
   estProprietaire(bon: BonAvecAuteur | null | undefined): boolean {
     const auteur = bon?.creeParEmail?.trim().toLowerCase();
     if (!auteur) return true;
-    const courant = this.loginService.getUserEmail()?.trim().toLowerCase();
+    const courant = this.droits.email();
     return !!courant && courant === auteur;
   }
 
@@ -90,17 +96,17 @@ export class StockV2BonPermissionsService {
   }
 
   /**
-   * Annuler un bon **EFFECTIF** (EFFECTIF → ANNULE, motif obligatoire) : SUPERADMIN seul.
+   * Annuler un bon **EFFECTIF** (EFFECTIF → ANNULE, motif obligatoire) : TOUT sur la sous-rubrique.
    *
    * Le serveur passe les mouvements inverses et rétablit le stock dans la même opération. Le
    * prédicat est **disjoint de `peutAbandonner()`** (BROUILLON seulement) : aucun écran ne rend
    * les deux boutons ensemble. Un bon soumis, validé ou refusé ne s'annule pas (409 serveur).
    *
-   * ⚠ Contrairement au reste du service, aucun repli permissif ici : le rôle est porté par le JWT,
-   * il est toujours connu.
+   * `sousRubrique` : `stock.bonsSortie` par défaut, `stock.bonsEntree` depuis les écrans d'entrée.
    */
-  peutAnnuler(bon: BonAvecStatut | null | undefined): boolean {
-    return bon?.statut === 'EFFECTIF' && this.estSuperAdmin();
+  peutAnnuler(bon: BonAvecStatut | null | undefined,
+              sousRubrique: 'stock.bonsSortie' | 'stock.bonsEntree' = 'stock.bonsSortie'): boolean {
+    return bon?.statut === 'EFFECTIF' && this.droits.peut(sousRubrique, 'TOUT');
   }
 
   /**

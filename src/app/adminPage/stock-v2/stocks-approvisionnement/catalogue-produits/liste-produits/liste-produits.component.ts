@@ -30,11 +30,12 @@ import {
   ORDRE_TYPES_PRODUIT,
   PARAMETRES_STOCK,
 } from '../../../../../constants/stock.constants';
+import { ChampMasqueComponent } from '../../../../../shared/champ-masque/champ-masque.component';
 
 @Component({
   selector: 'app-liste-produits',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, ChampMasqueComponent],
   templateUrl: './liste-produits.component.html',
   styleUrl: './liste-produits.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -87,7 +88,9 @@ export class ListeProduitsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: cats => { this.categories = cats ?? []; this.cdr.markForCheck(); },
-        error: () => {},
+        error: () => {
+          // Filtre facultatif : sans catégories, la liste reste utilisable (filtre vide).
+        },
       });
 
     this.charger();

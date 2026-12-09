@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
@@ -26,10 +26,6 @@ export class PlanificationService {
 
   private baseUrl = environment.apiUrl;
 
-  token = localStorage.getItem('token'); // ou autre méthode de stockage
-  headers = new HttpHeaders({
-    'Authorization': 'Bearer ' + this.token
-  });
 
   getPlanifications(): Observable<Planification[]> {
     return this.http.get<Planification[]>(`${this.baseUrl}/planification`);
@@ -76,13 +72,13 @@ export class PlanificationService {
 
   demanderAnnulation(planificationId: string, motif: string, requestedBy?: string): Observable<CancelRequest> {
     const body = { planificationId, motif, requestedBy };
-    return this.http.post<CancelRequest>(`${this.baseUrl}/planification/demander`, body,   { headers: this.headers });
+    return this.http.post<CancelRequest>(`${this.baseUrl}/planification/demander`, body);
   }
   
   // Méthode pour valider ou refuser une demande d'annulation
   validerAnnulation(id: string, accepted: boolean, validatedBy?: string): Observable<Planification> {
     const body = { id, accepted, validatedBy };
-    return this.http.post<Planification>(`${this.baseUrl}/planification/valider`, body,   { headers: this.headers });
+    return this.http.post<Planification>(`${this.baseUrl}/planification/valider`, body);
   }
 
    // Récupère toutes les demandes en attente

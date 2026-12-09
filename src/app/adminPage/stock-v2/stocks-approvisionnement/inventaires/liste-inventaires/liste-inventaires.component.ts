@@ -15,8 +15,7 @@ import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, finalize, takeUntil } from 'rxjs/operators';
 
 import { StockV2InventaireService } from '../../../../../services/stock-v2-inventaire.service';
-import { LoginService } from '../../../../../services/login.service';
-import { ROLE_SUPERADMIN } from '../../../../../constants/roles.constants';
+import { DroitsService } from '../../../../../services/droits.service';
 import {
   AnnulationPieceDialogComponent,
   AnnulationPieceDialogResult,
@@ -59,11 +58,8 @@ export class ListeInventairesComponent implements OnInit, OnDestroy {
   readonly COULEURS_STATUT_INVENTAIRE = COULEURS_STATUT_INVENTAIRE;
   readonly STATUTS = STATUTS_FILTRE_INVENTAIRE;
 
-  /**
-   * Seul le super-administrateur annule un inventaire clôturé. Mémorisé (et non exposé en
-   * getter) : le composant est en OnPush, un getter relirait le JWT à chaque cycle de rendu.
-   */
-  readonly estSuperAdmin: boolean;
+  /** Annuler un inventaire clôturé : TOUT sur `stock.inventaires` (1g, comme le serveur). */
+  readonly droitAnnulation: boolean;
 
   private destroy$ = new Subject<void>();
 
@@ -72,9 +68,9 @@ export class ListeInventairesComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
     private toastr: ToastrService,
     private cdr: ChangeDetectorRef,
-    loginService: LoginService,
+    droits: DroitsService,
   ) {
-    this.estSuperAdmin = loginService.getUserRole() === ROLE_SUPERADMIN;
+    this.droitAnnulation = droits.peut('stock.inventaires', 'TOUT');
   }
 
   ngOnInit(): void {
@@ -131,9 +127,9 @@ export class ListeInventairesComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** Annuler un inventaire clôturé : super-admin seul (le serveur refuse les autres, 403). */
+  /** Annuler un inventaire clôturé : TOUT sur `stock.inventaires` (le serveur refuse les autres, 403). */
   peutAnnuler(inv: Inventaire): boolean {
-    return this.estSuperAdmin && inv.statut === 'CLOTURE';
+    return this.droitAnnulation && inv.statut === 'CLOTURE';
   }
 
   /**

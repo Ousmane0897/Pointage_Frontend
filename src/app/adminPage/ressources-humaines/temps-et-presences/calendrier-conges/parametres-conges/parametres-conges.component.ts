@@ -27,8 +27,7 @@ import {
   ParametresConges,
 } from '../../../../../models/parametres-conges.model';
 
-import { LoginService } from '../../../../../services/login.service';
-import { ROLE_SUPERADMIN } from '../../../../../constants/roles.constants';
+import { DroitsService } from '../../../../../services/droits.service';
 import {
   GroupeProgrammation,
   ProgrammationDateeComponent,
@@ -72,7 +71,8 @@ export class ParametresCongesComponent implements OnInit, OnDestroy {
   /** Barème du jour, pour n'envoyer que ce qui change. */
   private initial: ParametresConges | null = null;
   readonly programmation: GroupeProgrammation = groupeProgrammation();
-  readonly estSuperAdmin: boolean;
+  /** Saisie des paramètres datés : `parametres.seuils` en SAISIE (1g, comme le serveur). */
+  readonly peutProgrammer: boolean;
 
   private destroy$ = new Subject<void>();
 
@@ -81,9 +81,9 @@ export class ParametresCongesComponent implements OnInit, OnDestroy {
     private service: ParametresCongesService,
     private toastr: ToastrService,
     private cdr: ChangeDetectorRef,
-    loginService: LoginService,
+    droits: DroitsService,
   ) {
-    this.estSuperAdmin = loginService.getUserRole() === ROLE_SUPERADMIN;
+    this.peutProgrammer = droits.peut('parametres.seuils', 'SAISIE');
   }
 
   ngOnInit(): void {
@@ -207,7 +207,7 @@ export class ParametresCongesComponent implements OnInit, OnDestroy {
   }
 
   enregistrer(): void {
-    if (!this.estSuperAdmin) return;
+    if (!this.peutProgrammer) return;
     if (this.form.invalid || this.programmation.invalid) {
       this.form.markAllAsTouched();
       this.programmation.markAllAsTouched();

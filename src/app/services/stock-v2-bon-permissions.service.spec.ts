@@ -1,14 +1,15 @@
-import { creerEspion } from '../../testing/espions';
 import { TestBed } from '@angular/core/testing';
 
 import { StockV2BonPermissionsService } from './stock-v2-bon-permissions.service';
-import { LoginService } from './login.service';
+import { DroitsService } from './droits.service';
+import { MoiService } from '../api/services/moi.service';
+import { MoiDroitsDto } from '../api/models/moi-droits-dto';
 import { BonSortie } from '../models/stock-v2-bon-sortie.model';
 import { StatutBon } from '../models/stock-v2-workflow.model';
 
 describe('StockV2BonPermissionsService', () => {
   let service: StockV2BonPermissionsService;
-  let login: jest.Mocked<LoginService>;
+  let droits: DroitsService;
 
   const bon = (creeParEmail: string | undefined, statut: StatutBon = 'BROUILLON'): BonSortie => ({
     id: 'b1',
@@ -21,21 +22,36 @@ describe('StockV2BonPermissionsService', () => {
     creeParEmail,
   });
 
-  const connecte = (role: string, email: string | null) => {
-    login.getUserRole.mockReturnValue(role);
-    login.getUserEmail.mockReturnValue(email);
+  /**
+   * Lot 1 / 1g : plus de rôle. Chaque ancien rôle est remplacé par les niveaux qui lui
+   * correspondent, posés dans le vrai `DroitsService` (comme après `GET /api/moi/droits`).
+   */
+  const PROFILS: Record<string, MoiDroitsDto['droits']> = {
+    // Ancien SUPERADMIN : décide sur les bons d'entrée et de sortie.
+    VALIDEUR: { 'stock.bonsSortie': 'TOUT', 'stock.bonsEntree': 'TOUT' },
+    // Ancien CONTROLEUR_STOCK : agit sur les bons de tous les auteurs, sans les valider.
+    CONTROLEUR: { 'stock.workflowValidation': 'VALIDATION', 'stock.bonsSortie': 'SAISIE' },
+    // Ancien MAGASINIER : saisit ses propres bons.
+    SAISIE: { 'stock.bonsSortie': 'SAISIE' },
+  };
+
+  const connecte = (profil: keyof typeof PROFILS | MoiDroitsDto['droits'], email: string | null) => {
+    droits.droits$.next({
+      compte: { email: email ?? undefined },
+      droits: typeof profil === 'string' ? PROFILS[profil] : profil,
+    });
   };
 
   beforeEach(() => {
-    login = creerEspion<LoginService>('LoginService', ['getUserRole', 'getUserEmail']);
     TestBed.configureTestingModule({
-      providers: [{ provide: LoginService, useValue: login }],
+      providers: [{ provide: MoiService, useValue: { droits: jest.fn() } }],
     });
+    droits = TestBed.inject(DroitsService);
     service = TestBed.inject(StockV2BonPermissionsService);
   });
 
-  describe('SUPERADMIN', () => {
-    beforeEach(() => connecte('SUPERADMIN', 'boss@cleanic.sn'));
+  describe('valideur (TOUT sur les bons, ancien SUPERADMIN)', () => {
+    beforeEach(() => connecte('VALIDEUR', 'boss@cleanic.sn'));
 
     it('peut soumettre et valider', () => {
       expect(service.peutSoumettre()).toBe(true);
@@ -74,8 +90,8 @@ describe('StockV2BonPermissionsService', () => {
     });
   });
 
-  describe('CONTROLEUR_STOCK', () => {
-    beforeEach(() => connecte('CONTROLEUR_STOCK', 'ctrl@cleanic.sn'));
+  describe('contrôleur (VALIDATION sur stock.workflowValidation, ancien CONTROLEUR_STOCK)', () => {
+    beforeEach(() => connecte('CONTROLEUR', 'ctrl@cleanic.sn'));
 
     it('peut soumettre mais pas valider', () => {
       expect(service.peutSoumettre()).toBe(true);
@@ -93,8 +109,8 @@ describe('StockV2BonPermissionsService', () => {
     });
   });
 
-  describe('profil lambda', () => {
-    beforeEach(() => connecte('MAGASINIER', 'agent@cleanic.sn'));
+  describe('saisie seule (ancien MAGASINIER)', () => {
+    beforeEach(() => connecte('SAISIE', 'agent@cleanic.sn'));
 
     it('ne peut ni soumettre ni valider', () => {
       expect(service.peutSoumettre()).toBe(false);
@@ -153,9 +169,38 @@ describe('StockV2BonPermissionsService', () => {
     });
   });
 
+  describe('niveaux par sous-rubrique', () => {
+    it('valide les entrées sans valider les sorties', () => {
+      connecte({ 'stock.bonsEntree': 'VALIDATION' }, 'recep@cleanic.sn');
+      expect(service.peutValider('ENTREE')).toBe(true);
+      expect(service.peutValider('SORTIE')).toBe(false);
+      expect(service.peutValider()).toBe(false);
+    });
+
+    it('VALIDATION ne suffit pas pour annuler : TOUT est exigé', () => {
+      connecte({ 'stock.bonsSortie': 'VALIDATION', 'stock.bonsEntree': 'VALIDATION' }, 'v@cleanic.sn');
+      expect(service.peutValider()).toBe(true);
+      expect(service.peutAnnuler(bon('agent@cleanic.sn', 'EFFECTIF'))).toBe(false);
+      expect(service.peutAnnuler(bon('agent@cleanic.sn', 'EFFECTIF'), 'stock.bonsEntree')).toBe(false);
+    });
+
+    it('annule selon la sous-rubrique demandée (écrans d’entrée)', () => {
+      connecte({ 'stock.bonsEntree': 'TOUT' }, 'v@cleanic.sn');
+      expect(service.peutAnnuler(bon('agent@cleanic.sn', 'EFFECTIF'), 'stock.bonsEntree')).toBe(true);
+      expect(service.peutAnnuler(bon('agent@cleanic.sn', 'EFFECTIF'))).toBe(false);
+    });
+
+    it('hors session (droits non chargés), rien n’est accordé sauf le repli de propriété', () => {
+      droits.vider();
+      expect(service.peutSoumettre()).toBe(false);
+      expect(service.peutValider()).toBe(false);
+      expect(service.estProprietaire(bon('agent@cleanic.sn'))).toBe(false);
+    });
+  });
+
   describe('repli transitoire — creeParEmail absent', () => {
     it('propriété acquise pour ne pas verrouiller avant livraison backend', () => {
-      connecte('MAGASINIER', 'agent@cleanic.sn');
+      connecte('SAISIE', 'agent@cleanic.sn');
       const b = bon(undefined);
       expect(service.estProprietaire(b)).toBe(true);
       expect(service.peutModifier(b)).toBe(true);
@@ -163,13 +208,13 @@ describe('StockV2BonPermissionsService', () => {
 
     it('la propriété acquise ouvre aussi la soumission et la reprise', () => {
       // Contrepartie assumée du repli : à retirer en même temps que lui.
-      connecte('MAGASINIER', 'agent@cleanic.sn');
+      connecte('SAISIE', 'agent@cleanic.sn');
       expect(service.peutSoumettreBon(bon(undefined))).toBe(true);
       expect(service.peutReprendre(bon(undefined, 'REFUSE'))).toBe(true);
     });
 
     it('mais les restrictions purement par rôle restent actives', () => {
-      connecte('MAGASINIER', 'agent@cleanic.sn');
+      connecte('SAISIE', 'agent@cleanic.sn');
       expect(service.peutSoumettre()).toBe(false);
       expect(service.peutValider()).toBe(false);
     });

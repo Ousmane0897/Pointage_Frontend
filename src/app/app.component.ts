@@ -1,10 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { NgxSpinnerComponent, NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
-import { LoginService } from './services/login.service';
+import { NgxSpinnerComponent } from 'ngx-spinner';
 
-
+/**
+ * Racine de l'application. La session est reprise avant le premier écran par
+ * `provideAppInitializer` (`app.config.ts`, lot 1 / 1g) : plus de jeton dans le `localStorage`.
+ */
 @Component({
     selector: 'app-root',
     imports: [
@@ -15,19 +17,5 @@ import { LoginService } from './services/login.service';
     templateUrl: './app.component.html',
     styleUrl: './app.component.scss'
 })
-export class AppComponent implements OnInit {
-
-
-    ngOnInit() {
-        const token = localStorage.getItem('token');
-
-        if (token && this.authService.isTokenExpired(token)) {
-            this.authService.logout();
-        }
-    }
-
-
-    constructor(private authService: LoginService) {
-
-    }
+export class AppComponent {
 }

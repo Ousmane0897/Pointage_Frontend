@@ -90,39 +90,64 @@
           </a>
         </li>
 
-        <!-- Gestion des utilisateurs -->
-        <li *ngIf="hasAccess('admin')" data-testid="menu-admin">
-          <a routerLink="/admin/gestion-privilege"
+        <!-- Paramètres et accès (lot 1 / 1g, CDC §13.4) : une entrée par sous-rubrique parametres.* -->
+        <li *ngIf="hasAccess('parametres.utilisateurs')" data-testid="menu-comptes">
+          <a routerLink="/admin/parametres/comptes"
             class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
                    hover:bg-indigo-500/10 hover:text-white transition-all duration-200"
             [ngClass]="{
-              'bg-gradient-to-r from-indigo-500/25 to-indigo-500/5 text-white font-semibold ring-1 ring-indigo-400/25': isActive('/admin/gestion-privilege'),
+              'bg-gradient-to-r from-indigo-500/25 to-indigo-500/5 text-white font-semibold ring-1 ring-indigo-400/25': isActivePrefix('/admin/parametres/comptes'),
               'justify-center px-0': !isOpen
             }">
-            <span *ngIf="isActive('/admin/gestion-privilege')"
+            <span *ngIf="isActivePrefix('/admin/parametres/comptes')"
               class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-[3px] h-[60%] rounded-full bg-gradient-to-b from-indigo-300 to-indigo-500 shadow-[0_0_12px_rgba(129,140,248,0.7)]"></span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"
-              class="w-5 h-5 flex-shrink-0 text-slate-400 group-hover:text-indigo-200"
-              [ngClass]="{ 'text-indigo-300': isActive('/admin/gestion-privilege') }">
-              <path d="M160-240v-480 480Zm0 80q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h240l80 80h320q33 0 56.5 23.5T880-640v132q-19-8-39.5-10.5t-40.5.5v-122H447l-80-80H160v480h324l-4 4v76H160Zm400 80v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q8 9 12.5 20t4.5 22q0 11-4 22.5T903-300L683-80H560Zm300-263-37-37 37 37ZM620-140h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z" />
-            </svg>
-            <span *ngIf="isOpen" class="flex-1 truncate">Gestion des utilisateurs</span>
+            <lucide-icon name="Users" [size]="20" class="flex-shrink-0 text-slate-400 group-hover:text-indigo-200"
+              [ngClass]="{ 'text-indigo-300': isActivePrefix('/admin/parametres/comptes') }"></lucide-icon>
+            <span *ngIf="isOpen" class="flex-1 truncate">Comptes</span>
           </a>
         </li>
-
-        <!-- Paramètres et accès › Seuils et listes (lot 1 / 1c) : super-admin seul jusqu'au droit parametres.seuils (1g) -->
-        <li *ngIf="role === 'SUPERADMIN'" data-testid="menu-seuils-et-listes">
+        <li *ngIf="hasAccess('parametres.profils')" data-testid="menu-profils">
+          <a routerLink="/admin/parametres/profils"
+            class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
+                   hover:bg-indigo-500/10 hover:text-white transition-all duration-200"
+            [ngClass]="{
+              'bg-gradient-to-r from-indigo-500/25 to-indigo-500/5 text-white font-semibold ring-1 ring-indigo-400/25': isActivePrefix('/admin/parametres/profils'),
+              'justify-center px-0': !isOpen
+            }">
+            <span *ngIf="isActivePrefix('/admin/parametres/profils')"
+              class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-[3px] h-[60%] rounded-full bg-gradient-to-b from-indigo-300 to-indigo-500 shadow-[0_0_12px_rgba(129,140,248,0.7)]"></span>
+            <lucide-icon name="ShieldCheck" [size]="20" class="flex-shrink-0 text-slate-400 group-hover:text-indigo-200"
+              [ngClass]="{ 'text-indigo-300': isActivePrefix('/admin/parametres/profils') }"></lucide-icon>
+            <span *ngIf="isOpen" class="flex-1 truncate">Profils et droits</span>
+          </a>
+        </li>
+        <li *ngIf="hasAccess('parametres.journaux')" data-testid="menu-journal-acces">
+          <a routerLink="/admin/parametres/journal-acces"
+            class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
+                   hover:bg-indigo-500/10 hover:text-white transition-all duration-200"
+            [ngClass]="{
+              'bg-gradient-to-r from-indigo-500/25 to-indigo-500/5 text-white font-semibold ring-1 ring-indigo-400/25': isActivePrefix('/admin/parametres/journal-acces'),
+              'justify-center px-0': !isOpen
+            }">
+            <span *ngIf="isActivePrefix('/admin/parametres/journal-acces')"
+              class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-[3px] h-[60%] rounded-full bg-gradient-to-b from-indigo-300 to-indigo-500 shadow-[0_0_12px_rgba(129,140,248,0.7)]"></span>
+            <lucide-icon name="ScrollText" [size]="20" class="flex-shrink-0 text-slate-400 group-hover:text-indigo-200"
+              [ngClass]="{ 'text-indigo-300': isActivePrefix('/admin/parametres/journal-acces') }"></lucide-icon>
+            <span *ngIf="isOpen" class="flex-1 truncate">Journal des accès</span>
+          </a>
+        </li>
+        <li *ngIf="hasAccess('parametres.seuils')" data-testid="menu-seuils-et-listes">
           <a routerLink="/admin/parametres/seuils-et-listes"
             class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
                    hover:bg-indigo-500/10 hover:text-white transition-all duration-200"
             [ngClass]="{
-              'bg-gradient-to-r from-indigo-500/25 to-indigo-500/5 text-white font-semibold ring-1 ring-indigo-400/25': isActive('/admin/parametres/seuils-et-listes'),
+              'bg-gradient-to-r from-indigo-500/25 to-indigo-500/5 text-white font-semibold ring-1 ring-indigo-400/25': isActivePrefix('/admin/parametres/seuils-et-listes'),
               'justify-center px-0': !isOpen
             }">
-            <span *ngIf="isActive('/admin/parametres/seuils-et-listes')"
+            <span *ngIf="isActivePrefix('/admin/parametres/seuils-et-listes')"
               class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-[3px] h-[60%] rounded-full bg-gradient-to-b from-indigo-300 to-indigo-500 shadow-[0_0_12px_rgba(129,140,248,0.7)]"></span>
             <lucide-icon name="SlidersHorizontal" [size]="20" class="flex-shrink-0 text-slate-400 group-hover:text-indigo-200"
-              [ngClass]="{ 'text-indigo-300': isActive('/admin/parametres/seuils-et-listes') }"></lucide-icon>
+              [ngClass]="{ 'text-indigo-300': isActivePrefix('/admin/parametres/seuils-et-listes') }"></lucide-icon>
             <span *ngIf="isOpen" class="flex-1 truncate">Seuils et listes</span>
           </a>
         </li>

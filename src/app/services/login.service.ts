@@ -1,178 +1,132 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { environment } from '../../environments/environment';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { ModulesAutorises } from '../models/admin.model';
+import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap } from 'rxjs';
 
+import { environment } from '../../environments/environment';
+import { DroitsService } from './droits.service';
 
-@Injectable({
-  providedIn: 'root'
-})
+/** Réponse de `POST /api/login` et de `POST /api/login/rafraichir`. */
+export interface ReponseConnexion {
+  token: string;
+  mustChangePassword?: boolean;
+}
+
+/**
+ * Session (lot 1 / 1g, CDC §14) :
+ * - **jeton d'accès court gardé en mémoire**, jamais dans le `localStorage` ;
+ * - **jeton de rafraîchissement** dans le cookie HttpOnly `pointic_rt` (illisible en JavaScript),
+ *   posé par le serveur, envoyé seulement à `/api/login/**` (`withCredentials`) ;
+ * - au démarrage et sur un 401, `rafraichir()` obtient un nouveau jeton d'accès ; plusieurs
+ *   appels simultanés partagent la même requête (le serveur tolère aussi plusieurs onglets :
+ *   période de grâce de 30 s) ;
+ * - les droits viennent de `GET /api/moi/droits` ({@link DroitsService}), jamais du jeton.
+ */
+@Injectable({ providedIn: 'root' })
 export class LoginService {
 
-  
-  permissions$ = new BehaviorSubject<ModulesAutorises>({} as ModulesAutorises); // Observable pour les modules autorisés de l'utilisateur
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly droits = inject(DroitsService);
 
-  private baseUrl = environment.apiUrl
+  private readonly baseUrl = environment.apiUrl;
+  private jeton: string | null = null;
+  private doitChangerMotDePasse = false;
+  private rafraichissement$: Observable<string | null> | null = null;
 
-  constructor(private http: HttpClient, private router: Router) {
-    // Réhydrate les permissions depuis le stockage local au démarrage
-    // (sinon permissions$ reste vide après un rafraîchissement de page et
-    // le sidebar se vide tant que l'utilisateur ne se reconnecte pas).
-    this.permissions$.next(this.getUserPermissions());
-  }
-
-  permissionsChanged = new Subject<void>();
-
-
-  setUserPermissions(permissions: ModulesAutorises) {
-    localStorage.setItem('modulesAutorises', JSON.stringify(permissions));
-    this.permissions$.next(permissions); // Met à jour l'observable avec les nouvelles permissions
-  }
-
-  getUserPermissions(): ModulesAutorises {
-    const data = localStorage.getItem('modulesAutorises');
-    return data ? JSON.parse(data) : {} as ModulesAutorises;
-  }
-
-  /**
-   * Accès à une fonctionnalité RH précise. Point unique de vérité : la sidebar
-   * y délègue, et les barres d'onglets du module congés s'en servent pour
-   * masquer les onglets réservés aux profils RH.
-   *
-   * Rétrocompatible : un ancien claim `rh: true` (booléen) accorde l'accès à
-   * toutes les fonctionnalités.
-   */
-  accesRh(feature: string): boolean {
-    const role = this.getUserRole();
-    if (role === 'SUPERADMIN' || role === 'RH') return true;
-    const rh: any = (this.getUserPermissions() as any)?.rh;
-    if (rh === true) return true;          // legacy booléen
-    return !!rh && !!rh[feature];
-  }
-
-  /**
-   * Relit les permissions depuis le claim `modules` du JWT courant et les
-   * propage (stockage local + `permissions$`). À appeler après un login réussi.
-   */
-  notifyPermissionsChanged(): void {
-    const decoded = this.decodeToken();
-    const permissions = (decoded?.modules || {}) as ModulesAutorises;
-    this.setUserPermissions(permissions);
-  }
-
-
-
-  changePassword(email: string, oldPassword: string, newPassword: string, confirmPassword: string, role: string | null) {
-    return this.http.post<{ message: string, token: string }>(`${this.baseUrl}/login/change-password`, { email, oldPassword, newPassword, confirmPassword, role }); // message est une confirmation du changement de mot de passe en provenance du backend
-  }
-
-  getUserEmail(): string | null {
-    const payload = this.decodeToken();
-    if (!payload || !payload.email) return null;
-    return payload.email;
-  }
-
-  getMustChangePassword(): boolean {
-    const token = localStorage.getItem("token");
-    if (!token) return false;
-
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    return payload.mustChangePassword === true; // Retourne true si mustChangePassword est true, sinon false
-  }
-
-
-  login(email: string, password: string) {
-    return this.http.post<{ token: string }>(
-      `${this.baseUrl}/login`,
-      { email, password }
+  /** Connexion : jeton en mémoire, cookie posé par le serveur, puis lecture des droits. */
+  login(email: string, password: string): Observable<ReponseConnexion> {
+    return this.http.post<ReponseConnexion>(`${this.baseUrl}/login`, { email, password }, { withCredentials: true }).pipe(
+      tap(r => this.ouvrir(r)),
+      switchMap(r => this.droits.charger().pipe(map(() => r))),
     );
   }
 
-  setToken(token: string): void {
-    localStorage.setItem('token', token);
+  /**
+   * Nouveau jeton d'accès depuis le cookie. `null` si la session est terminée (cookie absent,
+   * expiré, révoqué ou inactivité dépassée). Ne lève jamais d'erreur.
+   */
+  rafraichir(): Observable<string | null> {
+    if (!this.rafraichissement$) {
+      this.rafraichissement$ = this.http
+        .post<ReponseConnexion>(`${this.baseUrl}/login/rafraichir`, {}, { withCredentials: true })
+        .pipe(
+          tap(r => this.ouvrir(r)),
+          map(r => r.token),
+          catchError(() => {
+            this.fermer();
+            return of(null);
+          }),
+          finalize(() => (this.rafraichissement$ = null)),
+          shareReplay({ bufferSize: 1, refCount: false }),
+        );
+    }
+    return this.rafraichissement$;
+  }
+
+  /**
+   * Reprise de session au chargement de l'application (rechargement de page, nouvel onglet) :
+   * rafraîchit le jeton puis lit les droits. Ne lève jamais d'erreur.
+   */
+  reprendreSession(): Observable<boolean> {
+    return this.rafraichir().pipe(
+      switchMap(jeton => (jeton ? this.droits.charger().pipe(map(d => d !== null)) : of(false))),
+    );
+  }
+
+  /** Déconnexion : révocation côté serveur (cookie effacé), oubli du jeton et des droits. */
+  deconnecter(versAccueil = true): void {
+    this.http.post(`${this.baseUrl}/login/deconnexion`, {}, { withCredentials: true })
+      .pipe(catchError(() => of(null)))
+      .subscribe();
+    this.fermer();
+    if (versAccueil) {
+      this.router.navigateByUrl('/');
+    }
+  }
+
+  /** Oublie la session côté navigateur, sans appel serveur (session déjà refusée par le serveur). */
+  fermer(): void {
+    this.jeton = null;
+    this.doitChangerMotDePasse = false;
+    this.droits.vider();
+  }
+
+  changePassword(oldPassword: string, newPassword: string, confirmPassword: string) {
+    return this.http
+      .post<{ message: string; token?: string }>(`${this.baseUrl}/login/change-password`,
+        { email: this.getUserEmail(), oldPassword, newPassword, confirmPassword })
+      .pipe(tap(r => {
+        if (r.token) {
+          this.jeton = r.token;
+        }
+        this.doitChangerMotDePasse = false;
+      }), switchMap(r => this.droits.charger().pipe(map(() => r))));
   }
 
   getToken(): string | null {
-    return localStorage.getItem('token');
+    return this.jeton;
   }
 
-
-  decodeToken(): any {
-    const token = localStorage.getItem("token");
-    if (!token) return null;
-
-    try {
-      const payload = token.split('.')[1];
-      const decoded = JSON.parse(atob(payload));
-      return decoded;
-    } catch (e) {
-      this.logout(); // token is malformed
-      console.error("Erreur de décodage du token :", e);
-      return null;
-    }
-  }
-
-
+  /** Session ouverte : un jeton d'accès en mémoire (sa validité est vérifiée par le serveur). */
   isLoggedIn(): boolean {
-    const token = localStorage.getItem("token");
-    if (!token) return false;
-
-    const payload = this.decodeToken();
-    if (!payload) return false;
-
-    const expiry = payload.exp;
-    const now = Math.floor(Date.now() / 1000);
-
-    if (!expiry || expiry < now) {
-      this.logout();
-      return false;
-    }
-
-    return true;
+    return this.jeton !== null;
   }
 
-  isTokenExpired(token: string): boolean {
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      const now = Math.floor(Date.now() / 1000);
-      return payload.exp < now;
-    } catch {
-      return true;
-    }
+  getMustChangePassword(): boolean {
+    return this.doitChangerMotDePasse || this.droits.compte?.mustChangePassword === true;
   }
 
-
-
-  getUserRole(): string {
-    const payload = this.decodeToken();
-    if (!payload || !payload.role) return 'No role found';
-    return payload.role.trim();
+  getUserEmail(): string | null {
+    return this.droits.email();
   }
-
-  getUserPoste(): string {
-    const payload = this.decodeToken();
-    if (!payload || !payload.poste) return 'No poste found';
-    return payload.poste.trim();
-  }
-
 
   getFirstNameLastName(): string | null {
-    const payload = this.decodeToken();
-    if (!payload) return null;
-
-    const prenom = payload.prenom || '';
-    const nom = payload.nom || '';
-
-    if (!prenom && !nom) return null; // aucun prénom ni nom → retourne null
-
-    return `${prenom} ${nom}`.trim();
+    return this.droits.nomComplet();
   }
 
-  logout() {
-    localStorage.removeItem('token');
+  private ouvrir(r: ReponseConnexion): void {
+    this.jeton = r.token;
+    this.doitChangerMotDePasse = r.mustChangePassword === true;
   }
-
-
 }

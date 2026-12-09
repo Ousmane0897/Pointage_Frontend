@@ -34,25 +34,14 @@ export class SuperAdminLoginPageComponent {
 
     this.loginService.login(this.email, this.password).subscribe({
       next: (res) => {
-
-        this.loginService.setToken(res.token);
-        const decoded = this.loginService.decodeToken();
-        const mustChangePassword = decoded?.mustChangePassword === true;
-
-        // Droits par module copiés depuis le jeton, comme à la connexion par l'accueil :
-        // sans cela, la sidebar et moduleGuard lisaient des droits vides (ou ceux du compte
-        // précédent) pour tout compte qui n'est pas SUPERADMIN.
-        this.loginService.notifyPermissionsChanged();
-
+        // Jeton en mémoire et droits lus dans GET /api/moi/droits (lot 1 / 1g).
+        const mustChangePassword = res.mustChangePassword === true;
         if (mustChangePassword) {
           this.toastr.info('Veuillez changer votre mot de passe lors de votre première connexion.', 'Information');
         } else {
           this.toastr.success('Connexion réussie !', 'Bienvenue');
         }
-
-        setTimeout(() => {
-          this.router.navigateByUrl(mustChangePassword ? '/change-password' : '/admin/exploitation-v2/dashboard');
-        }, 200);
+        this.router.navigateByUrl(mustChangePassword ? '/change-password' : '/admin/exploitation-v2/dashboard');
       },
 
       error: (err) => {

@@ -19,11 +19,12 @@ import {
   COULEURS_TYPE_PRODUIT,
   LIBELLES_UNITE,
 } from '../../../../../constants/stock.constants';
+import { ChampMasqueComponent } from '../../../../../shared/champ-masque/champ-masque.component';
 
 @Component({
   selector: 'app-fiche-produit',
   standalone: true,
-  imports: [CommonModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, RouterModule, LucideAngularModule, ChampMasqueComponent],
   templateUrl: './fiche-produit.component.html',
   styleUrl: './fiche-produit.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,7 +74,9 @@ export class FicheProduitComponent implements OnInit, OnDestroy {
   private chargerPhoto(id: string): void {
     this.produitService.getPhotoBlob(id).pipe(takeUntil(this.destroy$)).subscribe({
       next: blob => { this.photoUrl = URL.createObjectURL(blob); this.cdr.markForCheck(); },
-      error: () => {},
+      error: () => {
+        // Photo facultative : en cas d'échec, la fiche s'affiche sans image, sans message.
+      },
     });
   }
 

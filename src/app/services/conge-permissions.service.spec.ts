@@ -4,7 +4,9 @@ import { of, throwError } from 'rxjs';
 
 import { CongePermissionsService } from './conge-permissions.service';
 import { CongeService } from './conge.service';
-import { LoginService } from './login.service';
+import { DroitsService } from './droits.service';
+import { MoiService } from '../api/services/moi.service';
+import { MoiDroitsDto } from '../api/models/moi-droits-dto';
 import {
   DemandeConge,
   MonProfilConge,
@@ -14,7 +16,7 @@ import {
 
 describe('CongePermissionsService', () => {
   let service: CongePermissionsService;
-  let login: jest.Mocked<LoginService>;
+  let droits: DroitsService;
   let conges: jest.Mocked<CongeService>;
 
   const MOI = 'emp-moi';
@@ -41,9 +43,24 @@ describe('CongePermissionsService', () => {
     niveauxValidables,
   });
 
-  /** Connecte un rôle et résout (ou non) le profil métier. */
-  const connecte = (role: string, p: MonProfilConge | null = profil([])) => {
-    login.getUserRole.mockReturnValue(role);
+  /**
+   * Lot 1 / 1g : plus de rôle. Chaque ancien rôle devient les droits qui lui correspondent
+   * côté serveur (`CongeIdentiteService`), posés dans le vrai `DroitsService`.
+   */
+  const DROITS: Record<string, MoiDroitsDto> = {
+    // Direction générale : droit sensible VALIDER_EN_DERNIER (ancien SUPERADMIN).
+    DIRECTION: { droits: { 'rh.conges': 'LECTURE' }, sensibles: ['VALIDER_EN_DERNIER'] },
+    // RH : VALIDATION sur rh.conges.
+    RH: { droits: { 'rh.conges': 'VALIDATION' } },
+    // Dépôt pour ses subordonnés : SAISIE sur rh.congesEquipe (ancien EXPLOITATION).
+    EQUIPE: { droits: { 'rh.congesEquipe': 'SAISIE' } },
+    // Aucun droit particulier sur les congés (ancien BACKOFFICE).
+    SANS_DROIT: { droits: { 'stock.catalogue': 'LECTURE' } },
+  };
+
+  /** Pose les droits d'un profil et résout (ou non) le profil métier. */
+  const connecte = (cle: keyof typeof DROITS, p: MonProfilConge | null = profil([])) => {
+    droits.droits$.next(DROITS[cle]);
     conges.getMonProfil.mockReturnValue(
       p ? of(p) : throwError(() => ({ status: 404 })),
     );
@@ -51,33 +68,33 @@ describe('CongePermissionsService', () => {
   };
 
   beforeEach(() => {
-    login = creerEspion<LoginService>('LoginService', ['getUserRole', 'getUserEmail']);
     conges = creerEspion<CongeService>('CongeService', ['getMonProfil']);
     TestBed.configureTestingModule({
       providers: [
-        { provide: LoginService, useValue: login },
+        { provide: MoiService, useValue: { droits: jest.fn() } },
         { provide: CongeService, useValue: conges },
       ],
     });
+    droits = TestBed.inject(DroitsService);
     service = TestBed.inject(CongePermissionsService);
   });
 
   describe('peutValiderParMoi fait autorité', () => {
-    it('autorise même si le rôle ne le permettrait pas', () => {
-      connecte('BACKOFFICE');
+    it('autorise même si les droits ne le permettraient pas', () => {
+      connecte('SANS_DROIT');
       expect(service.peutValiderNiveau(demande('EN_ATTENTE_RH', { peutValiderParMoi: true })))
         .toBe(true);
     });
 
-    it('refuse même pour un SUPERADMIN', () => {
-      connecte('SUPERADMIN');
+    it('refuse même pour la Direction générale', () => {
+      connecte('DIRECTION');
       expect(service.peutValiderNiveau(demande('EN_ATTENTE_DG', { peutValiderParMoi: false })))
         .toBe(false);
     });
   });
 
-  describe('SUPERADMIN (Direction générale)', () => {
-    beforeEach(() => connecte('SUPERADMIN', profil(['DIRECTION_GENERALE'])));
+  describe('Direction générale (VALIDER_EN_DERNIER)', () => {
+    beforeEach(() => connecte('DIRECTION', profil(['DIRECTION_GENERALE'])));
 
     it('valide les trois niveaux', () => {
       expect(service.peutValiderNiveau(demande('EN_ATTENTE_SUPERIEUR'))).toBe(true);
@@ -95,7 +112,7 @@ describe('CongePermissionsService', () => {
     });
   });
 
-  describe('RH', () => {
+  describe('RH (VALIDATION sur rh.conges)', () => {
     beforeEach(() => connecte('RH', profil(['RH'])));
 
     it('valide le niveau 2 uniquement', () => {
@@ -109,8 +126,8 @@ describe('CongePermissionsService', () => {
     });
   });
 
-  describe('EXPLOITATION', () => {
-    beforeEach(() => connecte('EXPLOITATION', profil(['SUPERIEUR'])));
+  describe('dépôt pour l’équipe (SAISIE sur rh.congesEquipe)', () => {
+    beforeEach(() => connecte('EQUIPE', profil(['SUPERIEUR'])));
 
     it('peut créer pour autrui — la liste sera bornée serveur à ses subordonnés', () => {
       expect(service.estExploitation()).toBe(true);
@@ -129,7 +146,7 @@ describe('CongePermissionsService', () => {
   });
 
   describe('supérieur hiérarchique (sans rôle particulier)', () => {
-    beforeEach(() => connecte('BACKOFFICE', profil(['SUPERIEUR'])));
+    beforeEach(() => connecte('SANS_DROIT', profil(['SUPERIEUR'])));
 
     it('valide le niveau 1 de ses subordonnés seulement', () => {
       const mien = demande('EN_ATTENTE_SUPERIEUR', { superieurHierarchiqueId: MOI });
@@ -144,7 +161,7 @@ describe('CongePermissionsService', () => {
       expect(service.peutValiderNiveau(demande('EN_ATTENTE_DG', d))).toBe(false);
     });
 
-    it('ne peut pas créer pour autrui — être manager ne suffit pas, seul le rôle ouvre le droit', () => {
+    it('ne peut pas créer pour autrui — être manager ne suffit pas, seul rh.congesEquipe ouvre le droit', () => {
       expect(service.peutCreerPourAutrui()).toBe(false);
     });
 
@@ -154,7 +171,7 @@ describe('CongePermissionsService', () => {
   });
 
   describe('employé sans habilitation', () => {
-    beforeEach(() => connecte('BACKOFFICE', profil([])));
+    beforeEach(() => connecte('SANS_DROIT', profil([])));
 
     it('ne valide aucun niveau', () => {
       expect(service.peutValiderNiveau(demande('EN_ATTENTE_SUPERIEUR'))).toBe(false);
@@ -173,7 +190,7 @@ describe('CongePermissionsService', () => {
   });
 
   describe('statuts terminaux', () => {
-    beforeEach(() => connecte('SUPERADMIN', profil(['DIRECTION_GENERALE'])));
+    beforeEach(() => connecte('DIRECTION', profil(['DIRECTION_GENERALE'])));
 
     (['APPROUVE', 'REFUSE', 'ANNULE'] as StatutDemande[]).forEach(statut => {
       it(`n’autorise ni validation ni annulation sur ${statut}`, () => {
@@ -185,7 +202,7 @@ describe('CongePermissionsService', () => {
 
   describe('legacy EN_ATTENTE', () => {
     it('est traité comme le niveau supérieur', () => {
-      connecte('BACKOFFICE', profil(['SUPERIEUR']));
+      connecte('SANS_DROIT', profil(['SUPERIEUR']));
       expect(service.peutValiderNiveau(demande('EN_ATTENTE', { superieurHierarchiqueId: MOI })))
         .toBe(true);
       expect(service.peutValiderNiveau(demande('EN_ATTENTE', { superieurHierarchiqueId: 'x' })))
@@ -194,7 +211,7 @@ describe('CongePermissionsService', () => {
   });
 
   describe('profil non résolu (backend indisponible)', () => {
-    beforeEach(() => connecte('BACKOFFICE', null));
+    beforeEach(() => connecte('SANS_DROIT', null));
 
     it('reste permissif sur le niveau 1 — le serveur tranchera', () => {
       expect(service.profilResolu()).toBe(false);
@@ -202,7 +219,7 @@ describe('CongePermissionsService', () => {
       expect(service.peutAnnuler(demande('EN_ATTENTE_SUPERIEUR'))).toBe(true);
     });
 
-    it('reste strict sur les niveaux gouvernés par un rôle', () => {
+    it('reste strict sur les niveaux gouvernés par un droit', () => {
       expect(service.peutValiderNiveau(demande('EN_ATTENTE_RH'))).toBe(false);
       expect(service.peutValiderNiveau(demande('EN_ATTENTE_DG'))).toBe(false);
     });
@@ -212,30 +229,52 @@ describe('CongePermissionsService', () => {
     });
   });
 
+  describe('niveaux exigés (comme CongeIdentiteService côté serveur)', () => {
+    it('LECTURE ou SAISIE sur rh.conges ne fait pas un RH', () => {
+      droits.droits$.next({ droits: { 'rh.conges': 'SAISIE' } });
+      expect(service.estRh()).toBe(false);
+      droits.droits$.next({ droits: { 'rh.conges': 'TOUT' } });
+      expect(service.estRh()).toBe(true);
+    });
+
+    it('LECTURE sur rh.congesEquipe ne permet pas de déposer pour l’équipe', () => {
+      droits.droits$.next({ droits: { 'rh.congesEquipe': 'LECTURE' } });
+      expect(service.estExploitation()).toBe(false);
+      expect(service.peutCreerPourAutrui()).toBe(false);
+    });
+
+    it('hors session (droits vidés), plus rien n’est accordé', () => {
+      connecte('RH', profil(['RH']));
+      droits.vider();
+      expect(service.estRh()).toBe(false);
+      expect(service.peutValiderNiveau(demande('EN_ATTENTE_RH'))).toBe(false);
+    });
+  });
+
   describe('périmètre de lecture (affichage seulement)', () => {
     it('RH et Direction générale voient tous les congés', () => {
       connecte('RH');
       expect(service.voitTousLesConges()).toBe(true);
       expect(service.voitPlusieursEmployes()).toBe(true);
 
-      connecte('SUPERADMIN', profil(['DIRECTION_GENERALE']));
+      connecte('DIRECTION', profil(['DIRECTION_GENERALE']));
       expect(service.voitTousLesConges()).toBe(true);
     });
 
     it('un agent sans subordonné ne voit que les siens', () => {
-      connecte('BACKOFFICE', profil([]));
+      connecte('SANS_DROIT', profil([]));
       expect(service.voitTousLesConges()).toBe(false);
       expect(service.voitPlusieursEmployes()).toBe(false);
     });
 
     it('un supérieur hiérarchique voit plusieurs employés sans tout voir', () => {
-      connecte('BACKOFFICE', profil(['SUPERIEUR']));
+      connecte('SANS_DROIT', profil(['SUPERIEUR']));
       expect(service.voitTousLesConges()).toBe(false);
       expect(service.voitPlusieursEmployes()).toBe(true);
     });
 
     it('profil non résolu ⇒ restrictif (parti pris inverse du reste du service)', () => {
-      connecte('BACKOFFICE', null);
+      connecte('SANS_DROIT', null);
       expect(service.voitPlusieursEmployes()).toBe(false);
     });
   });

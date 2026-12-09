@@ -11,10 +11,7 @@ module.exports = {
     '/node_modules/',
     '<rootDir>/src/app/adminPage/admin/admin.component.spec.ts',
     '<rootDir>/src/app/shared/confirm-dialog/confirm-dialog.component.spec.ts',
-    '<rootDir>/src/app/adminPage/gestion-privilege/gestion-privilege.component.spec.ts',
     '<rootDir>/src/app/adminPage/header/header.component.spec.ts',
-    '<rootDir>/src/app/adminPage/sidebar/sidebar.component.spec.ts',
-    '<rootDir>/src/app/super-admin-login-page/super-admin-login-page.component.spec.ts',
     '<rootDir>/src/app/services/websocket.service.spec.ts',
   ],
 };

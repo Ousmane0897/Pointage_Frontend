@@ -1,26 +1,27 @@
 import { inject } from '@angular/core';
 import { CanActivateChildFn, Router } from '@angular/router';
-import { LoginService } from '../services/login.service';
+import { DroitsService } from '../services/droits.service';
 
 /**
- * Garde d'affichage par module, posée sur les routes `admin/...`.
+ * Garde d'affichage par module, posée sur les routes `admin/...` (lot 1 / 1g : droits lus dans
+ * `GET /api/moi/droits` par {@link DroitsService}, niveau LECTURE au moins).
  *
  * ⚠ Confort d'affichage uniquement : la vraie protection est côté serveur
- * (`@PreAuthorize("@droits.peut(...)")`, lot 0 sécurité). Cette garde évite seulement
- * qu'un compte ouvre par l'URL un écran dont la sidebar lui masque l'entrée — il y
- * recevrait de toute façon des 403.
+ * (`@PreAuthorize("@droits.peut(...)")`). Cette garde évite seulement qu'un compte ouvre par
+ * l'URL un écran dont la barre latérale lui masque l'entrée — il y recevrait des 403.
  *
- * Mêmes règles que la sidebar : SUPERADMIN passe partout ; les drapeaux `rh.*` passent
- * par `LoginService.accesRh` (rôle RH, ancien booléen `rh: true`) ; `module.*` = au moins
- * un drapeau du module.
+ * Mêmes clés que la barre latérale : une sous-rubrique (`stock.catalogue`) ou un joker
+ * (`module.*` = au moins une sous-rubrique du module).
  */
 
 /** Préfixe de route (sous /admin/) → drapeaux acceptés (l'un d'eux suffit). Le plus long préfixe l'emporte. */
 export const DROITS_PAR_ROUTE: readonly [string, string[]][] = [
-  ['gestion-privilege', ['admin']],
-  // Paramètres et accès (1c) : droit `parametres.seuils` branché en 1g ; d'ici là, aucun compte ne
-  // l'a et seul le SUPERADMIN passe (comme le serveur, `@droits.estSuperAdmin()`).
-  ['parametres', ['parametres.seuils']],
+  // Paramètres et accès (1g, CDC §13.1) : une sous-rubrique `parametres.*` par écran.
+  ['parametres/comptes', ['parametres.utilisateurs']],
+  ['parametres/profils', ['parametres.profils']],
+  ['parametres/journal-acces', ['parametres.journaux']],
+  ['parametres/seuils-et-listes', ['parametres.seuils']],
+  ['parametres', ['parametres.*']],
   ['exploitation-v2/dashboard', ['dashboard']],
 
   // RH — Gestion du personnel
@@ -33,10 +34,10 @@ export const DROITS_PAR_ROUTE: readonly [string, string[]][] = [
   ['rh/temps-et-presences/pointage-centralise', ['rh.pointageCentralise']],
   ['rh/temps-et-presences/absences', ['rh.absences', 'rh.conges', 'rh.dossierEmploye']],
   ['rh/temps-et-presences/conges/validation', ['rh.congesValidation']],
-  ['rh/temps-et-presences/conges/parametres', ['rh.congesParametres']],
+  ['rh/temps-et-presences/conges/parametres', ['rh.conges', 'parametres.seuils']],
   ['rh/temps-et-presences/heures-supplementaires', ['rh.heuresSupplementaires']],
   ['rh/temps-et-presences/recapitulatif', ['rh.recapitulatif']],
-  ['rh/temps-et-presences/jours-feries', ['rh.joursFeries']],
+  ['rh/temps-et-presences/jours-feries', ['rh.*']],
   // RH — Paie
   ['rh/paie/grille-salariale', ['rh.grilleSalariale']],
   ['rh/paie/calcul-bulletin', ['rh.calculBulletin']],
@@ -114,25 +115,10 @@ export function droitsPourUrl(url: string): string[] | null {
   return meilleur ? meilleur[1] : null;
 }
 
-/** Évalue un drapeau comme la sidebar (`hasAccess` / `accesRh`). */
-export function aLeDroit(loginService: LoginService, drapeau: string): boolean {
-  if (loginService.getUserRole() === 'SUPERADMIN') return true;
-  const [module, flag] = drapeau.split('.', 2);
-  if (module === 'rh' && flag && flag !== '*') return loginService.accesRh(flag);
-  const modules = (loginService.getUserPermissions() || {}) as unknown as Record<string, unknown>;
-  const valeur = modules[module];
-  if (!flag) return valeur === true;
-  if (module === 'rh' && (loginService.getUserRole() === 'RH' || valeur === true)) return true;
-  if (!valeur || typeof valeur !== 'object') return false;
-  const sousModule = valeur as unknown as Record<string, unknown>;
-  if (flag === '*') return Object.values(sousModule).some(v => v === true);
-  return sousModule[flag] === true;
-}
-
 export const moduleGuard: CanActivateChildFn = (_route, state) => {
-  const loginService = inject(LoginService);
-  const droits = droitsPourUrl(state.url);
-  if (!droits || droits.some(d => aLeDroit(loginService, d))) {
+  const droits = inject(DroitsService);
+  const requis = droitsPourUrl(state.url);
+  if (!requis || droits.peutUnParmi(requis)) {
     return true;
   }
   return inject(Router).createUrlTree(['/admin/page-par-defaut-apres-login']);

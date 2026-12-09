@@ -24,6 +24,7 @@ import {
   LIBELLES_UNITE,
   DEVISE,
 } from '../../../../../constants/stock.constants';
+import { ChampMasqueComponent } from '../../../../../shared/champ-masque/champ-masque.component';
 
 /**
  * Fiche détaillée d'un chantier — Module Stock v2 / 7.5 (fonctionnalité 2).
@@ -35,7 +36,7 @@ import {
 @Component({
   selector: 'app-fiche-chantier',
   standalone: true,
-  imports: [CommonModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, RouterModule, LucideAngularModule, ChampMasqueComponent],
   templateUrl: './fiche-chantier.component.html',
   styleUrl: './fiche-chantier.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

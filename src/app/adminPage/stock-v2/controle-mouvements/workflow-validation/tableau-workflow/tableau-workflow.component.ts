@@ -146,7 +146,7 @@ export class TableauWorkflowComponent implements OnInit, OnDestroy {
 
   valider(b: BonWorkflow, event?: Event): void {
     event?.stopPropagation();
-    if (!this.perms.peutValider()) return;
+    if (!this.perms.peutValider(b.sens)) return;
     this.dialog.open(ConfirmDialogComponent, {
       width: '460px',
       data: {
@@ -196,7 +196,7 @@ export class TableauWorkflowComponent implements OnInit, OnDestroy {
   }
 
   confirmerRefus(): void {
-    if (!this.bonEnCours || !this.perms.peutValider()) return;
+    if (!this.bonEnCours || !this.perms.peutValider(this.bonEnCours.sens)) return;
     if (this.commentaireRefus.invalid) {
       this.commentaireRefus.markAsTouched();
       this.toastr.warning('Le motif de refus est obligatoire.');

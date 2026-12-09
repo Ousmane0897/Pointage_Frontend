@@ -1,6 +1,6 @@
 import { creerEspion } from '../../testing/espions';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { Router, UrlTree } from '@angular/router';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 
 import { AuthGuard } from './auth.guard';
@@ -16,13 +16,17 @@ describe('AuthGuard', () => {
   const createState = (url: string): RouterStateSnapshot =>
     ({ url } as RouterStateSnapshot);
 
+  /** Arbre d'URL factice : la garde renvoie un `UrlTree` au lieu de naviguer elle-même. */
+  const arbre = (commandes: unknown[]) => ({ commandes } as unknown as UrlTree);
+
   beforeEach(() => {
     const loginSpy = creerEspion('LoginService', [
       'isLoggedIn',
       'getMustChangePassword'
     ]);
 
-    const routerSpy = creerEspion('Router', ['navigate']);
+    const routerSpy = creerEspion<Router>('Router', ['navigate', 'createUrlTree']);
+    routerSpy.createUrlTree.mockImplementation(arbre);
 
     TestBed.configureTestingModule({
       providers: [
@@ -38,84 +42,74 @@ describe('AuthGuard', () => {
   });
 
   // ======================================================
-  // 1️⃣ ROUTES JAMAIS BLOQUÉES
+  // 1️⃣ ROUTE JAMAIS BLOQUÉE
   // ======================================================
-  it('should allow access to /super-admin-login', () => {
-    const state = createState('/super-admin-login');
+  it('laisse toujours passer /super-admin-login, même sans session', () => {
+    loginService.isLoggedIn.mockReturnValue(false);
 
-    const result = guard.canActivate(mockRoute, state);
-
-    expect(result).toBe(true);
-    expect(router.navigate).not.toHaveBeenCalled();
-  });
-
-  it('should allow access to /change-password', () => {
-    const state = createState('/change-password');
-
-    const result = guard.canActivate(mockRoute, state);
+    const result = guard.canActivate(mockRoute, createState('/super-admin-login'));
 
     expect(result).toBe(true);
-    expect(router.navigate).not.toHaveBeenCalled();
+    expect(router.createUrlTree).not.toHaveBeenCalled();
   });
 
   // ======================================================
-  // 2️⃣ UTILISATEUR NON CONNECTÉ
+  // 2️⃣ PAS DE SESSION (aucun jeton en mémoire après la reprise au démarrage)
   // ======================================================
-  it('should redirect to login if user is not logged in', () => {
+  it('renvoie vers la connexion sans session', () => {
     loginService.isLoggedIn.mockReturnValue(false);
     loginService.getMustChangePassword.mockReturnValue(false);
 
-    const state = createState('/dashboard');
+    const result = guard.canActivate(mockRoute, createState('/dashboard'));
 
-    const result = guard.canActivate(mockRoute, state);
+    expect(result).toEqual(arbre(['/super-admin-login']));
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
 
-    expect(result).toBe(false);
-    expect(router.navigate).toHaveBeenCalledWith(['/super-admin-login']);
+  it('protège aussi /change-password sans session', () => {
+    loginService.isLoggedIn.mockReturnValue(false);
+
+    const result = guard.canActivate(mockRoute, createState('/change-password'));
+
+    expect(result).toEqual(arbre(['/super-admin-login']));
   });
 
   // ======================================================
   // 3️⃣ PREMIÈRE CONNEXION (CHANGEMENT MOT DE PASSE)
   // ======================================================
-  it('should redirect to change-password if must change password', () => {
+  it('renvoie vers le changement de mot de passe s’il est exigé', () => {
     loginService.isLoggedIn.mockReturnValue(true);
     loginService.getMustChangePassword.mockReturnValue(true);
 
-    const state = createState('/dashboard');
+    const result = guard.canActivate(mockRoute, createState('/dashboard'));
 
-    const result = guard.canActivate(mockRoute, state);
-
-    expect(result).toBe(false);
-    expect(router.navigate).toHaveBeenCalledWith(['/change-password']);
+    expect(result).toEqual(arbre(['/change-password']));
   });
 
   // ======================================================
-  // 4️⃣ UTILISATEUR CONNECTÉ & OK
+  // 4️⃣ SESSION OUVERTE ET MOT DE PASSE À JOUR
   // ======================================================
-  it('should allow access if user is logged in and password is ok', () => {
+  it('laisse passer une session ouverte', () => {
     loginService.isLoggedIn.mockReturnValue(true);
     loginService.getMustChangePassword.mockReturnValue(false);
 
-    const state = createState('/dashboard');
-
-    const result = guard.canActivate(mockRoute, state);
+    const result = guard.canActivate(mockRoute, createState('/dashboard'));
 
     expect(result).toBe(true);
-    expect(router.navigate).not.toHaveBeenCalled();
+    expect(router.createUrlTree).not.toHaveBeenCalled();
   });
 
   // ======================================================
-  // 5️⃣ CAS LIMITE : change-password autorisé même si mustChangePassword = true
+  // 5️⃣ CAS LIMITE : /change-password ouvert si le changement est exigé
   // ======================================================
-  it('should allow access to /change-password even if mustChangePassword is true', () => {
+  it('laisse passer /change-password quand le changement est exigé', () => {
     loginService.isLoggedIn.mockReturnValue(true);
     loginService.getMustChangePassword.mockReturnValue(true);
 
-    const state = createState('/change-password');
-
-    const result = guard.canActivate(mockRoute, state);
+    const result = guard.canActivate(mockRoute, createState('/change-password'));
 
     expect(result).toBe(true);
-    expect(router.navigate).not.toHaveBeenCalled();
+    expect(router.createUrlTree).not.toHaveBeenCalled();
   });
 
 });

@@ -18,12 +18,9 @@ describe('HomePageComponent', () => {
   let router: Router; // ✅ Router réel Angular
 
   beforeEach(async () => {
-    loginService = creerEspion('LoginService', [
-      'login',
-      'setToken',
-      'decodeToken',
-      'notifyPermissionsChanged'
-    ]);
+    // Lot 1 / 1g : `login()` garde le jeton en mémoire et charge les droits lui-même ;
+    // le composant ne décode ni ne stocke plus rien.
+    loginService = creerEspion('LoginService', ['login']);
 
     toastr = creerEspion('ToastrService', ['success', 'error', 'info']);
 
@@ -88,11 +85,7 @@ describe('HomePageComponent', () => {
   // ===============================
 
   it('redirige vers change-password si mustChangePassword = true', fakeAsync(() => {
-    loginService.login.mockReturnValue(of({ token: 'fake-token' }));
-    loginService.decodeToken.mockReturnValue({
-      mustChangePassword: true,
-      modules: {}
-    });
+    loginService.login.mockReturnValue(of({ token: 'fake-token', mustChangePassword: true }));
 
     component.contactForm.setValue({
       email: 'test@mail.com',
@@ -102,7 +95,8 @@ describe('HomePageComponent', () => {
     component.login();
     tick(200); // simule le passage du temps pour les opérations asynchrones
 
-    expect(loginService.setToken).toHaveBeenCalledWith('fake-token');
+    expect(loginService.login).toHaveBeenCalledWith('test@mail.com', '123456');
+    expect(component.showForm).toBe(false);
     expect(toastr.info).toHaveBeenCalled();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/change-password');
 
@@ -114,11 +108,7 @@ describe('HomePageComponent', () => {
   // ===============================
 
   it('redirige vers dashboard si login normal', fakeAsync(() => {
-    loginService.login.mockReturnValue(of({ token: 'fake-token' }));
-    loginService.decodeToken.mockReturnValue({
-      mustChangePassword: false,
-      modules: {}
-    });
+    loginService.login.mockReturnValue(of({ token: 'fake-token', mustChangePassword: false }));
 
     component.contactForm.setValue({
       email: 'admin@test.com',
@@ -128,7 +118,7 @@ describe('HomePageComponent', () => {
     component.login();
     tick(200); // simule le passage du temps pour les opérations asynchrones
 
-    expect(loginService.notifyPermissionsChanged).toHaveBeenCalled();
+    expect(loginService.login).toHaveBeenCalledWith('admin@test.com', '123456');
     expect(toastr.success).toHaveBeenCalled();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/admin/exploitation-v2/dashboard');
 
@@ -155,6 +145,26 @@ describe('HomePageComponent', () => {
       'Erreur login',
       'Erreur de connexion'
     );
+  });
+
+  it('message par défaut si le serveur n’en donne pas', () => {
+    loginService.login.mockReturnValue(throwError(() => ({ status: 0 })));
+
+    component.contactForm.setValue({ email: 'test@mail.com', password: 'x' });
+    component.login();
+
+    expect(toastr.error).toHaveBeenCalledWith('Email ou mot de passe incorrect', 'Erreur de connexion');
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('ne stocke plus rien dans le localStorage', () => {
+    localStorage.clear();
+    loginService.login.mockReturnValue(of({ token: 'fake-token' }));
+
+    component.contactForm.setValue({ email: 'test@mail.com', password: '123456' });
+    component.login();
+
+    expect(localStorage.length).toBe(0);
   });
 
   // ===============================
