@@ -123,11 +123,11 @@
             </div>
             <div class="flex items-center gap-1.5 text-sm text-gray-500">
               <lucide-icon name="Mail" class="w-4 h-4 text-gray-400 shrink-0"></lucide-icon>
-              {{ employe.email || '—' }}
+              <app-champ-masque [objet]="employe" champ="email">{{ employe.email || '—' }}</app-champ-masque>
             </div>
             <div class="flex items-center gap-1.5 text-sm text-gray-500">
               <lucide-icon name="Phone" class="w-4 h-4 text-gray-400 shrink-0"></lucide-icon>
-              {{ employe.telephone || '—' }}
+              <app-champ-masque [objet]="employe" champ="telephone">{{ employe.telephone || '—' }}</app-champ-masque>
             </div>
             <div class="flex items-center gap-1.5 text-sm text-gray-500" *ngIf="employe.dateEmbauche">
               <lucide-icon name="CalendarCheck" class="w-4 h-4 text-gray-400 shrink-0"></lucide-icon>
@@ -310,11 +310,11 @@
             <dl class="space-y-3">
               <div class="flex justify-between items-start gap-3">
                 <dt class="text-sm text-gray-500 shrink-0">Téléphone</dt>
-                <dd class="text-sm font-medium text-gray-800 text-right">{{ employe.telephone || '—' }}</dd>
+                <dd class="text-sm font-medium text-gray-800 text-right"><app-champ-masque [objet]="employe" champ="telephone">{{ employe.telephone || '—' }}</app-champ-masque></dd>
               </div>
               <div class="flex justify-between items-start gap-3">
                 <dt class="text-sm text-gray-500 shrink-0">Email</dt>
-                <dd class="text-sm font-medium text-gray-800 text-right break-all">{{ employe.email || '—' }}</dd>
+                <dd class="text-sm font-medium text-gray-800 text-right break-all"><app-champ-masque [objet]="employe" champ="email">{{ employe.email || '—' }}</app-champ-masque></dd>
               </div>
               <div class="flex justify-between items-start gap-3">
                 <dt class="text-sm text-gray-500 shrink-0">Adresse</dt>

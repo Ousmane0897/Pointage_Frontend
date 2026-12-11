@@ -56,8 +56,8 @@
 
       <!-- Département -->
       <div class="flex flex-col gap-1 min-w-[160px]">
-        <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">Département</label>
-        <select
+        <label for="le-departement" class="text-xs font-medium text-gray-500 uppercase tracking-wide">Département</label>
+        <select id="le-departement"
           [(ngModel)]="filtres.departement"
           class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
           <option value="">Tous les départements</option>
@@ -67,8 +67,8 @@
 
       <!-- Site -->
       <div class="flex flex-col gap-1 min-w-[160px]">
-        <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">Site</label>
-        <select
+        <label for="le-site" class="text-xs font-medium text-gray-500 uppercase tracking-wide">Site</label>
+        <select id="le-site"
           [(ngModel)]="filtres.site"
           class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
           <option value="">Tous les sites</option>
@@ -78,8 +78,8 @@
 
       <!-- Poste -->
       <div class="flex flex-col gap-1 min-w-[160px]">
-        <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">Poste</label>
-        <select
+        <label for="le-poste" class="text-xs font-medium text-gray-500 uppercase tracking-wide">Poste</label>
+        <select id="le-poste"
           [(ngModel)]="filtres.poste"
           class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
           <option value="">Tous les postes</option>
@@ -89,8 +89,8 @@
 
       <!-- Statut -->
       <div class="flex flex-col gap-1 min-w-[160px]">
-        <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">Statut</label>
-        <select
+        <label for="le-statut" class="text-xs font-medium text-gray-500 uppercase tracking-wide">Statut</label>
+        <select id="le-statut"
           [(ngModel)]="filtres.statut"
           class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
           <option value="">Tous les statuts</option>
@@ -209,7 +209,7 @@
             <!-- Nom Complet -->
             <td class="px-4 py-3">
               <div class="font-medium text-gray-800">{{ employe.prenom }} {{ employe.nom }}</div>
-              <div class="text-xs text-gray-400 mt-0.5">{{ employe.email }}</div>
+              <div class="text-xs text-gray-400 mt-0.5"><app-champ-masque [objet]="employe" champ="email">{{ employe.email }}</app-champ-masque></div>
             </td>
 
             <!-- Poste -->
