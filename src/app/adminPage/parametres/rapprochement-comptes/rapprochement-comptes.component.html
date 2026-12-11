@@ -1,0 +1,131 @@
+<div class="max-w-7xl mx-auto p-4 space-y-5" data-testid="ecran-rapprochement-comptes">
+
+  <div>
+    <p class="text-sm text-slate-500">Paramètres et accès</p>
+    <h1 class="mt-1 flex items-center gap-2 text-2xl font-bold text-slate-900">
+      <lucide-icon name="Scale" class="h-7 w-7 text-indigo-600"></lucide-icon>
+      Rapprochement des comptes
+    </h1>
+    <p class="mt-1 text-sm text-slate-600">
+      Comptes repris de l'ancienne version sans fiche du Personnel certaine. Reliez chacun à une fiche,
+      ou passez-le en accès externe (avec une date de fin) ou en compte technique.
+    </p>
+  </div>
+
+  <div class="flex gap-2">
+    <button type="button" (click)="changerStatut('A_TRAITER')" data-testid="rapprochement-a-traiter"
+      class="rounded-xl px-4 py-2 text-sm font-medium"
+      [ngClass]="statut === 'A_TRAITER' ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-300 text-slate-700'">
+      À traiter
+    </button>
+    <button type="button" (click)="changerStatut('TRAITE')" data-testid="rapprochement-traites"
+      class="rounded-xl px-4 py-2 text-sm font-medium"
+      [ngClass]="statut === 'TRAITE' ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-300 text-slate-700'">
+      Traités
+    </button>
+  </div>
+
+  <div *ngIf="erreur" data-testid="rapprochement-erreur"
+    class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ erreur }}</div>
+
+  <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-4 py-3">Compte</th>
+          <th class="px-4 py-3">Nom</th>
+          <th class="px-4 py-3">Motif</th>
+          <th class="px-4 py-3">Fiches candidates</th>
+          <th class="px-4 py-3">{{ statut === 'TRAITE' ? 'Décision' : '' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="chargement"><td colspan="5" class="px-4 py-6 text-center text-slate-500">Chargement…</td></tr>
+        <tr *ngIf="!chargement && cas.length === 0">
+          <td colspan="5" class="px-4 py-6 text-center text-slate-500" data-testid="rapprochement-vide">Aucun compte.</td>
+        </tr>
+        <tr *ngFor="let c of cas" class="border-t border-slate-100" data-testid="rapprochement-ligne">
+          <td class="px-4 py-2 text-slate-700">
+            {{ c.email || '—' }}
+            <span *ngIf="!c.compteActif" class="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">inactif</span>
+          </td>
+          <td class="px-4 py-2 text-slate-700">{{ nom(c) }}</td>
+          <td class="px-4 py-2 text-slate-600" data-testid="rapprochement-motif">{{ motif(c) }}</td>
+          <td class="px-4 py-2 text-xs text-slate-600">
+            <span *ngIf="!c.candidats?.length">—</span>
+            <span *ngFor="let f of c.candidats" class="block">
+              {{ f.matricule }} — {{ f.prenom }} {{ f.nom }}<span *ngIf="f.dejaLiee" class="text-amber-700"> (déjà reliée)</span>
+            </span>
+          </td>
+          <td class="px-4 py-2 text-right">
+            <button *ngIf="statut === 'A_TRAITER' && peutDecider" type="button" (click)="ouvrir(c)"
+              data-testid="rapprochement-decider"
+              class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">
+              Décider
+            </button>
+            <span *ngIf="statut === 'TRAITE' && c.decision" class="text-xs text-slate-600">
+              {{ libelleAction(c.decision.action) }} · {{ c.decision.auteurNom }}
+              · {{ c.decision.le | date: 'dd/MM/yyyy' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Panneau de décision -->
+  <div *ngIf="courant" class="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm space-y-4" data-testid="rapprochement-panneau">
+    <div class="flex items-start justify-between">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900">{{ courant.email }}</h2>
+        <p class="text-sm text-slate-600">{{ motif(courant) }}</p>
+      </div>
+      <button type="button" (click)="fermer()" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100" title="Fermer">
+        <lucide-icon name="X" class="h-5 w-5"></lucide-icon>
+      </button>
+    </div>
+
+    <div class="flex flex-wrap gap-4">
+      <label *ngFor="let a of ACTIONS" class="flex items-center gap-2 text-sm">
+        <input type="radio" name="action" [value]="a" [(ngModel)]="decision.action" [attr.data-testid]="'rapprochement-action-' + a">
+        {{ LIBELLES_ACTION[a] }}
+      </label>
+    </div>
+
+    <label *ngIf="decision.action === 'LIER'" class="block text-sm">Fiche du Personnel
+      <select [(ngModel)]="decision.employeId" data-testid="rapprochement-fiche"
+        class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        <option value="">— Choisir une fiche —</option>
+        <optgroup label="Fiches candidates" *ngIf="courant.candidats?.length">
+          <option *ngFor="let f of courant.candidats" [value]="f.id" [disabled]="f.dejaLiee">
+            {{ f.matricule }} — {{ f.prenom }} {{ f.nom }}{{ f.poste ? ' (' + f.poste + ')' : '' }}{{ f.dejaLiee ? ' — déjà reliée' : '' }}
+          </option>
+        </optgroup>
+        <optgroup label="Autres fiches sans compte">
+          <option *ngFor="let f of autresFiches()" [value]="f.id">{{ f.libelle }}{{ f.detail ? ' — ' + f.detail : '' }}</option>
+        </optgroup>
+      </select>
+    </label>
+
+    <label *ngIf="decision.action === 'EXTERNE'" class="block text-sm">Fin de l'accès
+      <input type="date" [(ngModel)]="decision.dateExpiration" data-testid="rapprochement-date-fin"
+        class="mt-1 block rounded-xl border border-slate-300 px-3 py-2 text-sm">
+    </label>
+
+    <label class="block text-sm">Motif <span class="text-slate-400">({{ MOTIF_MIN }} caractères au moins)</span>
+      <textarea [(ngModel)]="decision.motif" rows="2" data-testid="rapprochement-motif-decision"
+        class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+    </label>
+
+    <div *ngIf="erreurDecision" data-testid="rapprochement-erreur-decision"
+      class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ erreurDecision }}</div>
+
+    <div class="flex justify-end gap-2">
+      <button type="button" (click)="fermer()" class="rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Annuler</button>
+      <button type="button" (click)="decider()" [disabled]="!decisionValide() || envoi" data-testid="rapprochement-valider"
+        class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
+        Enregistrer la décision
+      </button>
+    </div>
+  </div>
+</div>

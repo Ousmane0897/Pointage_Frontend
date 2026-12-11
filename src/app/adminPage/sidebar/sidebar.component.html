@@ -121,6 +121,21 @@
             <span *ngIf="isOpen" class="flex-1 truncate">Profils et droits</span>
           </a>
         </li>
+        <li *ngIf="hasAccess('parametres.utilisateurs')" data-testid="menu-rapprochement-comptes">
+          <a routerLink="/admin/parametres/rapprochement-comptes"
+            class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
+                   hover:bg-indigo-500/10 hover:text-white transition-all duration-200"
+            [ngClass]="{
+              'bg-gradient-to-r from-indigo-500/25 to-indigo-500/5 text-white font-semibold ring-1 ring-indigo-400/25': isActivePrefix('/admin/parametres/rapprochement-comptes'),
+              'justify-center px-0': !isOpen
+            }">
+            <span *ngIf="isActivePrefix('/admin/parametres/rapprochement-comptes')"
+              class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-[3px] h-[60%] rounded-full bg-gradient-to-b from-indigo-300 to-indigo-500 shadow-[0_0_12px_rgba(129,140,248,0.7)]"></span>
+            <lucide-icon name="Scale" [size]="20" class="flex-shrink-0 text-slate-400 group-hover:text-indigo-200"
+              [ngClass]="{ 'text-indigo-300': isActivePrefix('/admin/parametres/rapprochement-comptes') }"></lucide-icon>
+            <span *ngIf="isOpen" class="flex-1 truncate">Rapprochement des comptes</span>
+          </a>
+        </li>
         <li *ngIf="hasAccess('parametres.journaux')" data-testid="menu-journal-acces">
           <a routerLink="/admin/parametres/journal-acces"
             class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
@@ -212,6 +227,15 @@
                            hover:bg-indigo-500/10 hover:text-white transition-all duration-200">
                     <lucide-icon name="ListChecks" class="w-3.5 h-3.5 text-emerald-400"></lucide-icon>
                     <span class="flex-1 truncate">Affectations</span>
+                  </a>
+                </li>
+                <li *ngIf="accessRh('dossierEmploye')" data-testid="menu-cas-a-trancher">
+                  <a routerLink="/admin/rh/gestion-du-personnel/cas-a-trancher"
+                    routerLinkActive="!bg-gradient-to-r !from-indigo-500/25 !to-indigo-500/5 !text-white !font-semibold"
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-[0.78rem] text-slate-400
+                           hover:bg-indigo-500/10 hover:text-white transition-all duration-200">
+                    <lucide-icon name="Scale" class="w-3.5 h-3.5 text-emerald-400"></lucide-icon>
+                    <span class="flex-1 truncate">Cas à trancher</span>
                   </a>
                 </li>
                 <!-- Contrats de travail : géré depuis l'onglet Contrats de la fiche employé -->

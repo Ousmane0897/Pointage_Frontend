@@ -19,6 +19,7 @@ export const DROITS_PAR_ROUTE: readonly [string, string[]][] = [
   // Paramètres et accès (1g, CDC §13.1) : une sous-rubrique `parametres.*` par écran.
   ['parametres/comptes', ['parametres.utilisateurs']],
   ['parametres/profils', ['parametres.profils']],
+  ['parametres/rapprochement-comptes', ['parametres.utilisateurs']],
   ['parametres/journal-acces', ['parametres.journaux']],
   ['parametres/seuils-et-listes', ['parametres.seuils']],
   ['parametres', ['parametres.*']],
@@ -27,6 +28,7 @@ export const DROITS_PAR_ROUTE: readonly [string, string[]][] = [
   // RH — Gestion du personnel
   ['rh/gestion-du-personnel/dossier-employe', ['rh.dossierEmploye']],
   ['rh/gestion-du-personnel/affectations', ['rh.dossierEmploye']],
+  ['rh/gestion-du-personnel/cas-a-trancher', ['rh.dossierEmploye']],
   ['rh/gestion-du-personnel/contrats', ['rh.contrats', 'rh.dossierEmploye']],
   ['rh/gestion-du-personnel/documents', ['rh.documents', 'rh.dossierEmploye']],
   ['rh/gestion-du-personnel/organigramme', ['rh.organigramme']],

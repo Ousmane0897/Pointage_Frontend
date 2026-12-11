@@ -30,6 +30,7 @@ export const routes: Routes = [
             // ─── Paramètres et accès (lot 1 / 1c seuils et listes, 1g comptes, profils, journal) ───
             { path: 'parametres/comptes', loadComponent: () => import('./adminPage/parametres/comptes/comptes.component').then(m => m.ComptesComponent) },
             { path: 'parametres/profils', loadComponent: () => import('./adminPage/parametres/profils/profils.component').then(m => m.ProfilsComponent) },
+            { path: 'parametres/rapprochement-comptes', loadComponent: () => import('./adminPage/parametres/rapprochement-comptes/rapprochement-comptes.component').then(m => m.RapprochementComptesComponent) },
             { path: 'parametres/journal-acces', loadComponent: () => import('./adminPage/parametres/journal-acces/journal-acces.component').then(m => m.JournalAccesComponent) },
             { path: 'parametres/seuils-et-listes', loadComponent: () => import('./adminPage/parametres/seuils-et-listes/seuils-et-listes.component').then(m => m.SeuilsEtListesComponent) },
 
@@ -43,6 +44,7 @@ export const routes: Routes = [
             { path: 'rh/gestion-du-personnel/contrats/nouveau/:employeId', loadComponent: () => import('./adminPage/ressources-humaines/gestion-du-personnel/contrats/formulaire-contrat/formulaire-contrat.component').then(m => m.FormulaireContratComponent) },
             { path: 'rh/gestion-du-personnel/contrats/:id/modifier', loadComponent: () => import('./adminPage/ressources-humaines/gestion-du-personnel/contrats/formulaire-contrat/formulaire-contrat.component').then(m => m.FormulaireContratComponent) },
             { path: 'rh/gestion-du-personnel/contrats/:id/avenants', loadComponent: () => import('./adminPage/ressources-humaines/gestion-du-personnel/contrats/avenants/avenants.component').then(m => m.AvenantsComponent) },
+            { path: 'rh/gestion-du-personnel/cas-a-trancher', loadComponent: () => import('./adminPage/ressources-humaines/gestion-du-personnel/cas-a-trancher/cas-a-trancher.component').then(m => m.CasATrancherComponent) },
             { path: 'rh/gestion-du-personnel/affectations', loadComponent: () => import('./adminPage/ressources-humaines/gestion-du-personnel/affectations/liste-affectations/liste-affectations.component').then(m => m.ListeAffectationsComponent) },
             { path: 'rh/gestion-du-personnel/affectations/nouvelle', loadComponent: () => import('./adminPage/ressources-humaines/gestion-du-personnel/affectations/formulaire-affectation/formulaire-affectation.component').then(m => m.FormulaireAffectationComponent) },
             { path: 'rh/gestion-du-personnel/affectations/:id/modifier', loadComponent: () => import('./adminPage/ressources-humaines/gestion-du-personnel/affectations/formulaire-affectation/formulaire-affectation.component').then(m => m.FormulaireAffectationComponent) },
