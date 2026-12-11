@@ -134,10 +134,10 @@
 
             <!-- AgentId -->
             <div class="sm:col-span-2">
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-agentId" class="block text-sm font-medium text-gray-700 mb-1">
                 AgentId <span class="text-red-500">*</span>
               </label>
-              <input
+              <input id="fe-agentId"
                 type="text"
                 formControlName="agentId"
                 inputmode="numeric"
@@ -154,10 +154,10 @@
 
             <!-- Matricule -->
             <div class="sm:col-span-2">
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-matricule" class="block text-sm font-medium text-gray-700 mb-1">
                 Matricule <span class="text-red-500">*</span>
               </label>
-              <input
+              <input id="fe-matricule"
                 type="text"
                 formControlName="matricule"
                 placeholder="Ex. EMP-2026-001"
@@ -171,10 +171,10 @@
 
             <!-- Numéro d'identification (CNI) -->
             <div class="sm:col-span-2">
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-numeroIdentification" class="block text-sm font-medium text-gray-700 mb-1">
                 Numéro d'identification (CNI) <span class="text-red-500">*</span>
               </label>
-              <input
+              <input id="fe-numeroIdentification"
                 type="text"
                 formControlName="numeroIdentification"
                 placeholder="Ex. 1234567890123"
@@ -188,10 +188,10 @@
 
             <!-- Nom -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-nom" class="block text-sm font-medium text-gray-700 mb-1">
                 Nom <span class="text-red-500">*</span>
               </label>
-              <input
+              <input id="fe-nom"
                 type="text"
                 formControlName="nom"
                 placeholder="Ex. Diallo"
@@ -205,10 +205,10 @@
 
             <!-- Prénom -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-prenom" class="block text-sm font-medium text-gray-700 mb-1">
                 Prénom <span class="text-red-500">*</span>
               </label>
-              <input
+              <input id="fe-prenom"
                 type="text"
                 formControlName="prenom"
                 placeholder="Ex. Mamadou"
@@ -222,10 +222,10 @@
 
             <!-- Date de naissance -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-dateNaissance" class="block text-sm font-medium text-gray-700 mb-1">
                 Date de naissance <span class="text-red-500">*</span>
               </label>
-              <input
+              <input id="fe-dateNaissance"
                 type="date"
                 formControlName="dateNaissance"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition"
@@ -238,10 +238,10 @@
 
             <!-- Genre -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-genre" class="block text-sm font-medium text-gray-700 mb-1">
                 Genre <span class="text-red-500">*</span>
               </label>
-              <select
+              <select id="fe-genre"
                 formControlName="genre"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition bg-white"
                 [ngClass]="{ 'border-red-400 bg-red-50': identiteGroup.get('genre')?.invalid && identiteGroup.get('genre')?.touched }"
@@ -257,10 +257,10 @@
 
             <!-- Nationalité -->
             <div class="sm:col-span-2">
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-nationalite" class="block text-sm font-medium text-gray-700 mb-1">
                 Nationalité <span class="text-red-500">*</span>
               </label>
-              <input
+              <input id="fe-nationalite"
                 type="text"
                 formControlName="nationalite"
                 placeholder="Ex. Sénégalaise"
@@ -274,10 +274,10 @@
 
             <!-- Situation matrimoniale -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-situationMatrimoniale" class="block text-sm font-medium text-gray-700 mb-1">
                 Situation matrimoniale <span class="text-red-500">*</span>
               </label>
-              <select
+              <select id="fe-situationMatrimoniale"
                 formControlName="situationMatrimoniale"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition bg-white"
                 [ngClass]="{ 'border-red-400 bg-red-50': identiteGroup.get('situationMatrimoniale')?.invalid && identiteGroup.get('situationMatrimoniale')?.touched }"
@@ -295,12 +295,12 @@
 
             <!-- Nombre d'enfants -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-nombreEnfants" class="block text-sm font-medium text-gray-700 mb-1">
                 Nombre d'enfants
               </label>
               <!-- ⚠ readonly, jamais disabled : un contrôle désactivé sort de
                    `form.value` et le compteur disparaîtrait du payload. -->
-              <input
+              <input id="fe-nombreEnfants"
                 type="number"
                 formControlName="nombreEnfants"
                 min="0"
@@ -326,9 +326,9 @@
                  d'âge et de recalculer un exercice clos à l'identique. -->
             <div class="sm:col-span-2">
               <div class="flex items-center justify-between mb-2">
-                <label class="block text-sm font-medium text-gray-700">
+                <span class="block text-sm font-medium text-gray-700">
                   Enfants à charge
-                </label>
+                </span>
                 <button
                   type="button"
                   (click)="ajouterEnfant()"
@@ -399,10 +399,10 @@
 
             <!-- Poste -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-poste" class="block text-sm font-medium text-gray-700 mb-1">
                 Poste <span class="text-red-500">*</span>
               </label>
-              <input
+              <input id="fe-poste"
                 *ngIf="postes.length === 0"
                 type="text"
                 formControlName="poste"
@@ -410,7 +410,7 @@
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition"
                 [ngClass]="{ 'border-red-400 bg-red-50': posteGroup.get('poste')?.invalid && posteGroup.get('poste')?.touched }"
               />
-              <select
+              <select id="fe-poste"
                 *ngIf="postes.length > 0"
                 formControlName="poste"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition bg-white"
@@ -426,10 +426,10 @@
 
             <!-- Département -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-departement" class="block text-sm font-medium text-gray-700 mb-1">
                 Département <span class="text-red-500">*</span>
               </label>
-              <input
+              <input id="fe-departement"
                 *ngIf="departements.length === 0"
                 type="text"
                 formControlName="departement"
@@ -437,7 +437,7 @@
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition"
                 [ngClass]="{ 'border-red-400 bg-red-50': posteGroup.get('departement')?.invalid && posteGroup.get('departement')?.touched }"
               />
-              <select
+              <select id="fe-departement"
                 *ngIf="departements.length > 0"
                 formControlName="departement"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition bg-white"
@@ -454,9 +454,9 @@
             <!-- Site(s) affecté(s) — liste dynamique + tranche horaire par site -->
             <div class="sm:col-span-2">
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-sm font-medium text-gray-700">
+                <span class="block text-sm font-medium text-gray-700">
                   Site(s) affecté(s) <span class="text-red-500">*</span>
-                </label>
+                </span>
                 <button
                   type="button"
                   (click)="ajouterAffectation()"
@@ -507,28 +507,29 @@
                   <div class="grid grid-cols-12 gap-3 items-end">
                     <!-- Site -->
                     <div class="col-span-12 sm:col-span-5">
-                      <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">Site</label>
-                      <select
-                        formControlName="site"
+                      <label [for]="'fe-siteId-' + i" class="text-xs font-medium text-gray-500 uppercase tracking-wide">Site</label>
+                      <select [id]="'fe-siteId-' + i"
+                        formControlName="siteId"
+                        data-testid="affectation-site"
                         class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white"
-                        [ngClass]="{ 'border-red-400 bg-red-50': a.get('site')?.invalid && a.get('site')?.touched }"
+                        [ngClass]="{ 'border-red-400 bg-red-50': a.errors?.['siteRequis'] && a.get('siteId')?.touched }"
                       >
                         <option value="">— Sélectionner —</option>
-                        <option *ngFor="let s of sitesDisponibles" [value]="s">{{ s }}</option>
+                        <option *ngFor="let s of sitesDisponibles; trackBy: suivreSite" [value]="s.id">{{ s.nom }}</option>
                       </select>
                       <p
-                        *ngIf="siteObsolete(a.get('site')?.value)"
+                        *ngIf="avertissementSite(a) as avertissement"
                         class="text-[10px] font-medium text-amber-700 mt-1"
-                        title="Ce site n'existe plus dans le référentiel « Sites clients » (renommé ou supprimé)."
+                        data-testid="affectation-site-avertissement"
                       >
-                        site retiré du référentiel
+                        {{ avertissement }}
                       </p>
                     </div>
 
                     <!-- Heure de début -->
                     <div class="col-span-5 sm:col-span-3">
-                      <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">Début</label>
-                      <input
+                      <label [for]="'fe-horaireDebut-' + i" class="text-xs font-medium text-gray-500 uppercase tracking-wide">Début</label>
+                      <input [id]="'fe-horaireDebut-' + i"
                         type="time"
                         formControlName="horaireDebut"
                         class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
@@ -537,8 +538,8 @@
 
                     <!-- Heure de fin -->
                     <div class="col-span-5 sm:col-span-3">
-                      <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">Fin</label>
-                      <input
+                      <label [for]="'fe-horaireFin-' + i" class="text-xs font-medium text-gray-500 uppercase tracking-wide">Fin</label>
+                      <input [id]="'fe-horaireFin-' + i"
                         type="time"
                         formControlName="horaireFin"
                         class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
@@ -563,10 +564,10 @@
                   <div class="grid grid-cols-12 gap-3 items-end mt-3 pt-3 border-t border-gray-200">
                     <!-- Entrée sur le site -->
                     <div class="col-span-12 sm:col-span-4">
-                      <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                      <label [for]="'fe-dateEntree-' + i" class="text-xs font-medium text-gray-500 uppercase tracking-wide">
                         Entrée sur le site <span class="text-red-500">*</span>
                       </label>
-                      <input
+                      <input [id]="'fe-dateEntree-' + i"
                         type="date"
                         formControlName="dateEntree"
                         class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
@@ -576,10 +577,10 @@
 
                     <!-- Jours de travail sur ce site -->
                     <div class="col-span-12 sm:col-span-4">
-                      <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                      <label [for]="'fe-joursTravail-' + i" class="text-xs font-medium text-gray-500 uppercase tracking-wide">
                         Jours de travail <span class="text-red-500">*</span>
                       </label>
-                      <select
+                      <select [id]="'fe-joursTravail-' + i"
                         formControlName="joursTravail"
                         class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white"
                       >
@@ -590,10 +591,10 @@
                     <!-- Jour de repos hebdomadaire — seulement pour les rythmes de plus de
                          cinq jours : en Lundi-Vendredi, la semaine porte déjà ses repos. -->
                     <div class="col-span-12 sm:col-span-4" *ngIf="jourReposVisible(a)">
-                      <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                      <label [for]="'fe-jourRepos-' + i" class="text-xs font-medium text-gray-500 uppercase tracking-wide">
                         Jour de repos
                       </label>
-                      <select
+                      <select [id]="'fe-jourRepos-' + i"
                         formControlName="jourRepos"
                         class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white"
                       >
@@ -611,9 +612,9 @@
                          close) les atteint donc sans garde manuelle, contrairement à la case
                          « Sortie du site » ci-dessous qui vit hors du formulaire. -->
                     <div class="col-span-12" *ngIf="joursSemaineVisible(a)" formArrayName="joursSemaineFlags">
-                      <label class="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                      <span class="text-xs font-medium text-gray-500 uppercase tracking-wide">
                         Jours travaillés <span class="text-red-500">*</span>
-                      </label>
+                      </span>
                       <div class="mt-1 flex flex-wrap gap-x-5 gap-y-2">
                         <label
                           *ngFor="let j of joursSemaineOptions"
@@ -707,10 +708,10 @@
             <!-- Date d'embauche (entrée dans l'entreprise ; l'entrée sur chaque site
                  est portée par la ligne d'affectation correspondante) -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-dateEmbauche" class="block text-sm font-medium text-gray-700 mb-1">
                 Date d'embauche <span class="text-red-500">*</span>
               </label>
-              <input
+              <input id="fe-dateEmbauche"
                 type="date"
                 formControlName="dateEmbauche"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition"
@@ -723,10 +724,10 @@
 
             <!-- Statut -->
             <div class="sm:col-span-2">
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-statut" class="block text-sm font-medium text-gray-700 mb-1">
                 Statut <span class="text-red-500">*</span>
               </label>
-              <select
+              <select id="fe-statut"
                 formControlName="statut"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition bg-white"
                 [ngClass]="{ 'border-red-400 bg-red-50': posteGroup.get('statut')?.invalid && posteGroup.get('statut')?.touched }"
@@ -741,10 +742,10 @@
 
             <!-- Période d'essai : durée (visible si statut = EN_PERIODE_ESSAI) -->
             <div *ngIf="posteGroup.get('statut')?.value === 'EN_PERIODE_ESSAI'" class="sm:col-span-2">
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-dureeEssaiMois" class="block text-sm font-medium text-gray-700 mb-1">
                 Durée de la période d'essai (mois) <span class="text-red-500">*</span>
               </label>
-              <input
+              <input id="fe-dureeEssaiMois"
                 type="number"
                 formControlName="dureeEssaiMois"
                 min="1"
@@ -759,10 +760,10 @@
 
             <!-- Supérieur hiérarchique -->
             <div class="sm:col-span-2">
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-superieurHierarchiqueId" class="block text-sm font-medium text-gray-700 mb-1">
                 Supérieur hiérarchique <span class="text-red-500">*</span>
               </label>
-              <select
+              <select id="fe-superieurHierarchiqueId"
                 formControlName="superieurHierarchiqueId"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition bg-white"
                 [ngClass]="{ 'border-red-400 bg-red-50': posteGroup.get('superieurHierarchiqueId')?.invalid && posteGroup.get('superieurHierarchiqueId')?.touched }"
@@ -795,10 +796,10 @@
 
             <!-- Téléphone -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-telephone" class="block text-sm font-medium text-gray-700 mb-1">
                 Téléphone <span class="text-red-500">*</span>
               </label>
-              <input
+              <input id="fe-telephone"
                 type="tel"
                 formControlName="telephone"
                 placeholder="Ex. +221 77 000 00 00"
@@ -812,10 +813,10 @@
 
             <!-- Email -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-email" class="block text-sm font-medium text-gray-700 mb-1">
                 Adresse e-mail <span class="text-red-500">*</span>
               </label>
-              <input
+              <input id="fe-email"
                 type="email"
                 formControlName="email"
                 placeholder="Ex. employe@entreprise.com"
@@ -832,10 +833,10 @@
 
             <!-- Adresse -->
             <div class="sm:col-span-2">
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="fe-adresse" class="block text-sm font-medium text-gray-700 mb-1">
                 Adresse <span class="text-red-500">*</span>
               </label>
-              <textarea
+              <textarea id="fe-adresse"
                 formControlName="adresse"
                 rows="3"
                 placeholder="Ex. Rue 10, Quartier Médina, Dakar"
@@ -860,10 +861,10 @@
 
               <!-- Nom du contact -->
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">
+                <label for="fe-urgence-nom" class="block text-sm font-medium text-gray-700 mb-1">
                   Nom complet
                 </label>
-                <input
+                <input id="fe-urgence-nom"
                   type="text"
                   formControlName="nom"
                   placeholder="Ex. Fatou Diallo"
@@ -873,10 +874,10 @@
 
               <!-- Lien de parenté -->
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">
+                <label for="fe-urgence-lienParente" class="block text-sm font-medium text-gray-700 mb-1">
                   Lien de parenté
                 </label>
-                <input
+                <input id="fe-urgence-lienParente"
                   type="text"
                   formControlName="lienParente"
                   placeholder="Ex. Épouse, Mère, Frère"
@@ -886,10 +887,10 @@
 
               <!-- Téléphone du contact -->
               <div class="sm:col-span-2">
-                <label class="block text-sm font-medium text-gray-700 mb-1">
+                <label for="fe-urgence-telephone" class="block text-sm font-medium text-gray-700 mb-1">
                   Téléphone
                 </label>
-                <input
+                <input id="fe-urgence-telephone"
                   type="tel"
                   formControlName="telephone"
                   placeholder="Ex. +221 76 000 00 00"
@@ -950,19 +951,19 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <!-- Nom -->
               <div>
-                <label class="block text-sm font-medium text-gray-600 mb-1">
+                <label for="fe-doc-nom" class="block text-sm font-medium text-gray-600 mb-1">
                   Nom <span class="text-red-500">*</span>
                 </label>
-                <input type="text" formControlName="nom"
+                <input id="fe-doc-nom" type="text" formControlName="nom"
                   placeholder="Ex. Carte d'identité"
                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:border-transparent transition" />
               </div>
               <!-- Catégorie -->
               <div>
-                <label class="block text-sm font-medium text-gray-600 mb-1">
+                <label for="fe-doc-categorie" class="block text-sm font-medium text-gray-600 mb-1">
                   Catégorie <span class="text-red-500">*</span>
                 </label>
-                <select formControlName="categorie"
+                <select id="fe-doc-categorie" formControlName="categorie"
                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:border-transparent transition">
                   <option value="">— Choisir —</option>
                   <option *ngFor="let c of categoriesDocument" [value]="c.valeur">{{ c.libelle }}</option>
@@ -970,10 +971,10 @@
               </div>
               <!-- Date d'expiration -->
               <div>
-                <label class="block text-sm font-medium text-gray-600 mb-1">
+                <label for="fe-doc-dateExpiration" class="block text-sm font-medium text-gray-600 mb-1">
                   Date d'expiration
                 </label>
-                <input type="date" formControlName="dateExpiration"
+                <input id="fe-doc-dateExpiration" type="date" formControlName="dateExpiration"
                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:border-transparent transition" />
               </div>
             </div>
@@ -1085,18 +1086,18 @@
             <!-- Dates -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div class="flex flex-col gap-1">
-                <label class="block text-sm font-medium text-gray-600 mb-1">
+                <label for="fe-dateDebut" class="block text-sm font-medium text-gray-600 mb-1">
                   Date de début <span class="text-red-500">*</span>
                 </label>
-                <input type="date" formControlName="dateDebut"
+                <input id="fe-dateDebut" type="date" formControlName="dateDebut"
                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-transparent transition" />
               </div>
 
               <div *ngIf="isDateFinRequired" class="flex flex-col gap-1">
-                <label class="block text-sm font-medium text-gray-600 mb-1">
+                <label for="fe-dateFin" class="block text-sm font-medium text-gray-600 mb-1">
                   Date de fin <span class="text-red-500">*</span>
                 </label>
-                <input type="date" formControlName="dateFin"
+                <input id="fe-dateFin" type="date" formControlName="dateFin"
                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-transparent transition"
                   [ngClass]="{ 'border-red-400 focus:ring-red-300': contratForm.get('dateFin')?.invalid && contratForm.get('dateFin')?.touched }" />
                 <span *ngIf="contratForm.get('dateFin')?.invalid && contratForm.get('dateFin')?.touched"
@@ -1104,7 +1105,7 @@
               </div>
 
               <div *ngIf="!isDateFinRequired" class="flex flex-col gap-1">
-                <label class="block text-sm font-medium text-gray-600 mb-1">Date de fin</label>
+                <span class="block text-sm font-medium text-gray-600 mb-1">Date de fin</span>
                 <div class="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 text-sm text-gray-400 italic">
                   <lucide-icon name="Infinity" class="w-4 h-4"></lucide-icon>
                   Durée indéterminée (CDI)
@@ -1114,11 +1115,11 @@
 
             <!-- Alerte avant expiration (CDD / Stage) -->
             <div *ngIf="showJoursAlerte" class="flex flex-col gap-1 max-w-xs">
-              <label class="block text-sm font-medium text-gray-600 mb-1 flex items-center gap-2">
+              <label for="fe-joursAvantAlerte" class="block text-sm font-medium text-gray-600 mb-1 flex items-center gap-2">
                 <lucide-icon name="Bell" class="w-4 h-4 text-amber-500"></lucide-icon>
                 Alerte avant expiration (jours)
               </label>
-              <input type="number" formControlName="joursAvantAlerte" min="1" max="365"
+              <input id="fe-joursAvantAlerte" type="number" formControlName="joursAvantAlerte" min="1" max="365"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-transparent transition" />
               <p class="text-xs text-gray-400 mt-0.5">
                 Une alerte sera déclenchée {{ contratForm.get('joursAvantAlerte')?.value }} jours avant la date de fin.
@@ -1127,8 +1128,8 @@
 
             <!-- Clauses -->
             <div class="flex flex-col gap-1">
-              <label class="block text-sm font-medium text-gray-600 mb-1">Clauses du contrat</label>
-              <textarea formControlName="clauses" rows="4"
+              <label for="fe-clauses" class="block text-sm font-medium text-gray-600 mb-1">Clauses du contrat</label>
+              <textarea id="fe-clauses" formControlName="clauses" rows="4"
                 placeholder="Clauses particulières (période d'essai, non-concurrence, télétravail, avantages…)"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-transparent transition resize-y placeholder-gray-400">
               </textarea>
@@ -1136,7 +1137,7 @@
 
             <!-- Fichier du contrat -->
             <div>
-              <label class="block text-sm font-medium text-gray-600 mb-2">Fichier du contrat</label>
+              <label for="fe-fileInputContrat" class="block text-sm font-medium text-gray-600 mb-2">Fichier du contrat</label>
               <div
                 class="border-2 border-dashed rounded-xl p-6 text-center transition-colors duration-200 cursor-pointer"
                 [ngClass]="dragOverContrat ? 'border-indigo-500 bg-indigo-50'
@@ -1145,9 +1146,12 @@
                 (dragover)="onContratDragOver($event)"
                 (dragleave)="onContratDragLeave()"
                 (drop)="onContratDrop($event)"
+                role="button" tabindex="0"
+                (keydown.enter)="fileInputContrat.click()"
+                (keydown.space)="$event.preventDefault(); fileInputContrat.click()"
                 (click)="fileInputContrat.click()">
 
-                <input #fileInputContrat type="file" class="hidden"
+                <input id="fe-fileInputContrat" #fileInputContrat type="file" class="hidden"
                   accept=".pdf,.doc,.docx" (change)="onContratFileSelected($event)" />
 
                 <div *ngIf="!contratFile" class="flex flex-col items-center gap-2">
@@ -1160,7 +1164,7 @@
                   <lucide-icon name="FileCheck2" [size]="32" class="text-green-500"></lucide-icon>
                   <p class="text-sm font-semibold text-green-700">{{ contratFile.name }}</p>
                   <p class="text-xs text-gray-500">{{ formatFileSize(contratFile.size) }}</p>
-                  <button type="button" (click)="$event.stopPropagation(); retirerFichierContrat()"
+                  <button type="button" (keydown)="$event.stopPropagation()" (click)="$event.stopPropagation(); retirerFichierContrat()"
                     class="text-xs text-red-500 hover:text-red-700 underline mt-1">
                     Retirer le fichier
                   </button>
