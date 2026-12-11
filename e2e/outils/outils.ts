@@ -18,6 +18,8 @@ export const COMPTES = {
   stock: { email: 'stock@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
   limite: { email: 'limite@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
   admin: { email: 'admin@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
+  /** Responsable RH (1d, `E2eReferentielsSeed`) : fiches du Personnel, cas à trancher. */
+  rh: { email: 'rh@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
 } as const;
 
 /** URL du backend d'essai (profil e2e), pour les appels d'API directs d'un parcours. */
@@ -39,6 +41,11 @@ export const ROUTES = {
   comptes: '/admin/parametres/comptes',
   profils: '/admin/parametres/profils',
   journalAcces: '/admin/parametres/journal-acces',
+  rapprochementComptes: '/admin/parametres/rapprochement-comptes',
+  casATrancher: '/admin/rh/gestion-du-personnel/cas-a-trancher',
+  ficheEmploye: '/admin/rh/gestion-du-personnel/dossier-employe/fiche',
+  modifierEmploye: '/admin/rh/gestion-du-personnel/dossier-employe/modifier',
+  alertesTerrain: '/admin/exploitation-v2/terrain/alertes',
 };
 
 /**
