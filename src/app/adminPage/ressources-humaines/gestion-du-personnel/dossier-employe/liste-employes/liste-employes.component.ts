@@ -1,3 +1,4 @@
+import { ChampMasqueComponent } from '../../../../../shared/champ-masque/champ-masque.component';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -33,7 +34,7 @@ import { environment } from '../../../../../../environments/environment';
 @Component({
   selector: 'app-liste-employes',
   standalone: true,
-  imports: [
+  imports: [ChampMasqueComponent, 
     CommonModule,
     FormsModule,
     RouterModule,
@@ -302,7 +303,7 @@ export class ListeEmployesComponent implements OnInit, OnDestroy {
   }
 
   // ─── Gestion des erreurs HTTP ─────────────────────────────────────────────
-  private handleError(err: any): void {
+  private handleError(err: { status?: number }): void {
     console.error('Erreur backend :', err);
     if (err.status === 0) {
       this.errorMessage = 'Impossible de contacter le serveur. Vérifiez votre connexion.';

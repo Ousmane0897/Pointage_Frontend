@@ -36,7 +36,7 @@ export const LIBELLES_JOURS_TRAVAIL: Record<JoursTravail, string> = {
 };
 
 /** Même map, sous la forme de liste attendue par les `<select>`. */
-export const OPTIONS_JOURS_TRAVAIL: ReadonlyArray<{ valeur: JoursTravail; libelle: string }> =
+export const OPTIONS_JOURS_TRAVAIL: readonly { valeur: JoursTravail; libelle: string }[] =
   (Object.keys(LIBELLES_JOURS_TRAVAIL) as JoursTravail[]).map(valeur => ({
     valeur,
     libelle: LIBELLES_JOURS_TRAVAIL[valeur],
@@ -70,7 +70,7 @@ export const LIBELLES_JOUR_SEMAINE: Record<JourSemaine, string> = {
  * `getDay()` (0 = dimanche), quelle que soit la position dans la liste. C'est ce qui permet
  * de présenter la semaine à l'endroit tout en stockant l'indice comparable à une date.
  */
-export const OPTIONS_JOUR_SEMAINE: ReadonlyArray<{ valeur: JourSemaine; libelle: string }> =
+export const OPTIONS_JOUR_SEMAINE: readonly { valeur: JourSemaine; libelle: string }[] =
   ([1, 2, 3, 4, 5, 6, 0] as JourSemaine[]).map(valeur => ({
     valeur,
     libelle: LIBELLES_JOUR_SEMAINE[valeur],
@@ -230,7 +230,14 @@ export interface AffectationSite {
    * persistée — les dossiers antérieurs au backfill n'en ont pas.
    */
   id?: string;
+  /**
+   * Site du référentiel (lot 1 / 1d, D8) : c'est lui qui fait foi côté serveur. `site` n'en est que
+   * le nom officiel, recopié par le serveur ; un ancien libellé sans `siteId` reste lisible.
+   */
+  siteId?: string | null;
   site: string;
+  /** Libellé saisi avant 1d, conservé par la migration quand elle a posé `siteId`. */
+  siteLibelleOrigine?: string | null;
   horaireDebut?: string; // "HH:mm", ex. "06:00" — optionnel
   horaireFin?: string;   // "HH:mm", ex. "12:00" — optionnel
   /** Arrivée de l'employé SUR CE SITE (≠ date d'embauche dans l'entreprise). */
@@ -441,7 +448,12 @@ export function affectationsTerminees(
  * lundi : une ligne « mardi-samedi » le matin et une ligne « lundi » l'après-midi.
  */
 export function creneauxEnConflit(a: AffectationSite, b: AffectationSite): boolean {
-  if ((a.site ?? '').trim().toLowerCase() !== (b.site ?? '').trim().toLowerCase()) return false;
+  // Même site : par identifiant quand les deux lignes en ont un (lot 1 / 1d), sinon par libellé.
+  if (a.siteId && b.siteId) {
+    if (a.siteId !== b.siteId) return false;
+  } else if ((a.site ?? '').trim().toLowerCase() !== (b.site ?? '').trim().toLowerCase()) {
+    return false;
+  }
 
   const debutA = jour(a.dateEntree);
   const finA = jour(a.dateSortie);

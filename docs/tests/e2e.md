@@ -49,7 +49,7 @@ E2E_JOURNAL_SERVEURS=1 npm run e2e            # affiche aussi la sortie du backe
 
 **Écart avec la demande initiale** : le front n'est pas servi par `ng serve` mais par un build statique, faute de mémoire (voir ci-dessus) ; `ng serve` reste possible (`npm run e2e:serve`) et il est réutilisé s'il tourne. Le backend, lui, est toujours démarré neuf, pour que son jeu de départ corresponde à la base remise à zéro.
 
-Le profil `e2e` crée le jeu de départ par Mongock (ChangeUnits `9101` et `9102`, `@Profile("e2e")`, sur le modèle du profil `demo`) :
+Le profil `e2e` crée le jeu de départ par Mongock (ChangeUnits `9101`, `9102` et `9103` (1d), `@Profile("e2e")`, sur le modèle du profil `demo`) :
 
 | Donnée | Valeur |
 |---|---|
@@ -59,6 +59,11 @@ Le profil `e2e` crée le jeu de départ par Mongock (ChangeUnits `9101` et `9102
 | ADMIN désigné (1g) | `admin@e2e.pointic.test` / `E2E_STOCK_PASSWORD` (profil ADMIN seul : ne peut attribuer ni ADMIN ni DIRECTION) |
 | Fiche du Personnel sans compte (1g) | `recrue@e2e.pointic.test` (matricule `E2E-0001`) |
 | Site | « Site d'essai E2E » (`E2E-SITE`) |
+| Responsable RH (1d) | `rh@e2e.pointic.test` / `E2E_STOCK_PASSWORD` (profil RESPONSABLE_RH : fiches du Personnel, cas à trancher) |
+| Sites avec GPS (1d) | « Siège essai » (`e2e-site-1`, `E2E-S1`) et « Entrepôt essai » (`e2e-site-2`, `E2E-S2`) |
+| Agents Exploitation (1d) | Moussa Diop (`e2e-dossier-agent-1`, `E2E-A01`, fiche complète, Siège essai, supérieur : fiche de la Directrice) ; Aminata Fall (`E2E-A02`, Entrepôt essai) |
+| Alerte escaladée (1d) | `e2e-alerte-direction` : absence d'Aminata Fall, niveau Direction générale, destinataire la Directrice |
+| Cas de rapprochement (1d) | comptes à relier `ancien.compta@`, `fatou.ba@`, `chef.equipe@` (reliés par la migration), `sans.fiche@`, `khady.faye@` (critères contradictoires), `m.sow@` (plusieurs fiches) ; doublons « même téléphone » (Ndiaye, `E2E-T01`/`T02`) et « même nom et date de naissance » (Kane, `E2E-D01`/`D02`) ; deux anciennes fiches legacy sans lien sûr (rapprochement faible, orpheline). Le seed rejoue les migrations 0031, 0032 et 0034 |
 | Articles (un par parcours) et stock initial | `E2E-ENTREE` 0, `E2E-SORTIE` 50, `E2E-ABANDON` 0, `E2E-ANNULATION` 30, `E2E-INVENTAIRE` 20 |
 
 Le front d'essai est servi sur `127.0.0.1:4300`, déjà autorisé par le CORS du backend (motif `http://127.0.0.1:*`) : aucune origine n'a été ajoutée. Il appelle l'API sur **`127.0.0.1:8089`** (et non `localhost`) : depuis 1g, le cookie de rafraîchissement est `SameSite=Strict` et n'est envoyé qu'entre front et API du même site ; avec `localhost`, chaque rechargement perdait la session.
@@ -85,6 +90,10 @@ Le dev (backend 8080, front 4200, base `cleanic`) peut tourner en même temps, s
 | `masquage.spec.ts` | sans PRIX_ACHAT, le serveur renvoie `prixUnitaire: null` + `_masques` et l'écran affiche « — masqué » ; la Directrice voit le prix (1g) |
 | `session.spec.ts` | aucun JWT stocké, rechargement repris par le cookie ; deux onglets rechargés ensemble restent connectés (grâce de 30 s) ; 31 min sans activité (`page.clock`) : déconnexion et message (1g) |
 | `journal-acces.spec.ts` | une connexion échouée figure au journal avec l'identifiant masqué ; sans `parametres.journaux`, ni menu ni écran (1g) |
+| `rapprochement.spec.ts` | Directrice : `sans.fiche@` passé en accès externe (date de fin exigée), puis listé dans « Traités » ; `m.sow@` relié à l'une des fiches candidates. RH : doublon « même téléphone » rendu à une fiche, sans fusion ; deux anciennes fiches legacy en attente (1d) |
+| `affectation-site.spec.ts` | la liste des sites de la fiche vient du référentiel et désigne le site par son identifiant ; changement de site enregistré (`siteId`, nom et `siteAffecte` recalculés par le serveur) (1d) |
+| `referentiel-employe.spec.ts` | le compte Stock cherche un employé dans un bon : `/api/referentiels/employes` renvoie téléphone et e-mail à `null` avec `_masques` ; la RH voit les coordonnées sur la fiche (1d) |
+| `alerte-escaladee.spec.ts` | la Directrice traite l'alerte escaladée jusqu'à elle, avec un commentaire (dette de 1g, CDC §6.4) (1d) |
 
 Chaque écran parcouru est aussi capturé en **360 px de large** (Android d'entrée de gamme, CDC §14) dans `e2e-resultats/captures-360/`.
 

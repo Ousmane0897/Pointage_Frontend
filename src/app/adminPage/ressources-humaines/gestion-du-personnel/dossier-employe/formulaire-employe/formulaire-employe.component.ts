@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
@@ -26,7 +26,8 @@ import {
   splitSites,
 } from '../../../../../models/dossier-employe.model';
 import { TerrainSiteClientService } from '../../../../../services/terrain-site-client.service';
-import { SiteClient, EffectifSite } from '../../../../../models/terrain-site-client.model';
+import { EffectifSite } from '../../../../../models/terrain-site-client.model';
+import { ReferentielsService } from '../../../../../api/services/referentiels.service';
 import { messageSiteComplet } from '../../../../../constants/terrain.constants';
 import { DocumentEmployeService } from '../../../../../services/document-employe.service';
 import { CategorieDocument } from '../../../../../models/document-employe.model';
@@ -41,6 +42,16 @@ import { TypeContrat } from '../../../../../models/contrat.model';
  * payload convertit explicitement l'une en l'autre.
  */
 type LigneAffectationRaw = AffectationSite & { joursSemaineFlags: boolean[] };
+
+/**
+ * Une ligne d'affectation désigne un site : par son identifiant (lot 1 / 1d), ou, pour une ligne
+ * enregistrée avant 1d et pas encore rattachée, par son ancien libellé (accepté par le serveur).
+ */
+function siteRequisValidator(groupe: AbstractControl): ValidationErrors | null {
+  const id = groupe.get('siteId')?.value;
+  const libelle = (groupe.get('site')?.value ?? '').trim();
+  return id || libelle ? null : { siteRequis: true };
+}
 
 /**
  * Cases cochées → indices `getDay()`. L'index du tableau **est** la valeur métier (0 =
@@ -123,13 +134,16 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
   superieursHierarchiques: DossierEmploye[] = [];
 
   // ─── Sites (affectations multiples avec tranche horaire) ──────────────────
-  /** Options proposées dans le `<select>` de chaque ligne (référentiel + sites déjà affectés). */
-  sitesDisponibles: string[] = [];
-  /** Noms des sites actifs du référentiel « Sites clients » (source unique). */
-  private sitesReferentiel: string[] = [];
-  /** Résolution nom de site → objet complet (pour lire `id` + `nombreMaxEmployes`). */
-  private sitesParNom = new Map<string, SiteClient>();
-  /** Sites déjà rattachés à l'employé en base (édition) : ne se bloquent pas eux-mêmes. */
+  /**
+   * Options proposées dans le `<select>` de chaque ligne : sites actifs du référentiel, plus les
+   * sites déjà affectés qui n'y sont plus (désactivés), pour qu'une ligne reste lisible.
+   * Lot 1 / 1d : la valeur choisie est l'**identifiant** du site (`siteId`), qui fait foi côté
+   * serveur ; le nom n'est qu'un affichage.
+   */
+  sitesDisponibles: { id: string; nom: string }[] = [];
+  /** Sites actifs du référentiel (`GET /api/referentiels/sites`) : id → nom officiel. */
+  private sitesReferentiel = new Map<string, string>();
+  /** Clés ({@link cleSite}) des sites déjà rattachés en base (édition) : ne se bloquent pas eux-mêmes. */
   private sitesInitiaux = new Set<string>();
 
   readonly statutOptions = [
@@ -186,7 +200,9 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
       // Renvoyé tel quel : c'est lui qui permet au serveur de reconnaître une
       // affectation déjà persistée (et de refuser la disparition d'une ligne close).
       id: a.id ?? undefined,
-      site: (a.site ?? '').trim(),
+      siteId: a.siteId || null,
+      // Nom officiel du site choisi ; une ancienne ligne sans `siteId` garde son libellé.
+      site: (a.siteId ? this.sitesReferentiel.get(a.siteId) ?? a.site ?? '' : a.site ?? '').trim(),
       horaireDebut: a.horaireDebut || undefined,
       horaireFin: a.horaireFin || undefined,
       dateEntree: this.toDateInput(a.dateEntree),
@@ -230,6 +246,8 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
   /** Fichier du contrat (PDF/DOC), envoyé avec le contrat. */
   contratFile: File | null = null;
   dragOverContrat = false;
+
+  private readonly referentielsApi = inject(ReferentielsService);
 
   constructor(
     private dossierEmployeService: DossierEmployeService,
@@ -278,7 +296,8 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
               && e.id !== this.employeId,
           );
         },
-        error: () => {},
+        // Liste facultative : sans elle, le choix du supérieur reste simplement vide.
+        error: () => undefined,
       });
   }
 
@@ -374,7 +393,10 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
     const groupe = this.fb.group(
       {
         id: [a?.id ?? null],
-        site: [a?.site ?? '', Validators.required],
+        // Lot 1 / 1d : le site se choisit par son identifiant. `site` (nom) suit le choix ; une
+        // ancienne ligne sans identifiant garde son libellé jusqu'à ce qu'on choisisse un site.
+        siteId: [a?.siteId ?? ''],
+        site: [a?.site ?? ''],
         horaireDebut: [a?.horaireDebut ?? ''],
         horaireFin: [a?.horaireFin ?? ''],
         dateEntree: [this.toDateInput(a?.dateEntree) ?? '', Validators.required],
@@ -401,8 +423,12 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
           ),
         ),
       },
-      { validators: this.coherenceLigneValidator },
+      { validators: [this.coherenceLigneValidator, siteRequisValidator] },
     );
+    groupe.get('siteId')!.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((id) => {
+      const nom = id ? this.sitesReferentiel.get(id) ?? this.sitesDisponibles.find(o => o.id === id)?.nom : null;
+      groupe.get('site')!.setValue(nom ?? '', { emitEvent: false });
+    });
 
     // Affectation close : elle appartient à l'historique de l'agent et n'est plus
     // modifiable. ⚠ Un groupe désactivé reste dans `getRawValue()`, donc dans le
@@ -452,41 +478,40 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
    * annule un comptage obsolète si l'on change de site rapidement.
    */
   private brancherControleCapacite(groupe: FormGroup): void {
-    const siteCtrl = groupe.get('site')!;
+    const siteCtrl = groupe.get('siteId')!;
     siteCtrl.valueChanges
       .pipe(
         debounceTime(250),
         switchMap((valeur) => {
-          const nom = (valeur ?? '').trim();
-          if (!nom) return of(null);
+          const siteId = (valeur ?? '').trim();
+          if (!siteId) return of(null);
+          const nom = this.sitesReferentiel.get(siteId) ?? siteId;
 
           // Second créneau sur un site que l'agent occupe déjà : il n'y prend pas de
           // place supplémentaire (l'effectif compte des dossiers, pas des lignes). Un
           // vrai chevauchement est refusé par `creneauxSansConflitValidator`.
-          if (this.siteSurUneAutreLigne(nom, groupe)) return of(null);
+          if (this.siteSurUneAutreLigne(siteId, groupe)) return of(null);
 
-          const site = this.sitesParNom.get(nom);
-          // Pas d'id ou pas de plafond configuré ⇒ aucun contrôle.
-          if (!site?.id || site.nombreMaxEmployes == null) return of(null);
-
+          // Le serveur renvoie le plafond avec l'effectif ; sans plafond, rien n'est contrôlé.
           return this.terrainSiteClientService
-            .compterEffectif(site.id, 'RH', { excludeEmployeId: this.employeId ?? undefined })
+            .compterEffectif(siteId, 'RH', { excludeEmployeId: this.employeId ?? undefined })
             .pipe(
               catchError(() => of(null)),
-              map((eff) => (eff ? { eff, nom } : null)),
+              map((eff) => (eff ? { eff, nom, siteId } : null)),
             );
         }),
         takeUntil(this.destroy$),
       )
       .subscribe((res) => {
         if (!res) return;
-        const { eff, nom } = res as { eff: EffectifSite; nom: string };
+        const { eff, nom, siteId } = res as { eff: EffectifSite; nom: string; siteId: string };
         if (eff.nombreMax == null) return;
 
         // `nombreActuel` exclut déjà l'employé courant (excludeEmployeId).
-        const dejaRattache = this.sitesInitiaux.has(nom);
+        const dejaRattache = this.sitesInitiaux.has(siteId);
         if (!dejaRattache && eff.nombreActuel >= eff.nombreMax) {
           this.toastr.error(messageSiteComplet(nom, eff));
+          groupe.get('siteId')!.setValue('', { emitEvent: false });
           groupe.get('site')!.setValue('', { emitEvent: false });
           return;
         }
@@ -497,15 +522,15 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * True si `nom` est déjà présent dans une autre ligne **en cours** du FormArray.
+   * True si le site `siteId` est déjà présent dans une autre ligne **en cours** du FormArray.
    *
    * ⚠ Les lignes closes sont exclues : elles n'occupent plus de poste sur le site.
    */
-  private siteSurUneAutreLigne(nom: string, groupeCourant: FormGroup): boolean {
+  private siteSurUneAutreLigne(siteId: string, groupeCourant: FormGroup): boolean {
     return this.affectations.controls.some(
       c => c !== groupeCourant
         && c.enabled
-        && (c.get('site')?.value ?? '').trim() === nom,
+        && c.get('siteId')?.value === siteId,
     );
   }
 
@@ -697,52 +722,59 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Charge les sites proposés dans la fiche employé depuis le référentiel unique
-   * « Sites clients » (module Exploitation). Renommer/supprimer un site là-bas se
-   * répercute donc automatiquement ici au prochain chargement du formulaire.
+   * Charge les sites proposés dans la fiche employé depuis le référentiel site (lot 1 / 1d,
+   * `GET /api/referentiels/sites`, sites actifs, au plus 200 : la limite du serveur). Renommer un
+   * site là-bas se répercute ici : la fiche n'en garde que l'identifiant.
    */
   private chargerSitesClients(): void {
-    this.terrainSiteClientService
-      .listerActifs()
+    this.referentielsApi
+      .rechercherSitesReferentiel({ actif: true, size: 200 })
       .pipe(
-        catchError(() => of([])),
+        catchError(() => of({ content: [] })),
         takeUntil(this.destroy$),
       )
-      .subscribe((sites) => {
-        this.sitesReferentiel = [...new Set(
-          sites.map(s => (s.nom ?? '').trim()).filter(Boolean),
-        )];
-        this.sitesParNom.clear();
-        sites.forEach(s => {
-          const nom = (s.nom ?? '').trim();
-          if (nom) this.sitesParNom.set(nom, s);
+      .subscribe((page) => {
+        this.sitesReferentiel.clear();
+        (page.content ?? []).forEach(s => {
+          if (s.id) this.sitesReferentiel.set(s.id, (s.nom ?? s.code ?? s.id).trim());
         });
         this.recomposerSitesDisponibles();
       });
   }
 
   /**
-   * Recompose les options proposées dans le `<select>` de chaque ligne
-   * (`sitesDisponibles`). Robuste face à la course entre `chargerSitesClients()` et
-   * `chargerEmploye()` : on réunit toujours le référentiel et les sites déjà affectés,
-   * de sorte qu'un site affecté mais retiré du référentiel reste sélectionnable.
+   * Recompose les options du `<select>` de chaque ligne. Robuste face à la course entre
+   * `chargerSitesClients()` et `chargerEmploye()` : on réunit toujours le référentiel et les sites
+   * déjà affectés, de sorte qu'un site affecté puis désactivé reste affiché sur sa ligne.
    */
+  /**
+   * Options suivies par identifiant : quand la liste du référentiel arrive après la fiche, l'option
+   * déjà choisie est gardée au lieu d'être recréée, sinon la liste affichait « — Sélectionner — »
+   * alors que le contrôle portait bien le site (course relevée par l'e2e affectation-site).
+   */
+  readonly suivreSite = (_: number, s: { id: string }): string => s.id;
+
   private recomposerSitesDisponibles(): void {
-    const union = new Set([...this.sitesReferentiel, ...this.sitesAffectes()]);
-    this.sitesDisponibles = [...union].sort((a, b) => a.localeCompare(b, 'fr'));
+    const options = new Map(this.sitesReferentiel);
+    this.affectations.controls.forEach(c => {
+      const id = c.get('siteId')?.value;
+      if (id && !options.has(id)) options.set(id, (c.get('site')?.value ?? '').trim() || id);
+    });
+    this.sitesDisponibles = [...options.entries()]
+      .map(([id, nom]) => ({ id, nom }))
+      .sort((x, y) => x.nom.localeCompare(y.nom, 'fr'));
   }
 
-  /** Noms de sites actuellement présents dans le FormArray des affectations. */
-  private sitesAffectes(): string[] {
-    return this.affectations.controls
-      .map(c => (c.get('site')?.value ?? '').trim())
-      .filter(Boolean);
-  }
-
-  /** True si le nom de site n'existe plus dans le référentiel « Sites clients ». */
-  siteObsolete(nom: string | null | undefined): boolean {
-    const v = (nom ?? '').trim();
-    return !!v && !this.sitesReferentiel.includes(v);
+  /**
+   * Message d'une ligne dont le site n'est plus sélectionnable : ancien libellé sans site du
+   * référentiel (à choisir dans la liste), ou site désactivé depuis. `null` si tout va bien.
+   */
+  avertissementSite(ligne: AbstractControl): string | null {
+    const id = ligne.get('siteId')?.value;
+    const libelle = (ligne.get('site')?.value ?? '').trim();
+    if (!id) return libelle ? `Ancien libellé « ${libelle} » : choisissez le site dans la liste.` : null;
+    if (this.sitesReferentiel.size > 0 && !this.sitesReferentiel.has(id)) return 'Site désactivé dans le référentiel.';
+    return null;
   }
 
   /**
@@ -838,7 +870,7 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
           this.sitesInitiaux = new Set(
             affectations
               .filter(a => !affectationTerminee(a))
-              .map(a => (a.site ?? '').trim())
+              .map(a => a.siteId ?? '')
               .filter(Boolean),
           );
           affectations.forEach(a => this.affectations.push(this.creerLigneAffectation(a)));
@@ -1244,7 +1276,7 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
     // désactivée tant que la sortie est inconnue, et un contrôle désactivé est absent
     // de `form.value` — une sortie renseignée serait silencieusement perdue.
     const affectations: AffectationSite[] = (this.affectations.getRawValue() ?? [])
-      .filter((a: LigneAffectationRaw) => (a.site ?? '').trim())
+      .filter((a: LigneAffectationRaw) => a.siteId || (a.site ?? '').trim())
       .map((a: LigneAffectationRaw) => this.ligneVersAffectation(a));
     employePayload.affectations = affectations;
     // Dédoublonné : deux créneaux sur un même site ne font qu'un site.

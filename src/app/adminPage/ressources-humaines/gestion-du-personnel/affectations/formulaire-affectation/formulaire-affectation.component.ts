@@ -28,6 +28,8 @@ import {
 
 import { TerrainPlanningService } from '../../../../../services/terrain-planning.service';
 import { TerrainSiteClientService } from '../../../../../services/terrain-site-client.service';
+import { DossierEmployeService } from '../../../../../services/dossier-employe.service';
+import { IdentiteEmployeDto } from '../../../../../api/models/identite-employe-dto';
 import { SiteClient } from '../../../../../models/terrain-site-client.model';
 import {
   AffectationAgent,
@@ -109,6 +111,7 @@ export class FormulaireAffectationComponent implements OnInit, OnDestroy {
     private siteService: TerrainSiteClientService,
     private toastr: ToastrService,
     private cdr: ChangeDetectorRef,
+    private dossierService: DossierEmployeService,
   ) {}
 
   ngOnInit(): void {
@@ -245,9 +248,22 @@ export class FormulaireAffectationComponent implements OnInit, OnDestroy {
    * « Affectation actuelle ». Émis aussi bien à la sélection manuelle qu'au
    * chargement d'une affectation existante (mode édition).
    */
-  onAgentSelectionne(agent: DossierEmploye | null): void {
-    this.agentCourant = agent;
-    this.cdr.markForCheck();
+  /**
+   * Le sélecteur rend la projection d'identité du référentiel (lot 1 / 1d), sans horaires : l'écran
+   * (RH) relit la fiche complète pour afficher les sites et rythmes de base de l'agent.
+   */
+  onAgentSelectionne(agent: IdentiteEmployeDto | null): void {
+    if (!agent?.id) {
+      this.agentCourant = null;
+      this.cdr.markForCheck();
+      return;
+    }
+    this.dossierService.getEmployeById(agent.id)
+      .pipe(catchError(() => of(null)), takeUntil(this.destroy$))
+      .subscribe(fiche => {
+        this.agentCourant = fiche;
+        this.cdr.markForCheck();
+      });
   }
 
   /** Sites et horaires de base de l'agent (fiche employé RH). */

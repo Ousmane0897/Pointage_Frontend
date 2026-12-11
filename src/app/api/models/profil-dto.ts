@@ -10,7 +10,7 @@ export interface ProfilDto {
   droits?: {
 [key: string]: 'AUCUN' | 'LECTURE' | 'SAISIE' | 'VALIDATION' | 'TOUT';
 };
-  droitsSensibles?: Array<'SALAIRES' | 'CA_SITES' | 'PRIX_ACHAT' | 'EXPORTER' | 'VALIDER_EN_DERNIER' | 'SANTE'>;
+  droitsSensibles?: Array<'SALAIRES' | 'CA_SITES' | 'PRIX_ACHAT' | 'EXPORTER' | 'VALIDER_EN_DERNIER' | 'SANTE' | 'COORDONNEES'>;
   id?: string;
   libelle?: string;
   nature?: 'METIER' | 'TECHNIQUE';

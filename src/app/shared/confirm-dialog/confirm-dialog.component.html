@@ -2,10 +2,10 @@
     <mat-dialog-content>
   
       <mat-form-field appearance="fill" class="w-full">
-        <textarea matInput [(ngModel)]="motif" placeholder="Veuillez indiquer le motif de l'annulation"></textarea>
+        <textarea matInput data-testid="dialogue-commentaire" [(ngModel)]="motif" placeholder="Veuillez indiquer le motif de l'annulation"></textarea>
       </mat-form-field>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button (click)="onCancelClick()">{{ data.cancelText }}</button>
-      <button mat-raised-button color="warn" [disabled]="!motif" (click)="onConfirmClick()">{{ data.confirmText }}</button>
+      <button mat-raised-button color="warn" data-testid="dialogue-valider" [disabled]="!motif" (click)="onConfirmClick()">{{ data.confirmText }}</button>
     </mat-dialog-actions>

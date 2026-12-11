@@ -9,7 +9,7 @@ export interface ProfilRequest {
   droits?: {
 [key: string]: 'AUCUN' | 'LECTURE' | 'SAISIE' | 'VALIDATION' | 'TOUT';
 };
-  droitsSensibles?: Array<'SALAIRES' | 'CA_SITES' | 'PRIX_ACHAT' | 'EXPORTER' | 'VALIDER_EN_DERNIER' | 'SANTE'>;
+  droitsSensibles?: Array<'SALAIRES' | 'CA_SITES' | 'PRIX_ACHAT' | 'EXPORTER' | 'VALIDER_EN_DERNIER' | 'SANTE' | 'COORDONNEES'>;
   libelle: string;
   nature?: 'METIER' | 'TECHNIQUE';
   version?: number;

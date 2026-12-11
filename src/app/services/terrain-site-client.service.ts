@@ -46,8 +46,16 @@ export class TerrainSiteClientService {
     return this.http.put<SiteClient>(`${this.baseUrl}/${id}`, formData);
   }
 
-  supprimer(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  /**
+   * Un site ne se supprime plus (lot 1 / 1d) : il se désactive, avec un motif (10 caractères au
+   * moins), et reste lisible dans l'historique (affectations, pointages, bons).
+   */
+  desactiver(id: string, motif: string): Observable<SiteClient> {
+    return this.http.post<SiteClient>(`${this.baseUrl}/${id}/desactiver`, { motif });
+  }
+
+  reactiver(id: string): Observable<SiteClient> {
+    return this.http.post<SiteClient>(`${this.baseUrl}/${id}/reactiver`, {});
   }
 
   /** Téléchargement du PDF cahier des charges (endpoint protégé JWT). */

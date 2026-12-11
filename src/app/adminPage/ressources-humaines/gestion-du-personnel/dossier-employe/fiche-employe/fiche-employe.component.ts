@@ -1,3 +1,4 @@
+import { ChampMasqueComponent } from '../../../../../shared/champ-masque/champ-masque.component';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -52,7 +53,7 @@ const MAX_DECLARATIONS = 100;
 @Component({
   selector: 'app-fiche-employe',
   standalone: true,
-  imports: [
+  imports: [ChampMasqueComponent, 
     CommonModule,
     RouterModule,
     LucideAngularModule,
@@ -332,7 +333,7 @@ export class FicheEmployeComponent implements OnInit, OnDestroy {
     let erreur = false;
 
     /** Un 403 est un cas nominal ici ; toute autre erreur reste une anomalie. */
-    const noter = (err: any): void => {
+    const noter = (err: { status?: number } | null): void => {
       if (err?.status === 403) refuse = true;
       else erreur = true;
     };
@@ -582,7 +583,7 @@ export class FicheEmployeComponent implements OnInit, OnDestroy {
   }
 
   // ─── Gestion des erreurs HTTP ─────────────────────────────────────────────
-  private handleError(err: any): void {
+  private handleError(err: { status?: number }): void {
     console.error('Erreur chargement fiche employé :', err);
     if (err.status === 0) {
       this.errorMessage = 'Impossible de contacter le serveur. Vérifiez votre connexion.';
