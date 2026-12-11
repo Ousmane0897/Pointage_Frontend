@@ -20,16 +20,16 @@ import { LucideAngularModule } from 'lucide-angular';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, finalize, takeUntil } from 'rxjs/operators';
 
-import { DossierEmployeService } from '../../../../../services/dossier-employe.service';
-import { DossierEmploye } from '../../../../../models/dossier-employe.model';
+import { ReferentielsService } from '../../../../../api/services/referentiels.service';
+import { IdentiteEmployeDto } from '../../../../../api/models/identite-employe-dto';
 
 /**
  * Sélecteur d'employé (autocomplete) — Module Stock v2 / 7.4.
  *
  * ControlValueAccessor exposant l'`id` de l'employé. Consomme
- * `DossierEmployeService` (module RH) en LECTURE SEULE pour identifier le
+ * le référentiel employé (`GET /api/referentiels/employes`, lot 1 / 1d) en LECTURE SEULE pour identifier le
  * demandeur d'un bon et le validateur (Responsable Achats — visible via le
- * poste affiché). Émet le `DossierEmploye` complet (`employeSelectionne`).
+ * poste affiché). Émet la projection d'identité (`IdentiteEmployeDto`, coordonnées masquées selon les droits) (`employeSelectionne`).
  */
 @Component({
   selector: 'app-selecteur-employe',
@@ -49,21 +49,21 @@ import { DossierEmploye } from '../../../../../models/dossier-employe.model';
 export class SelecteurEmployeComponent implements OnInit, OnDestroy, ControlValueAccessor {
 
   @Input() placeholder = 'Rechercher un employé (nom, poste)…';
-  @Output() employeSelectionne = new EventEmitter<DossierEmploye>();
+  @Output() employeSelectionne = new EventEmitter<IdentiteEmployeDto>();
 
   recherche = new FormControl<string>('', { nonNullable: true });
-  employeCourant: DossierEmploye | null = null;
-  resultats: DossierEmploye[] = [];
+  employeCourant: IdentiteEmployeDto | null = null;
+  resultats: IdentiteEmployeDto[] = [];
   afficherDropdown = false;
   chargement = false;
 
   private destroy$ = new Subject<void>();
-  private onChange: (value: string | null) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (value: string | null) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
   private disabled = false;
 
   constructor(
-    private service: DossierEmployeService,
+    private service: ReferentielsService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -92,7 +92,7 @@ export class SelecteurEmployeComponent implements OnInit, OnDestroy, ControlValu
       this.cdr.markForCheck();
       return;
     }
-    this.service.getEmployeById(employeId).pipe(takeUntil(this.destroy$)).subscribe({
+    this.service.lireEmployeReferentiel({ id: employeId }).pipe(takeUntil(this.destroy$)).subscribe({
       next: e => {
         this.employeCourant = e;
         this.recherche.setValue(this.libelleCourant(), { emitEvent: false });
@@ -105,7 +105,8 @@ export class SelecteurEmployeComponent implements OnInit, OnDestroy, ControlValu
   registerOnTouched(fn: () => void): void { this.onTouched = fn; }
   setDisabledState(isDisabled: boolean): void {
     this.disabled = isDisabled;
-    isDisabled ? this.recherche.disable() : this.recherche.enable();
+    if (isDisabled) this.recherche.disable();
+    else this.recherche.enable();
     this.cdr.markForCheck();
   }
 
@@ -119,21 +120,21 @@ export class SelecteurEmployeComponent implements OnInit, OnDestroy, ControlValu
       return;
     }
     this.chargement = true;
-    this.service.getEmployes(0, 20, { q })
+    this.service.rechercherEmployesReferentiel({ q, page: 0, size: 20 })
       .pipe(
         finalize(() => { this.chargement = false; this.cdr.markForCheck(); }),
         takeUntil(this.destroy$),
       )
       .subscribe({
         next: res => {
-          this.resultats = res.content;
+          this.resultats = res.content ?? [];
           this.afficherDropdown = true;
           this.cdr.markForCheck();
         },
       });
   }
 
-  selectionner(e: DossierEmploye): void {
+  selectionner(e: IdentiteEmployeDto): void {
     this.employeCourant = e;
     this.recherche.setValue(this.libelleCourant(), { emitEvent: false });
     this.resultats = [];
@@ -165,8 +166,8 @@ export class SelecteurEmployeComponent implements OnInit, OnDestroy, ControlValu
     }, 150);
   }
 
-  nomComplet(e: DossierEmploye): string {
-    return `${e.prenom} ${e.nom}`.trim();
+  nomComplet(e: IdentiteEmployeDto): string {
+    return `${e.prenom ?? ''} ${e.nom ?? ''}`.trim();
   }
 
   private libelleCourant(): string {
@@ -174,7 +175,7 @@ export class SelecteurEmployeComponent implements OnInit, OnDestroy, ControlValu
     return this.nomComplet(this.employeCourant);
   }
 
-  trackById(_: number, e: DossierEmploye): string {
-    return e.id ?? e.matricule;
+  trackById(_: number, e: IdentiteEmployeDto): string {
+    return e.id ?? e.matricule ?? '';
   }
 }

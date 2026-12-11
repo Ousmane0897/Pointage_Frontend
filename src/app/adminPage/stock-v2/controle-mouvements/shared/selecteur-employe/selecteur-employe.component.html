@@ -1,7 +1,7 @@
 <div class="relative">
   <div class="relative">
     <lucide-icon name="UserCheck" [size]="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></lucide-icon>
-    <input
+    <input data-testid="selecteur-employe-recherche"
       type="text"
       [formControl]="recherche"
       (blur)="onBlur()"
@@ -21,7 +21,7 @@
   @if (afficherDropdown && resultats.length > 0) {
     <ul class="absolute z-20 mt-1 w-full max-h-64 overflow-auto rounded-lg border border-gray-200 bg-white shadow-lg">
       @for (e of resultats; track trackById($index, e)) {
-        <li
+        <li data-testid="selecteur-employe-resultat"
           (mousedown)="selectionner(e)"
           class="px-3 py-2 text-sm cursor-pointer hover:bg-indigo-50 flex items-center justify-between gap-2">
           <span class="min-w-0">
