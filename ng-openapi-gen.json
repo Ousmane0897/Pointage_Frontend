@@ -2,7 +2,7 @@
   "$schema": "node_modules/ng-openapi-gen/ng-openapi-gen-schema.json",
   "input": "openapi/pointic-api.json",
   "output": "src/app/api",
-  "includeTags": ["comptes", "profils", "moi", "journal-acces", "login-controller"],
+  "includeTags": ["comptes", "profils", "moi", "journal-acces", "login-controller", "referentiels", "rapprochements"],
   "ignoreUnusedModels": true,
   "removeStaleFiles": true,
   "indexFile": true

@@ -10,6 +10,6 @@ export interface MoiDroitsDto {
 };
   dureeAccesMinutes?: number;
   inactiviteMinutes?: number;
-  sensibles?: Array<'SALAIRES' | 'CA_SITES' | 'PRIX_ACHAT' | 'EXPORTER' | 'VALIDER_EN_DERNIER' | 'SANTE'>;
+  sensibles?: Array<'SALAIRES' | 'CA_SITES' | 'PRIX_ACHAT' | 'EXPORTER' | 'VALIDER_EN_DERNIER' | 'SANTE' | 'COORDONNEES'>;
   siteIds?: Array<string>;
 }

@@ -6,11 +6,13 @@ import { NgModule, ModuleWithProviders, SkipSelf, Optional } from '@angular/core
 import { HttpClient } from '@angular/common/http';
 import { ApiConfiguration, ApiConfigurationParams } from './api-configuration';
 
+import { RapprochementsService } from './services/rapprochements.service';
 import { LoginControllerService } from './services/login-controller.service';
 import { MoiService } from './services/moi.service';
 import { ComptesService } from './services/comptes.service';
 import { JournalAccesService } from './services/journal-acces.service';
 import { ProfilsService } from './services/profils.service';
+import { ReferentielsService } from './services/referentiels.service';
 
 /**
  * Module that provides all services and configuration.
@@ -20,11 +22,13 @@ import { ProfilsService } from './services/profils.service';
   exports: [],
   declarations: [],
   providers: [
+    RapprochementsService,
     LoginControllerService,
     MoiService,
     ComptesService,
     JournalAccesService,
     ProfilsService,
+    ReferentielsService,
     ApiConfiguration
   ],
 })
