@@ -90,6 +90,8 @@ export interface MaintenanceProgrammee {
   realisee: boolean;
   dateRealisation?: string;
   technicienEmployeId?: string;
+  /** Lecture seule (1d-2) : recopié par le serveur depuis la fiche du technicien. */
+  technicienNom?: string;
   commentaire?: string;
 }
 
