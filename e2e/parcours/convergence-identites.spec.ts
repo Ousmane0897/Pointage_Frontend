@@ -45,6 +45,23 @@ test('une sanction part en JSON avec la fiche seule ; le serveur recopie l\'iden
   expect(envoye['nom']).toBeUndefined();
   const enregistre = await reponse.json() as Corps;
   expect(enregistre).toMatchObject({ nom: 'Diop', prenom: 'Moussa', matricule: 'E2E-A01', departement: 'Exploitation' });
+
+  // Changement de statut depuis la fiche : PUT /{id}/statut (client généré)
+  await page.goto(`${ROUTES.sanctions}/${String(enregistre['id'])}`);
+  await expect(ecran(page).getByTestId('sanction-statut')).toBeVisible();
+  await ecran(page).getByTestId('sanction-statut-choix').selectOption('ENTRETIEN_PLANIFIE');
+  const statut = await soumettre(page, 'sanction-statut-appliquer', '/statut', 'PUT');
+  expect(statut.status()).toBe(200);
+  expect(corpsEnvoye(statut)).toEqual({ statut: 'ENTRETIEN_PLANIFIE' });
+  await expect(ecran(page).getByTestId('sanction-statut')).toHaveText('Entretien planifié');
+
+  // Historique disciplinaire : /historique/{employeId}
+  const [historique] = await Promise.all([
+    page.waitForResponse(r => r.url().includes('/api/developpement-rh/sanctions/historique/e2e-dossier-agent-1')),
+    page.goto(`${ROUTES.sanctions}/historique/e2e-dossier-agent-1`),
+  ]);
+  expect(historique.status()).toBe(200);
+  await expect(ecran(page).getByTestId('historique-sanction')).not.toHaveCount(0);
 });
 
 test('un besoin de formation affiche le département et n\'envoie que la fiche', async ({ page }) => {

@@ -25,6 +25,11 @@ export const COMPTES = {
    * la fiche « Ndeye Sarr » (évaluateur, validateur et contrôleur pris de cette fiche).
    */
   formation: { email: 'formation@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
+  /**
+   * Technicienne qualité (1d-2, `E2eConvergenceSeed`) : compte relié à la fiche « Awa Fall » (E2E-Q01),
+   * SAISIE sur le contrôle qualité chimie et le matériel Terrain, LECTURE sur les lots.
+   */
+  qualite: { email: 'qualite@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
 } as const;
 
 /** URL du backend d'essai (profil e2e), pour les appels d'API directs d'un parcours. */
@@ -57,6 +62,8 @@ export const ROUTES = {
   besoinsFormation: '/admin/rh/developpement-rh/formations/besoins',
   sessionsFormation: '/admin/rh/developpement-rh/formations/sessions',
   bulletins: '/admin/rh/paie/historique',
+  controlesChimie: '/admin/exploitation-v2/production-chimie/controles',
+  maintenanceMateriel: '/admin/exploitation-v2/terrain/materiel/maintenance',
 };
 
 /**
