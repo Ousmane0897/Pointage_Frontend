@@ -2152,6 +2152,9 @@
             },
             "type" : "array"
           },
+          "saisiParCompteId" : {
+            "type" : "string"
+          },
           "siteCode" : {
             "type" : "string"
           },
@@ -3626,9 +3629,6 @@
           "evaluateurId" : {
             "type" : "string"
           },
-          "evaluateurNom" : {
-            "type" : "string"
-          },
           "notesManager" : {
             "items" : {
               "$ref" : "#/components/schemas/NoteEvaluation"
@@ -3736,6 +3736,12 @@
           },
           "typeNotation" : {
             "enum" : [ "NUMERIQUE", "ALPHABETIQUE" ],
+            "type" : "string"
+          },
+          "validateurCompteId" : {
+            "type" : "string"
+          },
+          "validateurNom" : {
             "type" : "string"
           }
         },
@@ -4215,6 +4221,9 @@
           "dureeHeures" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "formateurEmployeId" : {
+            "type" : "string"
           },
           "formateurNom" : {
             "type" : "string"
@@ -5847,6 +5856,9 @@
             "type" : "boolean"
           },
           "technicienEmployeId" : {
+            "type" : "string"
+          },
+          "technicienNom" : {
             "type" : "string"
           },
           "type" : {
@@ -10178,12 +10190,6 @@
               "$ref" : "#/components/schemas/BesoinFormationDto"
             },
             "type" : "array"
-          },
-          "validateurId" : {
-            "type" : "string"
-          },
-          "validateurNom" : {
-            "type" : "string"
           }
         },
         "type" : "object"
@@ -10191,12 +10197,6 @@
       "ValiderBulletinRequest" : {
         "properties" : {
           "commentaire" : {
-            "type" : "string"
-          },
-          "validateurId" : {
-            "type" : "string"
-          },
-          "validateurNom" : {
             "type" : "string"
           }
         },
@@ -10332,7 +10332,7 @@
   "paths" : {
     "/api/developpement-rh/evaluations" : {
       "get" : {
-        "operationId" : "search_5",
+        "operationId" : "searchEvaluation",
         "parameters" : [ {
           "in" : "query",
           "name" : "employeId",
@@ -10404,10 +10404,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "evaluation-periodique-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "post" : {
-        "operationId" : "create_23",
+        "operationId" : "createEvaluation",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -10456,12 +10456,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "evaluation-periodique-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/evaluations/{id}" : {
       "delete" : {
-        "operationId" : "delete_19",
+        "operationId" : "deleteEvaluation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -10501,10 +10501,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "evaluation-periodique-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "get" : {
-        "operationId" : "getById_32",
+        "operationId" : "getByIdEvaluation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -10551,10 +10551,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "evaluation-periodique-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "put" : {
-        "operationId" : "update_23",
+        "operationId" : "updateEvaluation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -10611,12 +10611,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "evaluation-periodique-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/evaluations/{id}/auto-evaluer" : {
       "put" : {
-        "operationId" : "autoEvaluer",
+        "operationId" : "autoEvaluerEvaluation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -10673,12 +10673,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "evaluation-periodique-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/evaluations/{id}/evaluer-manager" : {
       "put" : {
-        "operationId" : "evaluerManager",
+        "operationId" : "evaluerManagerEvaluation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -10735,12 +10735,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "evaluation-periodique-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/evaluations/{id}/valider" : {
       "put" : {
-        "operationId" : "valider_2",
+        "operationId" : "validerEvaluation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -10797,12 +10797,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "evaluation-periodique-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/formations" : {
       "get" : {
-        "operationId" : "search_3",
+        "operationId" : "searchFormation",
         "parameters" : [ {
           "in" : "query",
           "name" : "q",
@@ -10859,10 +10859,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "post" : {
-        "operationId" : "create_21",
+        "operationId" : "createFormation",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -10911,12 +10911,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/formations/besoins" : {
       "get" : {
-        "operationId" : "search_4",
+        "operationId" : "searchBesoinFormation",
         "parameters" : [ {
           "in" : "query",
           "name" : "departement",
@@ -10982,10 +10982,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "besoin-formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "post" : {
-        "operationId" : "create_22",
+        "operationId" : "createBesoinFormation",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -11034,12 +11034,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "besoin-formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/formations/besoins/employe/{employeId}" : {
       "get" : {
-        "operationId" : "getByEmploye",
+        "operationId" : "getByEmployeBesoinFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "employeId",
@@ -11089,12 +11089,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "besoin-formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/formations/besoins/{id}" : {
       "delete" : {
-        "operationId" : "delete_18",
+        "operationId" : "deleteBesoinFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11134,10 +11134,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "besoin-formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "get" : {
-        "operationId" : "getById_31",
+        "operationId" : "getByIdBesoinFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11184,10 +11184,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "besoin-formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "put" : {
-        "operationId" : "update_22",
+        "operationId" : "updateBesoinFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11244,12 +11244,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "besoin-formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/formations/besoins/{id}/statut" : {
       "put" : {
-        "operationId" : "changerStatut_1",
+        "operationId" : "changerStatutBesoinFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11309,12 +11309,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "besoin-formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/formations/participations/{participationId}/completion" : {
       "put" : {
-        "operationId" : "marquerCompletee",
+        "operationId" : "marquerCompleteeFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "participationId",
@@ -11374,12 +11374,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/formations/participations/{participationId}/presence" : {
       "put" : {
-        "operationId" : "marquerPresence",
+        "operationId" : "marquerPresenceFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "participationId",
@@ -11439,12 +11439,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/formations/sessions/{sessionId}" : {
       "delete" : {
-        "operationId" : "deleteSession",
+        "operationId" : "deleteSessionFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "sessionId",
@@ -11484,10 +11484,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "put" : {
-        "operationId" : "updateSession",
+        "operationId" : "updateSessionFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "sessionId",
@@ -11544,12 +11544,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/formations/sessions/{sessionId}/evaluations" : {
       "get" : {
-        "operationId" : "listEvaluations",
+        "operationId" : "listEvaluationsFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "sessionId",
@@ -11599,10 +11599,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "post" : {
-        "operationId" : "addEvaluation",
+        "operationId" : "addEvaluationFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "sessionId",
@@ -11659,12 +11659,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/formations/sessions/{sessionId}/participants" : {
       "get" : {
-        "operationId" : "listParticipants",
+        "operationId" : "listParticipantsFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "sessionId",
@@ -11714,10 +11714,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "post" : {
-        "operationId" : "addParticipant",
+        "operationId" : "addParticipantFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "sessionId",
@@ -11774,12 +11774,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/formations/{formationId}/sessions" : {
       "get" : {
-        "operationId" : "listSessions",
+        "operationId" : "listSessionsFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "formationId",
@@ -11829,10 +11829,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "post" : {
-        "operationId" : "addSession",
+        "operationId" : "addSessionFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "formationId",
@@ -11889,12 +11889,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/formations/{id}" : {
       "delete" : {
-        "operationId" : "delete_17",
+        "operationId" : "deleteFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11934,10 +11934,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "get" : {
-        "operationId" : "getById_30",
+        "operationId" : "getByIdFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11984,10 +11984,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "put" : {
-        "operationId" : "update_21",
+        "operationId" : "updateFormation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -12044,12 +12044,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formation-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/sanctions" : {
       "get" : {
-        "operationId" : "search_2",
+        "operationId" : "searchSanction",
         "parameters" : [ {
           "in" : "query",
           "name" : "employeId",
@@ -12138,10 +12138,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "sanction-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "post" : {
-        "operationId" : "create_20",
+        "operationId" : "createSanction",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -12190,12 +12190,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "sanction-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/sanctions/alertes-recidive" : {
       "get" : {
-        "operationId" : "alertesRecidive",
+        "operationId" : "alertesRecidiveSanction",
         "responses" : {
           "200" : {
             "content" : {
@@ -12237,12 +12237,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "sanction-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/sanctions/historique/{employeId}" : {
       "get" : {
-        "operationId" : "historique_4",
+        "operationId" : "historiqueSanction",
         "parameters" : [ {
           "in" : "path",
           "name" : "employeId",
@@ -12292,12 +12292,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "sanction-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/sanctions/{id}" : {
       "delete" : {
-        "operationId" : "delete_16",
+        "operationId" : "deleteSanction",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -12337,10 +12337,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "sanction-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "get" : {
-        "operationId" : "getById_29",
+        "operationId" : "getByIdSanction",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -12387,10 +12387,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "sanction-controller" ]
+        "tags" : [ "developpement-rh" ]
       },
       "put" : {
-        "operationId" : "update_20",
+        "operationId" : "updateSanction",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -12447,12 +12447,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "sanction-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/sanctions/{id}/statut" : {
       "put" : {
-        "operationId" : "changerStatut",
+        "operationId" : "changerStatutSanction",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -12512,7 +12512,7 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "sanction-controller" ]
+        "tags" : [ "developpement-rh" ]
       }
     },
     "/api/developpement-rh/tableau-bord" : {
@@ -12715,7 +12715,7 @@
     },
     "/api/gestion-personnel/contrats" : {
       "get" : {
-        "operationId" : "list_24",
+        "operationId" : "list_19",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -12790,7 +12790,7 @@
         "tags" : [ "contrat-controller" ]
       },
       "post" : {
-        "operationId" : "create_19",
+        "operationId" : "create_14",
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -12955,7 +12955,7 @@
     },
     "/api/gestion-personnel/contrats/{id}" : {
       "delete" : {
-        "operationId" : "delete_15",
+        "operationId" : "delete_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -12998,7 +12998,7 @@
         "tags" : [ "contrat-controller" ]
       },
       "get" : {
-        "operationId" : "getById_28",
+        "operationId" : "getById_23",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -13048,7 +13048,7 @@
         "tags" : [ "contrat-controller" ]
       },
       "put" : {
-        "operationId" : "update_19",
+        "operationId" : "update_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -13502,7 +13502,7 @@
     },
     "/api/gestion-personnel/documents" : {
       "get" : {
-        "operationId" : "list_23",
+        "operationId" : "list_18",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -13730,7 +13730,7 @@
     },
     "/api/gestion-personnel/documents/{id}" : {
       "delete" : {
-        "operationId" : "delete_14",
+        "operationId" : "delete_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -13773,7 +13773,7 @@
         "tags" : [ "document-employe-controller" ]
       },
       "get" : {
-        "operationId" : "getById_27",
+        "operationId" : "getById_22",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -13941,7 +13941,7 @@
     },
     "/api/gestion-personnel/documents/{id}/valider" : {
       "put" : {
-        "operationId" : "valider_1",
+        "operationId" : "valider",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -14003,7 +14003,7 @@
     },
     "/api/gestion-personnel/employes" : {
       "get" : {
-        "operationId" : "list_22",
+        "operationId" : "listDossierEmploye",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -14096,10 +14096,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "dossier-employe-controller" ]
+        "tags" : [ "gestion-personnel" ]
       },
       "post" : {
-        "operationId" : "create_18",
+        "operationId" : "createDossierEmploye",
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -14157,12 +14157,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "dossier-employe-controller" ]
+        "tags" : [ "gestion-personnel" ]
       }
     },
     "/api/gestion-personnel/employes/bulk" : {
       "post" : {
-        "operationId" : "importBulk",
+        "operationId" : "importBulkDossierEmploye",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -14211,12 +14211,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "dossier-employe-controller" ]
+        "tags" : [ "gestion-personnel" ]
       }
     },
     "/api/gestion-personnel/employes/{id}" : {
       "delete" : {
-        "operationId" : "delete_13",
+        "operationId" : "deleteDossierEmploye",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -14256,10 +14256,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "dossier-employe-controller" ]
+        "tags" : [ "gestion-personnel" ]
       },
       "get" : {
-        "operationId" : "getById_26",
+        "operationId" : "getByIdDossierEmploye",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -14306,10 +14306,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "dossier-employe-controller" ]
+        "tags" : [ "gestion-personnel" ]
       },
       "put" : {
-        "operationId" : "update_18",
+        "operationId" : "updateDossierEmploye",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -14375,12 +14375,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "dossier-employe-controller" ]
+        "tags" : [ "gestion-personnel" ]
       }
     },
     "/api/gestion-personnel/employes/{id}/photo" : {
       "get" : {
-        "operationId" : "getPhoto",
+        "operationId" : "getPhotoDossierEmploye",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -14431,12 +14431,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "dossier-employe-controller" ]
+        "tags" : [ "gestion-personnel" ]
       }
     },
     "/api/gestion-personnel/employes/{id}/statut" : {
       "put" : {
-        "operationId" : "updateStatut",
+        "operationId" : "updateStatutDossierEmploye",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -14493,7 +14493,7 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "dossier-employe-controller" ]
+        "tags" : [ "gestion-personnel" ]
       }
     },
     "/api/gestion-personnel/organigramme" : {
@@ -15328,7 +15328,7 @@
     },
     "/api/paie/bulletins" : {
       "get" : {
-        "operationId" : "getAll_3",
+        "operationId" : "getAllBulletin",
         "parameters" : [ {
           "in" : "query",
           "name" : "employeId",
@@ -15416,12 +15416,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "bulletin-paie-controller" ]
+        "tags" : [ "paie" ]
       }
     },
     "/api/paie/bulletins/calculer" : {
       "post" : {
-        "operationId" : "calculer",
+        "operationId" : "calculerBulletin",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -15470,12 +15470,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "bulletin-paie-controller" ]
+        "tags" : [ "paie" ]
       }
     },
     "/api/paie/bulletins/historique" : {
       "get" : {
-        "operationId" : "getHistorique",
+        "operationId" : "getHistoriqueBulletin",
         "parameters" : [ {
           "in" : "query",
           "name" : "employeId",
@@ -15533,12 +15533,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "bulletin-paie-controller" ]
+        "tags" : [ "paie" ]
       }
     },
     "/api/paie/bulletins/{id}" : {
       "delete" : {
-        "operationId" : "delete_12",
+        "operationId" : "deleteBulletin",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -15578,10 +15578,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "bulletin-paie-controller" ]
+        "tags" : [ "paie" ]
       },
       "get" : {
-        "operationId" : "getById_25",
+        "operationId" : "getByIdBulletin",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -15628,10 +15628,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "bulletin-paie-controller" ]
+        "tags" : [ "paie" ]
       },
       "put" : {
-        "operationId" : "update_17",
+        "operationId" : "updateBulletin",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -15688,12 +15688,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "bulletin-paie-controller" ]
+        "tags" : [ "paie" ]
       }
     },
     "/api/paie/bulletins/{id}/annuler" : {
       "put" : {
-        "operationId" : "annuler",
+        "operationId" : "annulerBulletin",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -15740,12 +15740,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "bulletin-paie-controller" ]
+        "tags" : [ "paie" ]
       }
     },
     "/api/paie/bulletins/{id}/payer" : {
       "put" : {
-        "operationId" : "payer",
+        "operationId" : "payerBulletin",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -15792,12 +15792,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "bulletin-paie-controller" ]
+        "tags" : [ "paie" ]
       }
     },
     "/api/paie/bulletins/{id}/pdf" : {
       "get" : {
-        "operationId" : "exportPdf_3",
+        "operationId" : "exportPdfBulletin",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -15848,12 +15848,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "bulletin-paie-controller" ]
+        "tags" : [ "paie" ]
       }
     },
     "/api/paie/bulletins/{id}/valider" : {
       "put" : {
-        "operationId" : "valider",
+        "operationId" : "validerBulletin",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -15909,7 +15909,7 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "bulletin-paie-controller" ]
+        "tags" : [ "paie" ]
       }
     },
     "/api/paie/declarations-sociales" : {
@@ -16337,7 +16337,7 @@
         "tags" : [ "declaration-sociale-controller" ]
       },
       "get" : {
-        "operationId" : "getById_24",
+        "operationId" : "getById_21",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -16509,7 +16509,7 @@
         "tags" : [ "grille-salariale-controller" ]
       },
       "post" : {
-        "operationId" : "create_17",
+        "operationId" : "create_13",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -16563,7 +16563,7 @@
     },
     "/api/paie/grille-salariale/{id}" : {
       "delete" : {
-        "operationId" : "delete_11",
+        "operationId" : "delete_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -16606,7 +16606,7 @@
         "tags" : [ "grille-salariale-controller" ]
       },
       "get" : {
-        "operationId" : "getById_23",
+        "operationId" : "getById_20",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -16656,7 +16656,7 @@
         "tags" : [ "grille-salariale-controller" ]
       },
       "put" : {
-        "operationId" : "update_16",
+        "operationId" : "update_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -18053,7 +18053,7 @@
     },
     "/api/parametres/versions/{id}/annuler" : {
       "post" : {
-        "operationId" : "annuler_7",
+        "operationId" : "annuler_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -18615,7 +18615,7 @@
     },
     "/api/production-chimie/controle-qualite/controles" : {
       "get" : {
-        "operationId" : "list_21",
+        "operationId" : "listControleQualiteChimie",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -18711,10 +18711,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-qualite-controller" ]
+        "tags" : [ "production-chimie" ]
       },
       "post" : {
-        "operationId" : "create_16",
+        "operationId" : "createControleQualiteChimie",
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -18775,12 +18775,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-qualite-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/controle-qualite/controles/{id}" : {
       "get" : {
-        "operationId" : "getById_22",
+        "operationId" : "getByIdControleQualiteChimie",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -18827,12 +18827,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-qualite-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/controle-qualite/controles/{id}/photos/{index}" : {
       "get" : {
-        "operationId" : "downloadPhoto",
+        "operationId" : "downloadPhotoControleQualiteChimie",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -18891,12 +18891,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-qualite-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/controle-qualite/grilles" : {
       "get" : {
-        "operationId" : "list_20",
+        "operationId" : "list_17",
         "responses" : {
           "200" : {
             "content" : {
@@ -18941,7 +18941,7 @@
         "tags" : [ "grilles-controle-controller" ]
       },
       "post" : {
-        "operationId" : "create_15",
+        "operationId" : "create_12",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -19047,7 +19047,7 @@
     },
     "/api/production-chimie/controle-qualite/grilles/{id}" : {
       "delete" : {
-        "operationId" : "delete_10",
+        "operationId" : "delete_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -19090,7 +19090,7 @@
         "tags" : [ "grilles-controle-controller" ]
       },
       "get" : {
-        "operationId" : "getById_21",
+        "operationId" : "getById_19",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -19140,7 +19140,7 @@
         "tags" : [ "grilles-controle-controller" ]
       },
       "put" : {
-        "operationId" : "update_15",
+        "operationId" : "update_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -19202,7 +19202,7 @@
     },
     "/api/production-chimie/controle-qualite/tendances" : {
       "get" : {
-        "operationId" : "tendances",
+        "operationId" : "tendancesControleQualiteChimie",
         "parameters" : [ {
           "in" : "query",
           "name" : "produitNom",
@@ -19260,12 +19260,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-qualite-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/formats-conditionnement" : {
       "get" : {
-        "operationId" : "list_19",
+        "operationId" : "list_16",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -19348,7 +19348,7 @@
         "tags" : [ "formats-conditionnement-controller" ]
       },
       "post" : {
-        "operationId" : "create_14",
+        "operationId" : "create_11",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -19449,7 +19449,7 @@
     },
     "/api/production-chimie/formats-conditionnement/{id}" : {
       "delete" : {
-        "operationId" : "delete_9",
+        "operationId" : "delete_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -19492,7 +19492,7 @@
         "tags" : [ "formats-conditionnement-controller" ]
       },
       "get" : {
-        "operationId" : "getById_20",
+        "operationId" : "getById_18",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -19542,7 +19542,7 @@
         "tags" : [ "formats-conditionnement-controller" ]
       },
       "put" : {
-        "operationId" : "update_14",
+        "operationId" : "update_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -19604,7 +19604,7 @@
     },
     "/api/production-chimie/formulations" : {
       "get" : {
-        "operationId" : "list_18",
+        "operationId" : "list_15",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -19680,7 +19680,7 @@
         "tags" : [ "formulations-controller" ]
       },
       "post" : {
-        "operationId" : "create_13",
+        "operationId" : "create_10",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -19781,7 +19781,7 @@
     },
     "/api/production-chimie/formulations/{id}" : {
       "delete" : {
-        "operationId" : "delete_8",
+        "operationId" : "delete_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -19824,7 +19824,7 @@
         "tags" : [ "formulations-controller" ]
       },
       "get" : {
-        "operationId" : "getById_19",
+        "operationId" : "getById_17",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -19874,7 +19874,7 @@
         "tags" : [ "formulations-controller" ]
       },
       "put" : {
-        "operationId" : "update_13",
+        "operationId" : "update_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -20073,7 +20073,7 @@
     },
     "/api/production-chimie/lots" : {
       "get" : {
-        "operationId" : "list_17",
+        "operationId" : "list_14",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -20189,7 +20189,7 @@
     },
     "/api/production-chimie/lots/{id}" : {
       "get" : {
-        "operationId" : "getById_18",
+        "operationId" : "getById_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -20293,7 +20293,7 @@
     },
     "/api/production-chimie/ordres" : {
       "get" : {
-        "operationId" : "list_16",
+        "operationId" : "listOrdreFabrication",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -20396,10 +20396,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "ordres-fabrication-controller" ]
+        "tags" : [ "production-chimie" ]
       },
       "post" : {
-        "operationId" : "create_12",
+        "operationId" : "createOrdreFabrication",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -20448,12 +20448,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "ordres-fabrication-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/ordres/disponibilite-mp" : {
       "get" : {
-        "operationId" : "disponibilite",
+        "operationId" : "disponibiliteOrdreFabrication",
         "parameters" : [ {
           "in" : "query",
           "name" : "formulationId",
@@ -20508,12 +20508,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "ordres-fabrication-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/ordres/kanban" : {
       "get" : {
-        "operationId" : "kanban",
+        "operationId" : "kanbanOrdreFabrication",
         "responses" : {
           "200" : {
             "content" : {
@@ -20555,12 +20555,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "ordres-fabrication-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/ordres/{id}" : {
       "get" : {
-        "operationId" : "getById_17",
+        "operationId" : "getByIdOrdreFabrication",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -20607,10 +20607,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "ordres-fabrication-controller" ]
+        "tags" : [ "production-chimie" ]
       },
       "put" : {
-        "operationId" : "update_12",
+        "operationId" : "updateOrdreFabrication",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -20667,12 +20667,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "ordres-fabrication-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/ordres/{id}/annuler" : {
       "post" : {
-        "operationId" : "annuler_6",
+        "operationId" : "annulerOrdreFabrication",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -20729,12 +20729,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "ordres-fabrication-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/ordres/{id}/disponibilite-mp" : {
       "get" : {
-        "operationId" : "disponibiliteForOf",
+        "operationId" : "disponibiliteForOfOrdreFabrication",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -20781,12 +20781,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "ordres-fabrication-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/ordres/{id}/lancer" : {
       "post" : {
-        "operationId" : "lancer",
+        "operationId" : "lancerOrdreFabrication",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -20842,12 +20842,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "ordres-fabrication-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/ordres/{id}/terminer" : {
       "post" : {
-        "operationId" : "terminer",
+        "operationId" : "terminerOrdreFabrication",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -20903,7 +20903,7 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "ordres-fabrication-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/parametres" : {
@@ -20959,7 +20959,7 @@
         "tags" : [ "parametres-production-chimie-controller" ]
       },
       "put" : {
-        "operationId" : "update_11",
+        "operationId" : "update_10",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -21013,7 +21013,7 @@
     },
     "/api/production-chimie/stock-chimie/matieres-premieres" : {
       "get" : {
-        "operationId" : "list_15",
+        "operationId" : "list_13",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -21095,7 +21095,7 @@
         "tags" : [ "matieres-premieres-controller" ]
       },
       "post" : {
-        "operationId" : "create_11",
+        "operationId" : "create_9",
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -21252,7 +21252,7 @@
     },
     "/api/production-chimie/stock-chimie/matieres-premieres/{id}" : {
       "delete" : {
-        "operationId" : "delete_7",
+        "operationId" : "delete_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -21295,7 +21295,7 @@
         "tags" : [ "matieres-premieres-controller" ]
       },
       "get" : {
-        "operationId" : "getById_16",
+        "operationId" : "getById_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -21345,7 +21345,7 @@
         "tags" : [ "matieres-premieres-controller" ]
       },
       "put" : {
-        "operationId" : "update_10",
+        "operationId" : "update_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -21523,7 +21523,7 @@
     },
     "/api/production-chimie/stock-chimie/mouvements" : {
       "get" : {
-        "operationId" : "list_14",
+        "operationId" : "list_12",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -22962,7 +22962,7 @@
     },
     "/api/stock/bons-entree" : {
       "get" : {
-        "operationId" : "list_13",
+        "operationId" : "list_11",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -23123,7 +23123,7 @@
     },
     "/api/stock/bons-entree/{id}" : {
       "get" : {
-        "operationId" : "getById_15",
+        "operationId" : "getById_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -23287,7 +23287,7 @@
     },
     "/api/stock/bons-entree/{id}/annuler" : {
       "post" : {
-        "operationId" : "annuler_5",
+        "operationId" : "annuler_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -23461,7 +23461,7 @@
     },
     "/api/stock/bons-entree/{id}/valider" : {
       "post" : {
-        "operationId" : "valider_7",
+        "operationId" : "valider_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -23522,7 +23522,7 @@
     },
     "/api/stock/bons-sortie" : {
       "get" : {
-        "operationId" : "list_12",
+        "operationId" : "list_10",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -23683,7 +23683,7 @@
     },
     "/api/stock/bons-sortie/{id}" : {
       "get" : {
-        "operationId" : "getById_14",
+        "operationId" : "getById_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -23847,7 +23847,7 @@
     },
     "/api/stock/bons-sortie/{id}/annuler" : {
       "post" : {
-        "operationId" : "annuler_4",
+        "operationId" : "annuler_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -24073,7 +24073,7 @@
     },
     "/api/stock/bons-sortie/{id}/valider" : {
       "post" : {
-        "operationId" : "valider_6",
+        "operationId" : "valider_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -24179,7 +24179,7 @@
         "tags" : [ "categorie-stock-controller" ]
       },
       "post" : {
-        "operationId" : "create_10",
+        "operationId" : "create_8",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -24335,7 +24335,7 @@
     },
     "/api/stock/categories/{id}" : {
       "delete" : {
-        "operationId" : "delete_6",
+        "operationId" : "delete_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -24378,7 +24378,7 @@
         "tags" : [ "categorie-stock-controller" ]
       },
       "get" : {
-        "operationId" : "getById_13",
+        "operationId" : "getById_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -24428,7 +24428,7 @@
         "tags" : [ "categorie-stock-controller" ]
       },
       "put" : {
-        "operationId" : "update_9",
+        "operationId" : "update_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -24562,7 +24562,7 @@
     },
     "/api/stock/chantiers" : {
       "get" : {
-        "operationId" : "list_11",
+        "operationId" : "list_9",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -25250,7 +25250,7 @@
     },
     "/api/stock/etat-stock" : {
       "get" : {
-        "operationId" : "list_10",
+        "operationId" : "list_8",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -25470,7 +25470,7 @@
     },
     "/api/stock/inventaires" : {
       "get" : {
-        "operationId" : "list_9",
+        "operationId" : "list_7",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -25569,7 +25569,7 @@
         "tags" : [ "inventaire-controller" ]
       },
       "post" : {
-        "operationId" : "create_9",
+        "operationId" : "create_7",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -25623,7 +25623,7 @@
     },
     "/api/stock/inventaires/{id}" : {
       "get" : {
-        "operationId" : "getById_12",
+        "operationId" : "getById_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -25673,7 +25673,7 @@
         "tags" : [ "inventaire-controller" ]
       },
       "put" : {
-        "operationId" : "update_8",
+        "operationId" : "update_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -25787,7 +25787,7 @@
     },
     "/api/stock/inventaires/{id}/annuler" : {
       "post" : {
-        "operationId" : "annuler_3",
+        "operationId" : "annuler_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -26012,7 +26012,7 @@
     },
     "/api/stock/inventaires/{id}/validation" : {
       "post" : {
-        "operationId" : "valider_5",
+        "operationId" : "valider_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -26064,7 +26064,7 @@
     },
     "/api/stock/mouvements" : {
       "get" : {
-        "operationId" : "list_8",
+        "operationId" : "list_6",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -26180,7 +26180,7 @@
     },
     "/api/stock/mouvements/{id}" : {
       "get" : {
-        "operationId" : "getById_11",
+        "operationId" : "getById_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -26232,7 +26232,7 @@
     },
     "/api/stock/plafonds" : {
       "get" : {
-        "operationId" : "list_7",
+        "operationId" : "list_5",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -26481,7 +26481,7 @@
         "tags" : [ "plafond-controller" ]
       },
       "get" : {
-        "operationId" : "getById_10",
+        "operationId" : "getById_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -26593,7 +26593,7 @@
     },
     "/api/stock/produits" : {
       "get" : {
-        "operationId" : "list_6",
+        "operationId" : "list_4",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -26697,7 +26697,7 @@
         "tags" : [ "produit-stock-controller" ]
       },
       "post" : {
-        "operationId" : "create_8",
+        "operationId" : "create_6",
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -26865,7 +26865,7 @@
     },
     "/api/stock/produits/{id}" : {
       "delete" : {
-        "operationId" : "delete_5",
+        "operationId" : "delete_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -26908,7 +26908,7 @@
         "tags" : [ "produit-stock-controller" ]
       },
       "get" : {
-        "operationId" : "getById_9",
+        "operationId" : "getById_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -26958,7 +26958,7 @@
         "tags" : [ "produit-stock-controller" ]
       },
       "put" : {
-        "operationId" : "update_7",
+        "operationId" : "update_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -27105,7 +27105,7 @@
     },
     "/api/stock/produits/{id}/photo" : {
       "get" : {
-        "operationId" : "photo_2",
+        "operationId" : "photo_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -27755,7 +27755,7 @@
     },
     "/api/stock/valorisation/couts-produits/{id}/historique" : {
       "get" : {
-        "operationId" : "historique_3",
+        "operationId" : "historique_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -28413,7 +28413,7 @@
         "tags" : [ "temps-presences-absence-controller" ]
       },
       "post" : {
-        "operationId" : "create_7",
+        "operationId" : "create_5",
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -28531,7 +28531,7 @@
     },
     "/api/temps-presences/absences/{id}" : {
       "delete" : {
-        "operationId" : "delete_4",
+        "operationId" : "delete_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -28574,7 +28574,7 @@
         "tags" : [ "temps-presences-absence-controller" ]
       },
       "get" : {
-        "operationId" : "getById_8",
+        "operationId" : "getById_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -28624,7 +28624,7 @@
         "tags" : [ "temps-presences-absence-controller" ]
       },
       "put" : {
-        "operationId" : "update_6",
+        "operationId" : "update_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -28939,7 +28939,7 @@
         "tags" : [ "temps-presences-conge-controller" ]
       },
       "post" : {
-        "operationId" : "create_6",
+        "operationId" : "create_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -29226,7 +29226,7 @@
     },
     "/api/temps-presences/conges/demandes/{id}" : {
       "delete" : {
-        "operationId" : "delete_3",
+        "operationId" : "delete_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -29269,7 +29269,7 @@
         "tags" : [ "temps-presences-conge-controller" ]
       },
       "get" : {
-        "operationId" : "getById_7",
+        "operationId" : "getById_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -29319,7 +29319,7 @@
         "tags" : [ "temps-presences-conge-controller" ]
       },
       "put" : {
-        "operationId" : "update_5",
+        "operationId" : "update_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -29486,7 +29486,7 @@
     },
     "/api/temps-presences/conges/demandes/{id}/valider" : {
       "post" : {
-        "operationId" : "valider_4",
+        "operationId" : "valider_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -29997,7 +29997,7 @@
         "tags" : [ "temps-presences-heure-sup-controller" ]
       },
       "post" : {
-        "operationId" : "create_5",
+        "operationId" : "create_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -30106,7 +30106,7 @@
     },
     "/api/temps-presences/heures-supplementaires/{id}" : {
       "delete" : {
-        "operationId" : "delete_2",
+        "operationId" : "delete_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -30149,7 +30149,7 @@
         "tags" : [ "temps-presences-heure-sup-controller" ]
       },
       "get" : {
-        "operationId" : "getById_6",
+        "operationId" : "getById_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -30199,7 +30199,7 @@
         "tags" : [ "temps-presences-heure-sup-controller" ]
       },
       "put" : {
-        "operationId" : "update_4",
+        "operationId" : "update_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -30313,7 +30313,7 @@
     },
     "/api/temps-presences/heures-supplementaires/{id}/valider" : {
       "post" : {
-        "operationId" : "valider_3",
+        "operationId" : "valider_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -30599,7 +30599,7 @@
     },
     "/api/temps-presences/jours-feries/{id}/annuler" : {
       "post" : {
-        "operationId" : "annuler_2",
+        "operationId" : "annuler_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -31063,7 +31063,7 @@
     },
     "/api/terrain/alertes" : {
       "get" : {
-        "operationId" : "list_5",
+        "operationId" : "list_3",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -31385,7 +31385,7 @@
     },
     "/api/terrain/alertes/{id}" : {
       "get" : {
-        "operationId" : "getById_5",
+        "operationId" : "getById_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -31593,7 +31593,7 @@
     },
     "/api/terrain/controles-terrain" : {
       "get" : {
-        "operationId" : "list_4",
+        "operationId" : "listControleTerrain",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -31689,10 +31689,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-terrain-controller" ]
+        "tags" : [ "terrain" ]
       },
       "post" : {
-        "operationId" : "create_4",
+        "operationId" : "createControleTerrain",
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -31753,12 +31753,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-terrain-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/controles-terrain/grilles" : {
       "get" : {
-        "operationId" : "listGrilles",
+        "operationId" : "listGrillesControleTerrain",
         "responses" : {
           "200" : {
             "content" : {
@@ -31800,10 +31800,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-terrain-controller" ]
+        "tags" : [ "terrain" ]
       },
       "post" : {
-        "operationId" : "createGrille",
+        "operationId" : "createGrilleControleTerrain",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -31852,12 +31852,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-terrain-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/controles-terrain/grilles/pour-site/{siteId}" : {
       "get" : {
-        "operationId" : "pourSite",
+        "operationId" : "pourSiteControleTerrain",
         "parameters" : [ {
           "in" : "path",
           "name" : "siteId",
@@ -31904,12 +31904,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-terrain-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/controles-terrain/grilles/{id}" : {
       "delete" : {
-        "operationId" : "deleteGrille",
+        "operationId" : "deleteGrilleControleTerrain",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -31949,10 +31949,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-terrain-controller" ]
+        "tags" : [ "terrain" ]
       },
       "get" : {
-        "operationId" : "getGrille",
+        "operationId" : "getGrilleControleTerrain",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -31999,10 +31999,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-terrain-controller" ]
+        "tags" : [ "terrain" ]
       },
       "put" : {
-        "operationId" : "updateGrille",
+        "operationId" : "updateGrilleControleTerrain",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -32059,12 +32059,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-terrain-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/controles-terrain/historique/{siteId}" : {
       "get" : {
-        "operationId" : "historique_2",
+        "operationId" : "historiqueControleTerrain",
         "parameters" : [ {
           "in" : "path",
           "name" : "siteId",
@@ -32123,12 +32123,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-terrain-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/controles-terrain/{id}" : {
       "get" : {
-        "operationId" : "getControle",
+        "operationId" : "getControleControleTerrain",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -32175,12 +32175,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-terrain-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/controles-terrain/{id}/photos/{index}" : {
       "get" : {
-        "operationId" : "photo_1",
+        "operationId" : "photoControleTerrain",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -32239,12 +32239,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "controles-terrain-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/interventions" : {
       "get" : {
-        "operationId" : "list_3",
+        "operationId" : "list_2",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -32343,7 +32343,7 @@
         "tags" : [ "interventions-controller" ]
       },
       "post" : {
-        "operationId" : "create_3",
+        "operationId" : "create_2",
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -32409,7 +32409,7 @@
     },
     "/api/terrain/interventions/{id}" : {
       "delete" : {
-        "operationId" : "delete_1",
+        "operationId" : "delete",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -32452,7 +32452,7 @@
         "tags" : [ "interventions-controller" ]
       },
       "get" : {
-        "operationId" : "getById_4",
+        "operationId" : "getById_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -32502,7 +32502,7 @@
         "tags" : [ "interventions-controller" ]
       },
       "put" : {
-        "operationId" : "update_3",
+        "operationId" : "update_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -32696,7 +32696,7 @@
     },
     "/api/terrain/materiel" : {
       "get" : {
-        "operationId" : "list_2",
+        "operationId" : "listMateriel",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -32784,10 +32784,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "materiel-controller" ]
+        "tags" : [ "terrain" ]
       },
       "post" : {
-        "operationId" : "create_2",
+        "operationId" : "createMateriel",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -32836,12 +32836,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "materiel-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/materiel/alertes" : {
       "get" : {
-        "operationId" : "alertes",
+        "operationId" : "alertesMateriel",
         "responses" : {
           "200" : {
             "content" : {
@@ -32883,12 +32883,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "materiel-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/materiel/maintenance-programmee" : {
       "get" : {
-        "operationId" : "listMaintenances",
+        "operationId" : "listMaintenancesMateriel",
         "parameters" : [ {
           "in" : "query",
           "name" : "dateDebut",
@@ -32947,10 +32947,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "materiel-controller" ]
+        "tags" : [ "terrain" ]
       },
       "post" : {
-        "operationId" : "creerMaintenance",
+        "operationId" : "creerMaintenanceMateriel",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -32999,12 +32999,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "materiel-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/materiel/{id}" : {
       "delete" : {
-        "operationId" : "delete",
+        "operationId" : "deleteMateriel",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -33044,10 +33044,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "materiel-controller" ]
+        "tags" : [ "terrain" ]
       },
       "get" : {
-        "operationId" : "getById_3",
+        "operationId" : "getByIdMateriel",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -33094,10 +33094,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "materiel-controller" ]
+        "tags" : [ "terrain" ]
       },
       "put" : {
-        "operationId" : "update_2",
+        "operationId" : "updateMateriel",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -33154,12 +33154,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "materiel-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/materiel/{materielId}/affecter" : {
       "post" : {
-        "operationId" : "affecter",
+        "operationId" : "affecterMateriel",
         "parameters" : [ {
           "in" : "path",
           "name" : "materielId",
@@ -33219,12 +33219,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "materiel-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/materiel/{materielId}/historique" : {
       "get" : {
-        "operationId" : "historique_1",
+        "operationId" : "historiqueMateriel",
         "parameters" : [ {
           "in" : "path",
           "name" : "materielId",
@@ -33274,12 +33274,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "materiel-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/materiel/{materielId}/maintenance" : {
       "post" : {
-        "operationId" : "maintenance",
+        "operationId" : "maintenanceMateriel",
         "parameters" : [ {
           "in" : "path",
           "name" : "materielId",
@@ -33336,12 +33336,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "materiel-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/materiel/{materielId}/panne" : {
       "post" : {
-        "operationId" : "panne",
+        "operationId" : "panneMateriel",
         "parameters" : [ {
           "in" : "path",
           "name" : "materielId",
@@ -33401,7 +33401,7 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "materiel-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/phytosanitaire/alertes-delais" : {
@@ -34639,7 +34639,7 @@
     },
     "/api/terrain/planning/affectations/{id}/annuler" : {
       "post" : {
-        "operationId" : "annuler_1",
+        "operationId" : "annuler",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
