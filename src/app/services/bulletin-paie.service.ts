@@ -8,7 +8,6 @@ import {
   FiltreBulletin,
   LigneBulletin,
   PeriodePaie,
-  StatutBulletin,
 } from '../models/bulletin-paie.model';
 import { CategorieProfessionnelle } from '../models/grille-salariale.model';
 import { DossierEmploye } from '../models/dossier-employe.model';
@@ -80,13 +79,6 @@ export class BulletinPaieService {
 
   supprimer(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/paie/bulletins/${id}`);
-  }
-
-  changerStatut(id: string, statut: StatutBulletin, commentaire?: string): Observable<BulletinPaie> {
-    return this.http.patch<BulletinPaie>(
-      `${this.baseUrl}/paie/bulletins/${id}/statut`,
-      { statut, commentaire },
-    );
   }
 
   // ─── Calcul côté client (méthode pure & testable) ─────────────────────────

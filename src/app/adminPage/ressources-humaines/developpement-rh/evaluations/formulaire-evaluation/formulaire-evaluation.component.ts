@@ -5,29 +5,26 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { LucideAngularModule } from 'lucide-angular';
-import { Subject, of, catchError, switchMap, forkJoin, takeUntil } from 'rxjs';
+import { Subject, of, catchError, takeUntil } from 'rxjs';
 
 import { EvaluationService } from '../../../../../services/evaluation.service';
-import { DossierEmployeService } from '../../../../../services/dossier-employe.service';
-import { FormationService } from '../../../../../services/formation.service';
+import { DeveloppementRhService } from '../../../../../api/services/developpement-rh.service';
+import { SelecteurAgentComponent } from '../../../../exploitation-v2/terrain/shared/selecteur-agent/selecteur-agent.component';
 import {
   EvaluationPeriodique,
   GrilleEvaluation,
   CritereEvaluation,
   NoteEvaluation,
   StatutEvaluation,
-  TypeNotation,
   LIBELLES_STATUT_EVALUATION,
   LIBELLES_CATEGORIE_CRITERE,
 } from '../../../../../models/evaluation.model';
-import { DossierEmploye } from '../../../../../models/dossier-employe.model';
 import { PageResponse } from '../../../../../models/pageResponse.model';
-import { BesoinFormation } from '../../../../../models/formation.model';
 
 @Component({
   selector: 'app-formulaire-evaluation',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, LucideAngularModule, SelecteurAgentComponent],
   templateUrl: './formulaire-evaluation.component.html',
   styleUrl: './formulaire-evaluation.component.scss',
 })
@@ -44,7 +41,6 @@ export class FormulaireEvaluationComponent implements OnInit, OnDestroy {
   step: 'CREATION' | 'AUTO_EVALUATION' | 'EVALUATION_MANAGER' | 'VALIDE' = 'CREATION';
 
   // Reference data
-  employes: DossierEmploye[] = [];
   grilles: GrilleEvaluation[] = [];
 
   // ─── Forms ───────────────────────────────────────────────────────
@@ -57,8 +53,7 @@ export class FormulaireEvaluationComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private evaluationService: EvaluationService,
-    private dossierService: DossierEmployeService,
-    private formationService: FormationService,
+    private api: DeveloppementRhService,
     private route: ActivatedRoute,
     private router: Router,
     private toastr: ToastrService,
@@ -93,6 +88,8 @@ export class FormulaireEvaluationComponent implements OnInit, OnDestroy {
       notes: this.fb.array([]),
       commentaire: [''],
       objectifs: [''],
+      // Facultatif : vide = la fiche du compte connecté (le serveur la choisit et recopie le nom).
+      evaluateurId: [''],
     });
 
     // When grille is selected, load its critères
@@ -104,25 +101,18 @@ export class FormulaireEvaluationComponent implements OnInit, OnDestroy {
   }
 
   private loadReferenceData(): void {
-    forkJoin({
-      employes: this.dossierService.getEmployes(0, 200).pipe(
-        catchError(() => of({ content: [], totalElements: 0 } as PageResponse<DossierEmploye>)),
-      ),
-      grilles: this.evaluationService.listerGrilles(0, 100).pipe(
-        catchError(() => of({ content: [], totalElements: 0 } as PageResponse<GrilleEvaluation>)),
-      ),
-    })
-    .pipe(takeUntil(this.destroy$))
-    .subscribe(res => {
-      this.employes = res.employes.content;
-      this.grilles = res.grilles.content.filter(g => g.actif);
+    this.evaluationService.listerGrilles(0, 100).pipe(
+      catchError(() => of({ content: [], totalElements: 0 } as PageResponse<GrilleEvaluation>)),
+      takeUntil(this.destroy$),
+    ).subscribe(res => {
+      this.grilles = res.content.filter(g => g.actif);
     });
   }
 
   private loadEvaluation(id: string): void {
     this.loading = true;
-    this.evaluationService
-      .getEvaluationById(id)
+    this.api
+      .getByIdEvaluation({ id })
       .pipe(
         catchError(() => {
           this.toastr.error('Impossible de charger l\'évaluation.', 'Erreur');
@@ -134,12 +124,12 @@ export class FormulaireEvaluationComponent implements OnInit, OnDestroy {
       .subscribe(ev => {
         this.loading = false;
         if (!ev) return;
-        this.evaluation = ev;
-        this.step = this.mapStatutToStep(ev.statut);
+        this.evaluation = ev as EvaluationPeriodique;
+        this.step = this.mapStatutToStep(this.evaluation.statut);
 
         // Load grille for criteria
         if (ev.grilleId) {
-          this.loadGrille(ev.grilleId, ev);
+          this.loadGrille(ev.grilleId, this.evaluation);
         }
       });
   }
@@ -262,20 +252,17 @@ export class FormulaireEvaluationComponent implements OnInit, OnDestroy {
 
     this.saving = true;
     const val = this.createForm.value;
-    const evaluation: EvaluationPeriodique = {
+    // 1d-2 : l'évalué par son id ; matricule, nom, département et poste recopiés par le serveur.
+    this.api.createEvaluation({ body: {
       employeId: val.employeId,
       grilleId: val.grilleId,
       periode: val.periode,
       typeNotation: val.typeNotation,
-      statut: 'BROUILLON',
-      notesAutoEvaluation: [],
-      notesManager: [],
-    };
-
-    this.evaluationService.creerEvaluation(evaluation)
+    } })
       .pipe(
-        catchError(() => {
-          this.toastr.error('Erreur lors de la création.', 'Erreur');
+        catchError(err => {
+          this.saving = false;
+          this.toastr.error(err?.error?.message ?? 'Erreur lors de la création.', 'Erreur');
           return of(null);
         }),
         takeUntil(this.destroy$),
@@ -302,11 +289,15 @@ export class FormulaireEvaluationComponent implements OnInit, OnDestroy {
       commentaire: c.get('commentaire')?.value || undefined,
     }));
 
-    this.evaluationService
-      .soumettreAutoEvaluation(this.evaluationId!, notes, this.autoEvalForm.get('commentaire')?.value ?? '')
+    this.api
+      .autoEvaluerEvaluation({ id: this.evaluationId!, body: {
+        notesAutoEvaluation: notes,
+        commentaireEmploye: this.autoEvalForm.get('commentaire')?.value ?? '',
+      } })
       .pipe(
-        catchError(() => {
-          this.toastr.error('Erreur lors de la soumission.', 'Erreur');
+        catchError(err => {
+          this.saving = false;
+          this.toastr.error(err?.error?.message ?? 'Erreur lors de la soumission.', 'Erreur');
           return of(null);
         }),
         takeUntil(this.destroy$),
@@ -315,7 +306,7 @@ export class FormulaireEvaluationComponent implements OnInit, OnDestroy {
         this.saving = false;
         if (!result) return;
         this.toastr.success('Auto-évaluation soumise.', 'Succès');
-        this.evaluation = result;
+        this.evaluation = result as EvaluationPeriodique;
         this.step = 'EVALUATION_MANAGER';
       });
   }
@@ -334,16 +325,17 @@ export class FormulaireEvaluationComponent implements OnInit, OnDestroy {
       commentaire: c.get('commentaire')?.value || undefined,
     }));
 
-    this.evaluationService
-      .soumettreEvaluationManager(
-        this.evaluationId!,
-        notes,
-        this.managerEvalForm.get('commentaire')?.value ?? '',
-        this.managerEvalForm.get('objectifs')?.value ?? '',
-      )
+    this.api
+      .evaluerManagerEvaluation({ id: this.evaluationId!, body: {
+        notesManager: notes,
+        commentaireManager: this.managerEvalForm.get('commentaire')?.value ?? '',
+        objectifsPeriodeSuivante: this.managerEvalForm.get('objectifs')?.value ?? '',
+        evaluateurId: this.managerEvalForm.get('evaluateurId')?.value || undefined,
+      } })
       .pipe(
-        catchError(() => {
-          this.toastr.error('Erreur lors de la soumission.', 'Erreur');
+        catchError(err => {
+          this.saving = false;
+          this.toastr.error(err?.error?.message ?? 'Erreur lors de la soumission.', 'Erreur');
           return of(null);
         }),
         takeUntil(this.destroy$),
@@ -352,7 +344,7 @@ export class FormulaireEvaluationComponent implements OnInit, OnDestroy {
         this.saving = false;
         if (!result) return;
         this.toastr.success('Évaluation manager soumise.', 'Succès');
-        this.evaluation = result;
+        this.evaluation = result as EvaluationPeriodique;
         this.step = 'VALIDE';
       });
   }
@@ -361,10 +353,12 @@ export class FormulaireEvaluationComponent implements OnInit, OnDestroy {
     if (!this.evaluationId) return;
     this.saving = true;
 
-    this.evaluationService.validerEvaluation(this.evaluationId)
+    // Le validateur est le compte connecté (pris du jeton par le serveur).
+    this.api.validerEvaluation({ id: this.evaluationId, body: {} })
       .pipe(
-        catchError(() => {
-          this.toastr.error('Erreur lors de la validation.', 'Erreur');
+        catchError(err => {
+          this.saving = false;
+          this.toastr.error(err?.error?.message ?? 'Erreur lors de la validation.', 'Erreur');
           return of(null);
         }),
         takeUntil(this.destroy$),
@@ -373,7 +367,7 @@ export class FormulaireEvaluationComponent implements OnInit, OnDestroy {
         this.saving = false;
         if (!result) return;
         this.toastr.success('Évaluation validée.', 'Succès');
-        this.evaluation = result;
+        this.evaluation = result as EvaluationPeriodique;
       });
   }
 
@@ -390,18 +384,15 @@ export class FormulaireEvaluationComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const besoin: BesoinFormation = {
+    // 1d-2 : l'employé par son id seulement ; son identité est recopiée par le serveur.
+    this.api.createBesoinFormation({ body: {
       employeId: this.evaluation.employeId,
-      nom: this.evaluation.nom,
-      prenom: this.evaluation.prenom,
-      departement: this.evaluation.departement,
-      competencesRequises: lacunes,
+      competenceLacune: `Lacunes identifiées lors de l'évaluation ${this.evaluation.periode} : ${lacunes.join(', ')}`,
+      priorite: 'MOYENNE',
       source: 'EVALUATION',
-      sourceId: this.evaluation.id,
-      commentaire: `Lacunes identifiées lors de l'évaluation ${this.evaluation.periode} : ${lacunes.join(', ')}`,
-    } as any;
-
-    this.formationService.creerBesoin(besoin)
+      statut: 'IDENTIFIE',
+      dateIdentification: new Date().toISOString().split('T')[0],
+    } })
       .pipe(
         catchError(() => {
           this.toastr.error('Erreur lors de la création du besoin de formation.', 'Erreur');

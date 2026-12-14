@@ -6,13 +6,14 @@ import { ToastrService } from 'ngx-toastr';
 import { LucideAngularModule } from 'lucide-angular';
 import { Subject, of, catchError, takeUntil } from 'rxjs';
 
-import { FormationService } from '../../../../../services/formation.service';
-import { Formation } from '../../../../../models/formation.model';
+import { DeveloppementRhService } from '../../../../../api/services/developpement-rh.service';
+import { FormationDto } from '../../../../../api/models/formation-dto';
+import { SelecteurAgentComponent } from '../../../../exploitation-v2/terrain/shared/selecteur-agent/selecteur-agent.component';
 
 @Component({
   selector: 'app-formulaire-formation',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, LucideAngularModule, SelecteurAgentComponent],
   templateUrl: './formulaire-formation.component.html',
   styleUrl: './formulaire-formation.component.scss',
 })
@@ -30,7 +31,7 @@ export class FormulaireFormationComponent implements OnInit, OnDestroy {
 
   constructor(
     private fb: FormBuilder,
-    private formationService: FormationService,
+    private api: DeveloppementRhService,
     private route: ActivatedRoute,
     private router: Router,
     private toastr: ToastrService,
@@ -51,22 +52,51 @@ export class FormulaireFormationComponent implements OnInit, OnDestroy {
       description: ['', Validators.required],
       dureeHeures: [1, [Validators.required, Validators.min(1)]],
       typeFormateur: ['INTERNE', Validators.required],
-      formateurNom: ['', Validators.required],
+      // INTERNE : fiche du Personnel (nom recopié par le serveur) ; EXTERNE : nom en texte libre (1d-2).
+      formateurEmployeId: [''],
+      formateurNom: [''],
       coutFcfa: [0, [Validators.required, Validators.min(0)]],
       actif: [true],
     });
+    this.form.get('typeFormateur')!.valueChanges.pipe(takeUntil(this.destroy$))
+      .subscribe(t => this.appliquerTypeFormateur(t));
+    this.appliquerTypeFormateur(this.form.get('typeFormateur')!.value);
+  }
+
+  get formateurInterne(): boolean {
+    return this.form.get('typeFormateur')!.value === 'INTERNE';
+  }
+
+  private appliquerTypeFormateur(type: string): void {
+    const fiche = this.form.get('formateurEmployeId')!;
+    const nom = this.form.get('formateurNom')!;
+    if (type === 'INTERNE') {
+      fiche.setValidators(Validators.required);
+      nom.clearValidators();
+    } else {
+      fiche.clearValidators();
+      fiche.setValue('', { emitEvent: false });
+      nom.setValidators(Validators.required);
+    }
+    fiche.updateValueAndValidity({ emitEvent: false });
+    nom.updateValueAndValidity({ emitEvent: false });
   }
 
   private loadFormation(id: string): void {
     this.loading = true;
-    this.formationService.getById(id).pipe(
+    this.api.getByIdFormation({ id }).pipe(
       catchError(() => { this.toastr.error('Impossible de charger la formation.', 'Erreur'); this.router.navigate(['/admin/rh/developpement-rh/formations']); return of(null); }),
       takeUntil(this.destroy$),
     ).subscribe(f => {
       this.loading = false;
       if (!f) return;
-      this.form.patchValue({ titre: f.titre, description: f.description, dureeHeures: f.dureeHeures, typeFormateur: f.typeFormateur, formateurNom: f.formateurNom, coutFcfa: f.coutFcfa, actif: f.actif });
-      this.competences = [...f.competencesVisees];
+      this.form.patchValue({
+        titre: f.titre, description: f.description, dureeHeures: f.dureeHeures,
+        typeFormateur: f.typeFormateur, formateurEmployeId: f.formateurEmployeId ?? '',
+        formateurNom: f.typeFormateur === 'EXTERNE' ? f.formateurNom ?? '' : '',
+        coutFcfa: f.coutFcfa, actif: f.actif,
+      });
+      this.competences = [...(f.competencesVisees ?? [])];
     });
   }
 
@@ -85,10 +115,16 @@ export class FormulaireFormationComponent implements OnInit, OnDestroy {
   enregistrer(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.saving = true;
-    const formation: Formation = { ...this.form.value, competencesVisees: this.competences };
-    const obs$ = this.isEditMode ? this.formationService.modifier(this.formationId!, formation) : this.formationService.creer(formation);
+    const body = this.construirePayload();
+    const obs$ = this.isEditMode
+      ? this.api.updateFormation({ id: this.formationId!, body })
+      : this.api.createFormation({ body });
     obs$.pipe(
-      catchError(() => { this.toastr.error('Erreur lors de l\'enregistrement.', 'Erreur'); return of(null); }),
+      catchError(err => {
+        this.saving = false;
+        this.toastr.error(err?.error?.message ?? 'Erreur lors de l\'enregistrement.', 'Erreur');
+        return of(null);
+      }),
       takeUntil(this.destroy$),
     ).subscribe(r => {
       this.saving = false;
@@ -96,6 +132,23 @@ export class FormulaireFormationComponent implements OnInit, OnDestroy {
       this.toastr.success(this.isEditMode ? 'Formation modifiée.' : 'Formation créée.', 'Succès');
       this.router.navigate(['/admin/rh/developpement-rh/formations']);
     });
+  }
+
+  /** INTERNE : l'id de la fiche seulement ; EXTERNE : le nom saisi, sans fiche. */
+  construirePayload(): FormationDto {
+    const v = this.form.getRawValue();
+    const interne = v.typeFormateur === 'INTERNE';
+    return {
+      titre: v.titre,
+      description: v.description,
+      dureeHeures: v.dureeHeures,
+      typeFormateur: v.typeFormateur,
+      formateurEmployeId: interne ? v.formateurEmployeId : undefined,
+      formateurNom: interne ? undefined : v.formateurNom,
+      coutFcfa: v.coutFcfa,
+      actif: v.actif,
+      competencesVisees: this.competences,
+    };
   }
 
   annuler(): void { this.router.navigate(['/admin/rh/developpement-rh/formations']); }

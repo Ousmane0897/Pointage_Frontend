@@ -7,7 +7,6 @@ import {
   GrilleEvaluation,
   EvaluationPeriodique,
   FiltreEvaluation,
-  NoteEvaluation,
 } from '../models/evaluation.model';
 
 /**
@@ -87,58 +86,6 @@ export class EvaluationService {
     return this.http.get<PageResponse<EvaluationPeriodique>>(
       `${this.baseUrl}/developpement-rh/evaluations`,
       { params },
-    );
-  }
-
-  getEvaluationById(id: string): Observable<EvaluationPeriodique> {
-    return this.http.get<EvaluationPeriodique>(
-      `${this.baseUrl}/developpement-rh/evaluations/${id}`,
-    );
-  }
-
-  creerEvaluation(evaluation: EvaluationPeriodique): Observable<EvaluationPeriodique> {
-    return this.http.post<EvaluationPeriodique>(
-      `${this.baseUrl}/developpement-rh/evaluations`,
-      evaluation,
-    );
-  }
-
-  /**
-   * Transition BROUILLON → AUTO_EVALUATION
-   */
-  soumettreAutoEvaluation(
-    id: string,
-    notes: NoteEvaluation[],
-    commentaire: string,
-  ): Observable<EvaluationPeriodique> {
-    return this.http.patch<EvaluationPeriodique>(
-      `${this.baseUrl}/developpement-rh/evaluations/${id}/auto-evaluation`,
-      { notes, commentaire },
-    );
-  }
-
-  /**
-   * Transition AUTO_EVALUATION → EVALUATION_MANAGER
-   */
-  soumettreEvaluationManager(
-    id: string,
-    notes: NoteEvaluation[],
-    commentaire: string,
-    objectifs: string,
-  ): Observable<EvaluationPeriodique> {
-    return this.http.patch<EvaluationPeriodique>(
-      `${this.baseUrl}/developpement-rh/evaluations/${id}/evaluation-manager`,
-      { notes, commentaire, objectifs },
-    );
-  }
-
-  /**
-   * Transition EVALUATION_MANAGER → VALIDE
-   */
-  validerEvaluation(id: string): Observable<EvaluationPeriodique> {
-    return this.http.patch<EvaluationPeriodique>(
-      `${this.baseUrl}/developpement-rh/evaluations/${id}/valider`,
-      {},
     );
   }
 

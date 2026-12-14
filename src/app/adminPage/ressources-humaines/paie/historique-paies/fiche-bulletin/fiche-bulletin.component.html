@@ -29,23 +29,29 @@
         <p class="text-sm text-gray-500 mt-1">
           {{ bulletin.nom }} {{ bulletin.prenom }} — {{ bulletin.matricule }}
         </p>
+        @if (bulletin.validateurNom) {
+          <p class="text-xs text-gray-500 mt-1" data-testid="bulletin-validateur">
+            Validé par {{ bulletin.validateurNom }}
+          </p>
+        }
       </div>
 
       <div class="flex items-center gap-2">
-        <div class="inline-flex rounded-lg border border-gray-300 bg-white overflow-hidden">
-          <button *ngFor="let s of STATUTS"
-                  type="button"
-                  [disabled]="changingStatut || bulletin.statut === s"
-                  (click)="changerStatut(s)"
-                  class="px-3 py-2 text-xs font-medium transition-colors border-r last:border-r-0 border-gray-200"
-                  [class.bg-indigo-50]="bulletin.statut === s"
-                  [class.text-indigo-700]="bulletin.statut === s"
-                  [class.hover:bg-gray-50]="bulletin.statut !== s"
-                  [class.text-gray-600]="bulletin.statut !== s"
-                  [class.opacity-60]="bulletin.statut === s">
-            {{ LIBELLES_STATUT[s] }}
+        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 text-gray-700" data-testid="bulletin-statut">
+          {{ LIBELLES_STATUT[bulletin.statut] }}
+        </span>
+        @if (actions.includes('VALIDER')) {
+          <input type="text" [(ngModel)]="commentaire" aria-label="Commentaire de validation"
+                 placeholder="Commentaire (facultatif)" data-testid="bulletin-commentaire"
+                 class="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+        }
+        @for (a of actions; track a) {
+          <button type="button" [disabled]="changingStatut" (click)="executer(a)"
+                  [attr.data-testid]="'bulletin-' + a.toLowerCase()"
+                  class="px-3 py-2 text-xs font-medium rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 disabled:opacity-50">
+            {{ LIBELLES_ACTION[a] }}
           </button>
-        </div>
+        }
 
         <button type="button" (click)="telecharger()"
                 class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2.5 rounded-lg shadow">

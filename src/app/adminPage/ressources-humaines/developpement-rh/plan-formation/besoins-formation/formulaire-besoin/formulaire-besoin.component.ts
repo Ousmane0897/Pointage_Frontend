@@ -7,15 +7,17 @@ import { LucideAngularModule } from 'lucide-angular';
 import { Subject, of, catchError, takeUntil } from 'rxjs';
 
 import { FormationService } from '../../../../../../services/formation.service';
-import { DossierEmployeService } from '../../../../../../services/dossier-employe.service';
-import { BesoinFormation, Formation } from '../../../../../../models/formation.model';
-import { DossierEmploye } from '../../../../../../models/dossier-employe.model';
+import { Formation } from '../../../../../../models/formation.model';
 import { PageResponse } from '../../../../../../models/pageResponse.model';
+import { DeveloppementRhService } from '../../../../../../api/services/developpement-rh.service';
+import { BesoinFormationDto } from '../../../../../../api/models/besoin-formation-dto';
+import { IdentiteEmployeDto } from '../../../../../../api/models/identite-employe-dto';
+import { SelecteurAgentComponent } from '../../../../../exploitation-v2/terrain/shared/selecteur-agent/selecteur-agent.component';
 
 @Component({
   selector: 'app-formulaire-besoin',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, SelecteurAgentComponent],
   templateUrl: './formulaire-besoin.component.html',
   styleUrl: './formulaire-besoin.component.scss',
 })
@@ -26,7 +28,8 @@ export class FormulaireBesoinComponent implements OnInit, OnDestroy {
   besoinId: string | null = null;
   loading = false;
   saving = false;
-  employes: DossierEmploye[] = [];
+  /** Département de l'employé choisi, affiché seulement : le serveur le recopie depuis la fiche (1d-2). */
+  departementAffiche = '';
   formations: Formation[] = [];
 
   private destroy$ = new Subject<void>();
@@ -34,7 +37,7 @@ export class FormulaireBesoinComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private formationService: FormationService,
-    private dossierEmployeService: DossierEmployeService,
+    private api: DeveloppementRhService,
     private route: ActivatedRoute,
     private router: Router,
     private toastr: ToastrService,
@@ -42,7 +45,6 @@ export class FormulaireBesoinComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initForm();
-    this.loadEmployes();
     this.loadFormations();
     this.besoinId = this.route.snapshot.paramMap.get('id');
     if (this.besoinId) {
@@ -54,28 +56,16 @@ export class FormulaireBesoinComponent implements OnInit, OnDestroy {
   private initForm(): void {
     this.form = this.fb.group({
       employeId: ['', Validators.required],
-      departement: ['', Validators.required],
       competenceLacune: ['', Validators.required],
       priorite: ['MOYENNE', Validators.required],
       formationSuggereId: [''],
       source: ['MANAGER', Validators.required],
       statut: ['IDENTIFIE', Validators.required],
     });
-
-    // Auto-fill département quand l'employé change
-    this.form.get('employeId')!.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(employeId => {
-      const emp = this.employes.find(e => e.id === employeId);
-      if (emp) {
-        this.form.patchValue({ departement: emp.departement });
-      }
-    });
   }
 
-  private loadEmployes(): void {
-    this.dossierEmployeService.getEmployes(0, 500).pipe(
-      catchError(() => of({ content: [], totalElements: 0 } as PageResponse<DossierEmploye>)),
-      takeUntil(this.destroy$),
-    ).subscribe(res => (this.employes = res.content));
+  onEmployeChoisi(e: IdentiteEmployeDto | null): void {
+    this.departementAffiche = e?.departement ?? '';
   }
 
   private loadFormations(): void {
@@ -87,33 +77,21 @@ export class FormulaireBesoinComponent implements OnInit, OnDestroy {
 
   private loadBesoin(id: string): void {
     this.loading = true;
-    this.formationService.listerBesoins(0, 1, { q: undefined, departement: undefined, priorite: undefined, statut: undefined }).pipe(
-      catchError(() => { this.toastr.error('Impossible de charger le besoin.', 'Erreur'); return of(null); }),
-      takeUntil(this.destroy$),
-    ).subscribe(() => {
-      // Load via modifierBesoin needs existing data - use dedicated get or list
-    });
-
-    // Use HTTP directly via the service pattern: try loading by iterating
-    // Since no getBesoinById exists, we use listerBesoins and find
-    this.formationService.listerBesoins(0, 500).pipe(
+    this.api.getByIdBesoinFormation({ id }).pipe(
       catchError(() => {
         this.toastr.error('Impossible de charger le besoin.', 'Erreur');
         this.router.navigate(['/admin/rh/developpement-rh/formations/besoins']);
-        return of({ content: [], totalElements: 0 } as PageResponse<BesoinFormation>);
+        return of(null);
       }),
       takeUntil(this.destroy$),
-    ).subscribe(res => {
+    ).subscribe(besoin => {
       this.loading = false;
-      const besoin = res.content.find(b => b.id === id);
-      if (!besoin) {
-        this.toastr.error('Besoin introuvable.', 'Erreur');
-        this.router.navigate(['/admin/rh/developpement-rh/formations/besoins']);
-        return;
-      }
+      if (!besoin) return;
+      // 1d-2 : l'employé d'un besoin ne change pas après la création.
+      this.form.get('employeId')!.disable();
+      this.departementAffiche = besoin.departement ?? '';
       this.form.patchValue({
         employeId: besoin.employeId,
-        departement: besoin.departement,
         competenceLacune: besoin.competenceLacune,
         priorite: besoin.priorite,
         formationSuggereId: besoin.formationSuggereId || '',
@@ -123,20 +101,34 @@ export class FormulaireBesoinComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Corps envoyé : l'employé par son id ; nom, matricule et département recopiés par le serveur. */
+  construirePayload(): BesoinFormationDto {
+    const v = this.form.getRawValue();
+    return {
+      employeId: v.employeId,
+      competenceLacune: v.competenceLacune,
+      priorite: v.priorite,
+      formationSuggereId: v.formationSuggereId || undefined,
+      source: v.source,
+      statut: v.statut,
+      dateIdentification: new Date().toISOString().split('T')[0],
+    };
+  }
+
   enregistrer(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.saving = true;
-    const besoin: BesoinFormation = {
-      ...this.form.value,
-      formationSuggereId: this.form.value.formationSuggereId || undefined,
-      dateIdentification: new Date().toISOString().split('T')[0],
-    };
+    const body = this.construirePayload();
     const obs$ = this.isEditMode
-      ? this.formationService.modifierBesoin(this.besoinId!, besoin)
-      : this.formationService.creerBesoin(besoin);
+      ? this.api.updateBesoinFormation({ id: this.besoinId!, body })
+      : this.api.createBesoinFormation({ body });
 
     obs$.pipe(
-      catchError(() => { this.toastr.error('Erreur lors de l\'enregistrement.', 'Erreur'); return of(null); }),
+      catchError(err => {
+        this.saving = false;
+        this.toastr.error(err?.error?.message ?? 'Erreur lors de l\'enregistrement.', 'Erreur');
+        return of(null);
+      }),
       takeUntil(this.destroy$),
     ).subscribe(r => {
       this.saving = false;

@@ -3,9 +3,9 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { LucideAngularModule } from 'lucide-angular';
-import { Subject, of, catchError, takeUntil, forkJoin } from 'rxjs';
+import { Subject, of, catchError, takeUntil, forkJoin, map } from 'rxjs';
 
-import { SanctionService } from '../../../../../services/sanction.service';
+import { DeveloppementRhService } from '../../../../../api/services/developpement-rh.service';
 import { DossierEmployeService } from '../../../../../services/dossier-employe.service';
 import {
   Sanction,
@@ -32,7 +32,7 @@ export class HistoriqueDisciplinaireComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   constructor(
-    private sanctionService: SanctionService,
+    private api: DeveloppementRhService,
     private dossierService: DossierEmployeService,
     private route: ActivatedRoute,
     private router: Router,
@@ -50,7 +50,8 @@ export class HistoriqueDisciplinaireComponent implements OnInit, OnDestroy {
       employe: this.dossierService.getEmployeById(employeId).pipe(
         catchError(() => of(null)),
       ),
-      sanctions: this.sanctionService.getHistoriqueEmploye(employeId).pipe(
+      sanctions: this.api.historiqueSanction({ employeId }).pipe(
+        map(liste => liste as Sanction[]),
         catchError(() => of([] as Sanction[])),
       ),
     })

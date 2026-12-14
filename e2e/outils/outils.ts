@@ -20,6 +20,16 @@ export const COMPTES = {
   admin: { email: 'admin@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
   /** Responsable RH (1d, `E2eReferentielsSeed`) : fiches du Personnel, cas à trancher. */
   rh: { email: 'rh@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
+  /**
+   * Chargée de formation (1d-2, `E2eConvergenceSeed`) : Responsable RH dont le compte est relié à
+   * la fiche « Ndeye Sarr » (évaluateur, validateur et contrôleur pris de cette fiche).
+   */
+  formation: { email: 'formation@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
+  /**
+   * Technicienne qualité (1d-2, `E2eConvergenceSeed`) : compte relié à la fiche « Awa Fall » (E2E-Q01),
+   * SAISIE sur le contrôle qualité chimie et le matériel Terrain, LECTURE sur les lots.
+   */
+  qualite: { email: 'qualite@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
 } as const;
 
 /** URL du backend d'essai (profil e2e), pour les appels d'API directs d'un parcours. */
@@ -46,7 +56,34 @@ export const ROUTES = {
   ficheEmploye: '/admin/rh/gestion-du-personnel/dossier-employe/fiche',
   modifierEmploye: '/admin/rh/gestion-du-personnel/dossier-employe/modifier',
   alertesTerrain: '/admin/exploitation-v2/terrain/alertes',
+  sanctions: '/admin/rh/developpement-rh/sanctions',
+  evaluations: '/admin/rh/developpement-rh/evaluations',
+  formations: '/admin/rh/developpement-rh/formations',
+  besoinsFormation: '/admin/rh/developpement-rh/formations/besoins',
+  sessionsFormation: '/admin/rh/developpement-rh/formations/sessions',
+  bulletins: '/admin/rh/paie/historique',
+  controlesChimie: '/admin/exploitation-v2/production-chimie/controles',
+  maintenanceMateriel: '/admin/exploitation-v2/terrain/materiel/maintenance',
 };
+
+/**
+ * Choisit une fiche du Personnel dans un `app-selecteur-agent` (1d-2) : frappe dans le champ du
+ * sélecteur repéré par `conteneur`, attend la réponse du référentiel, clique le résultat qui
+ * porte `matricule`.
+ */
+export async function choisirFiche(page: Page, conteneur: string, recherche: string, matricule: string): Promise<void> {
+  const selecteur = ecran(page).getByTestId(conteneur);
+  const champ = selecteur.getByTestId('selecteur-agent-recherche');
+  await champ.fill('');
+  await Promise.all([
+    page.waitForResponse(r => r.url().includes('/api/referentiels/employes') && r.request().method() === 'GET'
+      && r.status() === 200),
+    champ.pressSequentially(recherche),
+  ]);
+  const resultat = selecteur.getByTestId('selecteur-agent-resultat').filter({ hasText: matricule });
+  await resultat.dispatchEvent('mousedown');
+  await expect(selecteur.getByTestId('selecteur-agent-resultat')).toHaveCount(0);
+}
 
 /**
  * Zone de contenu de l'espace admin (le `<main>` de la sidebar, seule sortie de routeur depuis

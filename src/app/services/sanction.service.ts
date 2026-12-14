@@ -52,49 +52,16 @@ export class SanctionService {
     );
   }
 
-  /**
-   * Crée une sanction. Utilise FormData pour supporter l'upload de pièces jointes.
-   */
-  creer(formData: FormData): Observable<Sanction> {
-    return this.http.post<Sanction>(
-      `${this.baseUrl}/developpement-rh/sanctions`,
-      formData,
-    );
-  }
-
-  modifier(id: string, formData: FormData): Observable<Sanction> {
-    return this.http.put<Sanction>(
-      `${this.baseUrl}/developpement-rh/sanctions/${id}`,
-      formData,
-    );
-  }
-
   supprimer(id: string): Observable<void> {
     return this.http.delete<void>(
       `${this.baseUrl}/developpement-rh/sanctions/${id}`,
     );
   }
 
-  // ─── Workflow ───────────────────────────────────────────────────
+  // Changement de statut et historique d'un employé : client généré
+  // (DeveloppementRhService.changerStatutSanction, PUT ; historiqueSanction, /historique/{employeId}).
 
-  changerStatut(
-    id: string,
-    statut: string,
-    commentaire?: string,
-  ): Observable<Sanction> {
-    return this.http.patch<Sanction>(
-      `${this.baseUrl}/developpement-rh/sanctions/${id}/statut`,
-      { statut, commentaire },
-    );
-  }
-
-  // ─── Historique & alertes ───────────────────────────────────────
-
-  getHistoriqueEmploye(employeId: string): Observable<Sanction[]> {
-    return this.http.get<Sanction[]>(
-      `${this.baseUrl}/developpement-rh/sanctions/employe/${employeId}`,
-    );
-  }
+  // ─── Alertes ────────────────────────────────────────────────────
 
   getAlertesRecidive(): Observable<AlerteRecidive[]> {
     return this.http.get<AlerteRecidive[]>(
@@ -102,14 +69,4 @@ export class SanctionService {
     );
   }
 
-  // ─── Pièces jointes ─────────────────────────────────────────────
-
-  uploadPieceJointe(sanctionId: string, fichier: File): Observable<Sanction> {
-    const formData = new FormData();
-    formData.append('fichier', fichier);
-    return this.http.post<Sanction>(
-      `${this.baseUrl}/developpement-rh/sanctions/${sanctionId}/pieces-jointes`,
-      formData,
-    );
-  }
 }

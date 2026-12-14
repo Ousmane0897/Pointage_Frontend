@@ -6,13 +6,18 @@ import { NgModule, ModuleWithProviders, SkipSelf, Optional } from '@angular/core
 import { HttpClient } from '@angular/common/http';
 import { ApiConfiguration, ApiConfigurationParams } from './api-configuration';
 
+import { DeveloppementRhService } from './services/developpement-rh.service';
+import { GestionPersonnelService } from './services/gestion-personnel.service';
 import { RapprochementsService } from './services/rapprochements.service';
 import { LoginControllerService } from './services/login-controller.service';
 import { MoiService } from './services/moi.service';
+import { PaieService } from './services/paie.service';
 import { ComptesService } from './services/comptes.service';
 import { JournalAccesService } from './services/journal-acces.service';
 import { ProfilsService } from './services/profils.service';
+import { ProductionChimieService } from './services/production-chimie.service';
 import { ReferentielsService } from './services/referentiels.service';
+import { TerrainService } from './services/terrain.service';
 
 /**
  * Module that provides all services and configuration.
@@ -22,13 +27,18 @@ import { ReferentielsService } from './services/referentiels.service';
   exports: [],
   declarations: [],
   providers: [
+    DeveloppementRhService,
+    GestionPersonnelService,
     RapprochementsService,
     LoginControllerService,
     MoiService,
+    PaieService,
     ComptesService,
     JournalAccesService,
     ProfilsService,
+    ProductionChimieService,
     ReferentielsService,
+    TerrainService,
     ApiConfiguration
   ],
 })

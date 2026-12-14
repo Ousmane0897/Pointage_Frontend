@@ -34,7 +34,20 @@
         </div>
         <div>
           <span class="block text-xs text-gray-500 uppercase mb-1">Statut</span>
-          <span class="text-sm font-medium text-gray-800">{{ getStatutLabel(sanction.statut) }}</span>
+          <span class="text-sm font-medium text-gray-800" data-testid="sanction-statut">{{ getStatutLabel(sanction.statut) }}</span>
+          <div class="flex items-center gap-2 mt-2">
+            <label for="sanction-nouveau-statut" class="sr-only">Nouveau statut</label>
+            <select id="sanction-nouveau-statut" [(ngModel)]="nouveauStatut" data-testid="sanction-statut-choix"
+              class="border border-gray-300 rounded-lg px-2 py-1 text-sm">
+              <option value="">Changer le statut…</option>
+              <option *ngFor="let s of statutsPossibles" [value]="s">{{ getStatutLabel(s) }}</option>
+            </select>
+            <button type="button" (click)="changerStatut()" [disabled]="!nouveauStatut || enCours"
+              data-testid="sanction-statut-appliquer"
+              class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white px-3 py-1 rounded-lg text-sm">
+              Appliquer
+            </button>
+          </div>
         </div>
         <div>
           <span class="block text-xs text-gray-500 uppercase mb-1">Date des faits</span>

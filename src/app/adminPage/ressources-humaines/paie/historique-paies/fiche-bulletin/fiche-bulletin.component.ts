@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { ToastrService } from 'ngx-toastr';
-import { Subject, catchError, of, takeUntil } from 'rxjs';
+import { Observable, Subject, catchError, of, takeUntil } from 'rxjs';
+import { FormsModule } from '@angular/forms';
 
 import { BulletinPaieService } from '../../../../../services/bulletin-paie.service';
 import { BulletinPdfService } from '../../../../../services/bulletin-pdf.service';
@@ -13,11 +14,16 @@ import {
   StatutBulletin,
 } from '../../../../../models/bulletin-paie.model';
 import { PreviewBulletinComponent } from '../../calcul-bulletin/preview-bulletin/preview-bulletin.component';
+import { PaieService } from '../../../../../api/services/paie.service';
+import { BulletinPaieDto } from '../../../../../api/models/bulletin-paie-dto';
+
+/** Transitions du bulletin, une route chacune côté serveur (1d-2 : plus de PATCH /statut, absente). */
+export type ActionBulletin = 'VALIDER' | 'PAYER' | 'ANNULER';
 
 @Component({
   selector: 'app-fiche-bulletin',
   standalone: true,
-  imports: [CommonModule, RouterModule, LucideAngularModule, PreviewBulletinComponent],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, PreviewBulletinComponent],
   templateUrl: './fiche-bulletin.component.html',
   styleUrl: './fiche-bulletin.component.scss',
 })
@@ -29,7 +35,8 @@ export class FicheBulletinComponent implements OnInit, OnDestroy {
   errorMessage = '';
   changingStatut = false;
 
-  readonly STATUTS: StatutBulletin[] = ['BROUILLON', 'VALIDE', 'PAYE', 'ANNULE'];
+  /** Commentaire facultatif joint à la validation ou à l'annulation. */
+  commentaire = '';
   readonly LIBELLES_STATUT = LIBELLES_STATUT_BULLETIN;
 
   /** Hauteur max relative utilisée pour l'histogramme (inline, sans dep Chart.js). */
@@ -41,6 +48,7 @@ export class FicheBulletinComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private bulletinService: BulletinPaieService,
+    private paie: PaieService,
     private pdfService: BulletinPdfService,
     private toastr: ToastrService,
   ) {}
@@ -91,22 +99,48 @@ export class FicheBulletinComponent implements OnInit, OnDestroy {
     if (this.bulletin) this.pdfService.telechargerBulletin(this.bulletin);
   }
 
-  changerStatut(statut: StatutBulletin): void {
+  /** Actions possibles depuis le statut courant (mêmes règles que le serveur). */
+  get actions(): ActionBulletin[] {
+    switch (this.bulletin?.statut) {
+      case 'BROUILLON': return ['VALIDER', 'ANNULER'];
+      case 'VALIDE': return ['PAYER', 'ANNULER'];
+      case 'PAYE': return ['ANNULER'];
+      default: return [];
+    }
+  }
+
+  readonly LIBELLES_ACTION: Record<ActionBulletin, string> = {
+    VALIDER: 'Valider',
+    PAYER: 'Marquer payé',
+    ANNULER: 'Annuler le bulletin',
+  };
+
+  /**
+   * Validation : le validateur est le compte connecté (pris du jeton par le serveur), seul le
+   * commentaire part ; annulation : commentaire facultatif.
+   */
+  executer(action: ActionBulletin): void {
     if (!this.bulletin?.id) return;
+    if (action === 'ANNULER' && !confirm('Annuler ce bulletin ?')) return;
+    const id = this.bulletin.id;
+    const commentaire = this.commentaire.trim() || undefined;
+    const appel: Observable<BulletinPaieDto> =
+      action === 'VALIDER' ? this.paie.validerBulletin({ id, body: { commentaire } })
+      : action === 'PAYER' ? this.paie.payerBulletin({ id })
+      : this.paie.annulerBulletin({ id });
     this.changingStatut = true;
-    this.bulletinService.changerStatut(this.bulletin.id, statut)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: b => {
-          this.bulletin = b;
-          this.changingStatut = false;
-          this.toastr.success(`Bulletin passé au statut « ${LIBELLES_STATUT_BULLETIN[statut]} ».`);
-        },
-        error: () => {
-          this.changingStatut = false;
-          this.toastr.error('Opération impossible.');
-        },
-      });
+    appel.pipe(takeUntil(this.destroy$)).subscribe({
+      next: b => {
+        this.bulletin = b as BulletinPaie;
+        this.changingStatut = false;
+        this.commentaire = '';
+        this.toastr.success(`Bulletin passé au statut « ${LIBELLES_STATUT_BULLETIN[b.statut as StatutBulletin]} ».`);
+      },
+      error: err => {
+        this.changingStatut = false;
+        this.toastr.error(err?.error?.message ?? 'Opération impossible.');
+      },
+    });
   }
 
   retour(): void {

@@ -1,11 +1,13 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { LucideAngularModule } from 'lucide-angular';
 import { Subject, of, catchError, takeUntil } from 'rxjs';
 
 import { SanctionService } from '../../../../../services/sanction.service';
+import { DeveloppementRhService } from '../../../../../api/services/developpement-rh.service';
 import {
   Sanction,
   TypeSanction,
@@ -17,7 +19,7 @@ import {
 @Component({
   selector: 'app-fiche-sanction',
   standalone: true,
-  imports: [CommonModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
   templateUrl: './fiche-sanction.component.html',
   styleUrl: './fiche-sanction.component.scss',
 })
@@ -25,11 +27,14 @@ export class FicheSanctionComponent implements OnInit, OnDestroy {
 
   sanction: Sanction | null = null;
   loading = false;
+  nouveauStatut: StatutSanction | '' = '';
+  enCours = false;
 
   private destroy$ = new Subject<void>();
 
   constructor(
     private sanctionService: SanctionService,
+    private api: DeveloppementRhService,
     private route: ActivatedRoute,
     private router: Router,
     private toastr: ToastrService,
@@ -55,6 +60,33 @@ export class FicheSanctionComponent implements OnInit, OnDestroy {
       .subscribe(s => {
         this.loading = false;
         this.sanction = s;
+      });
+  }
+
+  /** Statuts proposés : tous sauf le statut actuel (le serveur reste seul juge). */
+  get statutsPossibles(): StatutSanction[] {
+    const tous = Object.keys(LIBELLES_STATUT_SANCTION) as StatutSanction[];
+    return tous.filter(s => s !== this.sanction?.statut);
+  }
+
+  /** PUT /api/developpement-rh/sanctions/{id}/statut par le client généré. */
+  changerStatut(): void {
+    if (!this.sanction?.id || !this.nouveauStatut || this.enCours) return;
+    this.enCours = true;
+    this.api
+      .changerStatutSanction({ id: this.sanction.id, body: { statut: this.nouveauStatut } })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: s => {
+          this.enCours = false;
+          this.sanction = s as Sanction;
+          this.nouveauStatut = '';
+          this.toastr.success('Statut de la sanction mis à jour.');
+        },
+        error: () => {
+          this.enCours = false;
+          this.toastr.error('Le statut n\'a pas pu être changé.', 'Erreur');
+        },
       });
   }
 

@@ -1,21 +1,21 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { LucideAngularModule } from 'lucide-angular';
 import { Subject, of, forkJoin, catchError, takeUntil } from 'rxjs';
 
 import { FormationService } from '../../../../../../services/formation.service';
-import { DossierEmployeService } from '../../../../../../services/dossier-employe.service';
 import { SessionFormation, ParticipationFormation } from '../../../../../../models/formation.model';
-import { DossierEmploye } from '../../../../../../models/dossier-employe.model';
-import { PageResponse } from '../../../../../../models/pageResponse.model';
+import { DeveloppementRhService } from '../../../../../../api/services/developpement-rh.service';
+import { IdentiteEmployeDto } from '../../../../../../api/models/identite-employe-dto';
+import { SelecteurAgentComponent } from '../../../../../exploitation-v2/terrain/shared/selecteur-agent/selecteur-agent.component';
 
 @Component({
   selector: 'app-suivi-participants',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideAngularModule, SelecteurAgentComponent],
   templateUrl: './suivi-participants.component.html',
   styleUrl: './suivi-participants.component.scss',
 })
@@ -24,8 +24,10 @@ export class SuiviParticipantsComponent implements OnInit, OnDestroy {
   sessionId!: string;
   session: SessionFormation | null = null;
   participants: ParticipationFormation[] = [];
-  employes: DossierEmploye[] = [];
-  selectedEmployeIds: string[] = [];
+  /** Employés choisis par la recherche serveur (référentiel), à inscrire (1d-2 : plus de liste de 500 fiches). */
+  aInscrire: IdentiteEmployeDto[] = [];
+  /** Champ de recherche, vidé après chaque choix. */
+  recherche = new FormControl<string | null>(null);
   loading = false;
   inscriptionEnCours = false;
 
@@ -33,7 +35,7 @@ export class SuiviParticipantsComponent implements OnInit, OnDestroy {
 
   constructor(
     private formationService: FormationService,
-    private dossierEmployeService: DossierEmployeService,
+    private api: DeveloppementRhService,
     private route: ActivatedRoute,
     private router: Router,
     private toastr: ToastrService,
@@ -49,13 +51,10 @@ export class SuiviParticipantsComponent implements OnInit, OnDestroy {
     forkJoin({
       session: this.formationService.getSessionById(this.sessionId).pipe(catchError(() => of(null))),
       participants: this.formationService.getParticipants(this.sessionId).pipe(catchError(() => of([]))),
-      employes: this.dossierEmployeService.getEmployes(0, 500).pipe(catchError(() => of({ content: [], totalElements: 0 } as PageResponse<DossierEmploye>))),
-    }).pipe(takeUntil(this.destroy$)).subscribe(({ session, participants, employes }) => {
+    }).pipe(takeUntil(this.destroy$)).subscribe(({ session, participants }) => {
       this.loading = false;
       this.session = session;
       this.participants = participants as ParticipationFormation[];
-      const inscritsIds = new Set(this.participants.map(p => p.employeId));
-      this.employes = (employes as PageResponse<DossierEmploye>).content.filter(e => !inscritsIds.has(e.id!));
     });
   }
 
@@ -78,27 +77,38 @@ export class SuiviParticipantsComponent implements OnInit, OnDestroy {
     });
   }
 
-  toggleEmployeSelection(employeId: string): void {
-    const idx = this.selectedEmployeIds.indexOf(employeId);
-    if (idx >= 0) this.selectedEmployeIds.splice(idx, 1);
-    else this.selectedEmployeIds.push(employeId);
+  /** Ajoute l'employé choisi à la liste à inscrire (sauf déjà inscrit ou déjà choisi), puis vide la recherche. */
+  onEmployeChoisi(e: IdentiteEmployeDto | null): void {
+    if (!e?.id) return;
+    const dejaInscrit = this.participants.some(p => p.employeId === e.id);
+    if (dejaInscrit) {
+      this.toastr.info(`${e.prenom} ${e.nom} est déjà inscrit(e).`, 'Information');
+    } else if (!this.aInscrire.some(x => x.id === e.id)) {
+      this.aInscrire.push(e);
+    }
+    this.recherche.setValue(null);
   }
 
-  isEmployeSelected(employeId: string): boolean {
-    return this.selectedEmployeIds.includes(employeId);
+  retirer(id: string | undefined): void {
+    this.aInscrire = this.aInscrire.filter(x => x.id !== id);
   }
 
+  /** Une inscription par employé, sur la route du serveur (identité recopiée depuis la fiche). */
   inscrireParticipants(): void {
-    if (this.selectedEmployeIds.length === 0) return;
+    if (this.aInscrire.length === 0) return;
     this.inscriptionEnCours = true;
-    this.formationService.inscrireParticipants(this.sessionId, this.selectedEmployeIds).pipe(
-      catchError(() => { this.toastr.error('Erreur lors de l\'inscription.', 'Erreur'); return of(null); }),
-      takeUntil(this.destroy$),
-    ).subscribe(r => {
+    forkJoin(this.aInscrire.map(e =>
+      this.api.addParticipantFormation({ sessionId: this.sessionId, body: { employeId: e.id } }).pipe(
+        catchError(err => {
+          this.toastr.error(err?.error?.message ?? `Inscription impossible : ${e.prenom} ${e.nom}.`, 'Erreur');
+          return of(null);
+        }),
+      ),
+    )).pipe(takeUntil(this.destroy$)).subscribe(r => {
       this.inscriptionEnCours = false;
-      if (!r) return;
-      this.toastr.success(`${r.length} participant(s) inscrit(s).`, 'Succès');
-      this.selectedEmployeIds = [];
+      const reussies = r.filter(x => x !== null).length;
+      if (reussies > 0) this.toastr.success(`${reussies} participant(s) inscrit(s).`, 'Succès');
+      this.aInscrire = [];
       this.loadData();
     });
   }
@@ -106,7 +116,7 @@ export class SuiviParticipantsComponent implements OnInit, OnDestroy {
   retour(): void { this.router.navigate(['/admin/rh/developpement-rh/formations/sessions']); }
 
   trackById(_: number, p: ParticipationFormation): string { return p.id ?? p.employeId; }
-  trackByEmployeId(_: number, e: DossierEmploye): string { return e.id!; }
+  trackByEmployeId(_: number, e: IdentiteEmployeDto): string { return e.id ?? ''; }
 
   ngOnDestroy(): void { this.destroy$.next(); this.destroy$.complete(); }
 }
