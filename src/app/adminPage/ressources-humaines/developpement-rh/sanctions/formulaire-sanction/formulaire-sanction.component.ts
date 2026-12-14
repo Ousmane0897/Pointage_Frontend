@@ -4,34 +4,27 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { LucideAngularModule } from 'lucide-angular';
-import { Subject, of, catchError, switchMap, takeUntil } from 'rxjs';
+import { Subject, of, catchError, takeUntil } from 'rxjs';
 
-import { SanctionService } from '../../../../../services/sanction.service';
-import { DossierEmployeService } from '../../../../../services/dossier-employe.service';
-import {
-  Sanction,
-  TypeSanction,
-  LIBELLES_TYPE_SANCTION,
-} from '../../../../../models/sanction.model';
-import { DossierEmploye } from '../../../../../models/dossier-employe.model';
-import { PageResponse } from '../../../../../models/pageResponse.model';
+import { DeveloppementRhService } from '../../../../../api/services/developpement-rh.service';
+import { SanctionDto } from '../../../../../api/models/sanction-dto';
+import { LIBELLES_TYPE_SANCTION } from '../../../../../models/sanction.model';
+import { SelecteurAgentComponent } from '../../../../exploitation-v2/terrain/shared/selecteur-agent/selecteur-agent.component';
 
 @Component({
   selector: 'app-formulaire-sanction',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, SelecteurAgentComponent],
   templateUrl: './formulaire-sanction.component.html',
   styleUrl: './formulaire-sanction.component.scss',
 })
 export class FormulaireSanctionComponent implements OnInit, OnDestroy {
 
   form!: FormGroup;
-  employes: DossierEmploye[] = [];
   isEditMode = false;
   sanctionId: string | null = null;
   loading = false;
   saving = false;
-  fichiers: File[] = [];
 
   typesSanction = Object.entries(LIBELLES_TYPE_SANCTION).map(([value, label]) => ({ value, label }));
 
@@ -39,8 +32,7 @@ export class FormulaireSanctionComponent implements OnInit, OnDestroy {
 
   constructor(
     private fb: FormBuilder,
-    private sanctionService: SanctionService,
-    private dossierService: DossierEmployeService,
+    private api: DeveloppementRhService,
     private route: ActivatedRoute,
     private router: Router,
     private toastr: ToastrService,
@@ -48,7 +40,6 @@ export class FormulaireSanctionComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initForm();
-    this.loadEmployes();
 
     this.sanctionId = this.route.snapshot.paramMap.get('id');
     if (this.sanctionId) {
@@ -85,22 +76,12 @@ export class FormulaireSanctionComponent implements OnInit, OnDestroy {
     });
   }
 
-  private loadEmployes(): void {
-    this.dossierService
-      .getEmployes(0, 200)
-      .pipe(
-        catchError(() => of({ content: [], totalElements: 0 } as PageResponse<DossierEmploye>)),
-        takeUntil(this.destroy$),
-      )
-      .subscribe(res => (this.employes = res.content));
-  }
-
   private loadSanction(id: string): void {
     this.loading = true;
-    this.sanctionService
-      .getById(id)
+    this.api
+      .getByIdSanction({ id })
       .pipe(
-        catchError(err => {
+        catchError(() => {
           this.toastr.error('Impossible de charger la sanction.', 'Erreur');
           this.router.navigate(['/admin/rh/developpement-rh/sanctions']);
           return of(null);
@@ -110,6 +91,8 @@ export class FormulaireSanctionComponent implements OnInit, OnDestroy {
       .subscribe(s => {
         this.loading = false;
         if (!s) return;
+        // 1d-2 : l'employé d'une sanction ne change pas (identité recopiée par le serveur à la création).
+        this.form.get('employeId')!.disable();
         this.form.patchValue({
           employeId: s.employeId,
           type: s.type,
@@ -124,13 +107,6 @@ export class FormulaireSanctionComponent implements OnInit, OnDestroy {
           commentaire: s.commentaire ?? '',
         });
       });
-  }
-
-  onFileChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files) {
-      this.fichiers = Array.from(input.files);
-    }
   }
 
   /**
@@ -157,15 +133,16 @@ export class FormulaireSanctionComponent implements OnInit, OnDestroy {
     }
 
     this.saving = true;
-    const formData = this.buildFormData();
+    const body = this.construirePayload();
 
     const obs$ = this.isEditMode
-      ? this.sanctionService.modifier(this.sanctionId!, formData)
-      : this.sanctionService.creer(formData);
+      ? this.api.updateSanction({ id: this.sanctionId!, body })
+      : this.api.createSanction({ body });
 
     obs$.pipe(
       catchError(err => {
-        this.toastr.error('Erreur lors de l\'enregistrement.', 'Erreur');
+        this.saving = false;
+        this.toastr.error(err?.error?.message ?? 'Erreur lors de l\'enregistrement.', 'Erreur');
         return of(null);
       }),
       takeUntil(this.destroy$),
@@ -180,22 +157,26 @@ export class FormulaireSanctionComponent implements OnInit, OnDestroy {
     });
   }
 
-  private buildFormData(): FormData {
-    const fd = new FormData();
-    const v = this.form.value;
-    fd.append('employeId', v.employeId);
-    fd.append('type', v.type);
-    fd.append('motif', v.motif);
-    if (v.description) fd.append('description', v.description);
-    fd.append('dateFaits', v.dateFaits);
-    fd.append('dateSanction', v.dateSanction);
-    if (v.dateConvocation) fd.append('dateConvocation', v.dateConvocation);
-    if (v.dateEntretien) fd.append('dateEntretien', v.dateEntretien);
-    if (v.dateNotification) fd.append('dateNotification', v.dateNotification);
-    if (v.dureeMiseAPied) fd.append('dureeMiseAPied', v.dureeMiseAPied);
-    if (v.commentaire) fd.append('commentaire', v.commentaire);
-    this.fichiers.forEach(f => fd.append('piecesJointes', f));
-    return fd;
+  /**
+   * JSON envoyé au serveur (1d-2) : l'employé par son id seulement ; matricule, nom, prénom et
+   * département sont recopiés depuis la fiche du Personnel par le serveur.
+   */
+  construirePayload(): SanctionDto {
+    const v = this.form.getRawValue();
+    const vide = (x: string | null | undefined) => (x ? x : undefined);
+    return {
+      employeId: v.employeId,
+      type: v.type,
+      motif: v.motif,
+      description: vide(v.description),
+      dateFaits: v.dateFaits,
+      dateSanction: v.dateSanction,
+      dateConvocation: vide(v.dateConvocation),
+      dateEntretien: vide(v.dateEntretien),
+      dateNotification: vide(v.dateNotification),
+      dureeMiseAPied: v.dureeMiseAPied || undefined,
+      commentaire: vide(v.commentaire),
+    };
   }
 
   annuler(): void {

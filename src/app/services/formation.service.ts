@@ -125,16 +125,6 @@ export class FormationService {
 
   // ─── Participations ─────────────────────────────────────────────
 
-  inscrireParticipants(
-    sessionId: string,
-    employeIds: string[],
-  ): Observable<ParticipationFormation[]> {
-    return this.http.post<ParticipationFormation[]>(
-      `${this.baseUrl}/developpement-rh/formations/sessions/${sessionId}/inscrire`,
-      { employeIds },
-    );
-  }
-
   getParticipants(sessionId: string): Observable<ParticipationFormation[]> {
     return this.http.get<ParticipationFormation[]>(
       `${this.baseUrl}/developpement-rh/formations/sessions/${sessionId}/participants`,
@@ -194,20 +184,6 @@ export class FormationService {
     return this.http.get<PageResponse<BesoinFormation>>(
       `${this.baseUrl}/developpement-rh/formations/besoins`,
       { params },
-    );
-  }
-
-  creerBesoin(besoin: BesoinFormation): Observable<BesoinFormation> {
-    return this.http.post<BesoinFormation>(
-      `${this.baseUrl}/developpement-rh/formations/besoins`,
-      besoin,
-    );
-  }
-
-  modifierBesoin(id: string, besoin: BesoinFormation): Observable<BesoinFormation> {
-    return this.http.put<BesoinFormation>(
-      `${this.baseUrl}/developpement-rh/formations/besoins/${id}`,
-      besoin,
     );
   }
 

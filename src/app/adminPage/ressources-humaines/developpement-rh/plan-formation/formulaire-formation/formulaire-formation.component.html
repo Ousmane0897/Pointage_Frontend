@@ -7,38 +7,50 @@
     <lucide-icon name="Loader" class="w-6 h-6 animate-spin inline"></lucide-icon>
   </div>
 
-  <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="enregistrer()" class="space-y-6">
+  <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="enregistrer()" class="space-y-6" data-testid="formulaire-formation">
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
       <h2 class="text-lg font-semibold text-gray-700 mb-4">Informations générales</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="md:col-span-2">
-          <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Titre *</label>
-          <input type="text" formControlName="titre" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Titre de la formation" />
+          <label for="formation-titre" class="block text-xs font-medium text-gray-600 uppercase mb-1">Titre *</label>
+          <input id="formation-titre" type="text" formControlName="titre" data-testid="formation-titre" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Titre de la formation" />
           <p *ngIf="form.get('titre')?.touched && form.get('titre')?.invalid" class="text-red-500 text-xs mt-1">Titre requis (min. 3 caractères)</p>
         </div>
         <div class="md:col-span-2">
-          <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Description *</label>
-          <textarea formControlName="description" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Description de la formation"></textarea>
+          <label for="formation-description" class="block text-xs font-medium text-gray-600 uppercase mb-1">Description *</label>
+          <textarea id="formation-description" formControlName="description" rows="3" data-testid="formation-description" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Description de la formation"></textarea>
         </div>
         <div>
-          <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Durée (heures) *</label>
-          <input type="number" formControlName="dureeHeures" min="1" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+          <label for="formation-dureeHeures" class="block text-xs font-medium text-gray-600 uppercase mb-1">Durée (heures) *</label>
+          <input id="formation-dureeHeures" type="number" formControlName="dureeHeures" min="1" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Coût (FCFA) *</label>
-          <input type="number" formControlName="coutFcfa" min="0" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+          <label for="formation-coutFcfa" class="block text-xs font-medium text-gray-600 uppercase mb-1">Coût (FCFA) *</label>
+          <input id="formation-coutFcfa" type="number" formControlName="coutFcfa" min="0" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Type de formateur *</label>
-          <select formControlName="typeFormateur" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
+          <label for="formation-typeFormateur" class="block text-xs font-medium text-gray-600 uppercase mb-1">Type de formateur *</label>
+          <select id="formation-typeFormateur" formControlName="typeFormateur" data-testid="formation-type-formateur" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
             <option value="INTERNE">Interne</option>
             <option value="EXTERNE">Externe</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Nom du formateur *</label>
-          <input type="text" formControlName="formateurNom" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Nom du formateur" />
-        </div>
+        @if (formateurInterne) {
+          <div>
+            <app-selecteur-agent formControlName="formateurEmployeId" label="Formateur (fiche du Personnel)"
+              [required]="true" [departement]="null" placeholder="Nom, prénom ou matricule..."
+              data-testid="formation-formateur-fiche"></app-selecteur-agent>
+            @if (form.get('formateurEmployeId')?.touched && form.get('formateurEmployeId')?.invalid) {
+              <p class="text-red-500 text-xs mt-1">Choisissez le formateur interne.</p>
+            }
+          </div>
+        } @else {
+          <div>
+            <label for="formation-formateurNom" class="block text-xs font-medium text-gray-600 uppercase mb-1">Nom du formateur externe *</label>
+            <input id="formation-formateurNom" type="text" formControlName="formateurNom" data-testid="formation-formateur-nom"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Organisme ou intervenant" />
+          </div>
+        }
       </div>
     </div>
 
@@ -69,7 +81,7 @@
     </div>
 
     <div class="flex gap-3">
-      <button type="submit" [disabled]="saving"
+      <button type="submit" [disabled]="saving" data-testid="formation-enregistrer"
         class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg shadow font-medium disabled:opacity-50">
         <lucide-icon name="Save" class="w-5 h-5"></lucide-icon>
         {{ saving ? 'Enregistrement...' : 'Enregistrer' }}

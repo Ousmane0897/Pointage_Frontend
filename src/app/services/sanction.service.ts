@@ -52,23 +52,6 @@ export class SanctionService {
     );
   }
 
-  /**
-   * Crée une sanction. Utilise FormData pour supporter l'upload de pièces jointes.
-   */
-  creer(formData: FormData): Observable<Sanction> {
-    return this.http.post<Sanction>(
-      `${this.baseUrl}/developpement-rh/sanctions`,
-      formData,
-    );
-  }
-
-  modifier(id: string, formData: FormData): Observable<Sanction> {
-    return this.http.put<Sanction>(
-      `${this.baseUrl}/developpement-rh/sanctions/${id}`,
-      formData,
-    );
-  }
-
   supprimer(id: string): Observable<void> {
     return this.http.delete<void>(
       `${this.baseUrl}/developpement-rh/sanctions/${id}`,
@@ -104,12 +87,4 @@ export class SanctionService {
 
   // ─── Pièces jointes ─────────────────────────────────────────────
 
-  uploadPieceJointe(sanctionId: string, fichier: File): Observable<Sanction> {
-    const formData = new FormData();
-    formData.append('fichier', fichier);
-    return this.http.post<Sanction>(
-      `${this.baseUrl}/developpement-rh/sanctions/${sanctionId}/pieces-jointes`,
-      formData,
-    );
-  }
 }
