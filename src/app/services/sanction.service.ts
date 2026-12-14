@@ -58,33 +58,15 @@ export class SanctionService {
     );
   }
 
-  // ─── Workflow ───────────────────────────────────────────────────
+  // Changement de statut et historique d'un employé : client généré
+  // (DeveloppementRhService.changerStatutSanction, PUT ; historiqueSanction, /historique/{employeId}).
 
-  changerStatut(
-    id: string,
-    statut: string,
-    commentaire?: string,
-  ): Observable<Sanction> {
-    return this.http.patch<Sanction>(
-      `${this.baseUrl}/developpement-rh/sanctions/${id}/statut`,
-      { statut, commentaire },
-    );
-  }
-
-  // ─── Historique & alertes ───────────────────────────────────────
-
-  getHistoriqueEmploye(employeId: string): Observable<Sanction[]> {
-    return this.http.get<Sanction[]>(
-      `${this.baseUrl}/developpement-rh/sanctions/employe/${employeId}`,
-    );
-  }
+  // ─── Alertes ────────────────────────────────────────────────────
 
   getAlertesRecidive(): Observable<AlerteRecidive[]> {
     return this.http.get<AlerteRecidive[]>(
       `${this.baseUrl}/developpement-rh/sanctions/alertes-recidive`,
     );
   }
-
-  // ─── Pièces jointes ─────────────────────────────────────────────
 
 }
