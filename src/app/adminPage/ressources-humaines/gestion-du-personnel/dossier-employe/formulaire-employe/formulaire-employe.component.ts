@@ -10,7 +10,6 @@ import { ToastrService } from 'ngx-toastr';
 
 import { DossierEmployeService } from '../../../../../services/dossier-employe.service';
 import {
-  DossierEmploye,
   AffectationSite,
   EnfantEmploye,
   JourSemaine,
@@ -28,6 +27,8 @@ import {
 import { TerrainSiteClientService } from '../../../../../services/terrain-site-client.service';
 import { EffectifSite } from '../../../../../models/terrain-site-client.model';
 import { ReferentielsService } from '../../../../../api/services/referentiels.service';
+import { IdentiteEmployeDto } from '../../../../../api/models/identite-employe-dto';
+import { SelecteurAgentComponent } from '../../../../exploitation-v2/terrain/shared/selecteur-agent/selecteur-agent.component';
 import { messageSiteComplet } from '../../../../../constants/terrain.constants';
 import { DocumentEmployeService } from '../../../../../services/document-employe.service';
 import { CategorieDocument } from '../../../../../models/document-employe.model';
@@ -82,6 +83,7 @@ interface DocumentStage {
     ReactiveFormsModule,
     RouterModule,
     LucideAngularModule,
+    SelecteurAgentComponent,
   ],
   templateUrl: './formulaire-employe.component.html',
   styleUrl: './formulaire-employe.component.scss',
@@ -131,7 +133,11 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
   // ─── Listes de référence ──────────────────────────────────────────────────
   departements: string[] = [];
   postes: string[] = [];
-  superieursHierarchiques: DossierEmploye[] = [];
+  /**
+   * Supérieur choisi par la recherche serveur (1d-2 : plus de liste de 500 fiches). Seul son id
+   * part ; le nom est calculé par le serveur à la lecture, jamais envoyé.
+   */
+  superieurSelectionne: IdentiteEmployeDto | null = null;
 
   // ─── Sites (affectations multiples avec tranche horaire) ──────────────────
   /**
@@ -279,26 +285,21 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
 
     this.chargerReferentiels();
     this.chargerSitesClients();
-    this.chargerSuperieursHierarchiques();
 
     if (this.isEditMode && this.employeId) {
       this.chargerEmploye(this.employeId);
     }
   }
 
-  private chargerSuperieursHierarchiques(): void {
-    this.dossierEmployeService.getEmployes(0, 500)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (res) => {
-          this.superieursHierarchiques = res.content.filter(
-            e => (e.statut === 'ACTIF' || e.statut === 'EN_PERIODE_ESSAI')
-              && e.id !== this.employeId,
-          );
-        },
-        // Liste facultative : sans elle, le choix du supérieur reste simplement vide.
-        error: () => undefined,
-      });
+  /** Choix du supérieur : une fiche ne peut pas être son propre supérieur (le serveur refuse aussi, 400). */
+  onSuperieurChoisi(e: IdentiteEmployeDto | null): void {
+    if (e?.id && this.employeId && e.id === this.employeId) {
+      this.toastr.warning('Une fiche ne peut pas être son propre supérieur hiérarchique.');
+      this.posteGroup.get('superieurHierarchiqueId')?.setValue('');
+      this.superieurSelectionne = null;
+      return;
+    }
+    this.superieurSelectionne = e;
   }
 
   /**
@@ -1253,17 +1254,12 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
 
     // Reconstitue l'objet DossierEmploye à partir des sous-FormGroup
     const v = this.employeForm.value;
-    const superieur = this.superieursHierarchiques.find(
-      e => e.id === v.poste.superieurHierarchiqueId,
-    );
+    // 1d-2 : superieurHierarchiqueId seul ; le nom du supérieur n'est plus envoyé.
     const employePayload = {
       photoUrl: this.photoUrl,
       ...v.identite,
       ...v.poste,
       ...v.contacts,
-      superieurHierarchiqueNom: superieur
-        ? `${superieur.prenom} ${superieur.nom}`
-        : undefined,
     };
 
     // Défense : garantit le format "yyyy-MM-dd" (le backend parse en LocalDate)
@@ -1398,10 +1394,5 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
     if (v === 'DIVORCE') return 'Divorcé(e)';
     if (v === 'VEUF') return 'Veuf(ve)';
     return '';
-  }
-
-  get superieurSelectionne(): DossierEmploye | null {
-    const id = this.posteGroup?.get('superieurHierarchiqueId')?.value;
-    return this.superieursHierarchiques.find(e => e.id === id) ?? null;
   }
 }
