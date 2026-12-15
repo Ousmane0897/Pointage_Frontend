@@ -1,0 +1,128 @@
+<div class="max-w-6xl mx-auto p-4 space-y-5" data-testid="ecran-magasins">
+
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+    <div>
+      <p class="text-sm text-slate-500">Stocks &amp; Approvisionnement</p>
+      <h1 class="mt-1 flex items-center gap-2 text-2xl font-bold text-slate-900">
+        <lucide-icon name="Warehouse" class="h-7 w-7 text-indigo-600"></lucide-icon>
+        Magasins
+      </h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Lieux de stockage : magasin central, atelier de production, stocks déportés sur les sites clients.
+        Un magasin ne se supprime pas, il se désactive.
+      </p>
+    </div>
+    <button *ngIf="peutSaisir" type="button" (click)="nouveau()" data-testid="magasin-nouveau"
+      class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">
+      <lucide-icon name="Plus" class="h-4 w-4"></lucide-icon>
+      Nouveau magasin
+    </button>
+  </div>
+
+  <label class="flex items-center gap-2 text-sm text-slate-600">
+    <input type="checkbox" [checked]="voirInactifs" (change)="basculerInactifs()" data-testid="magasins-inactifs">
+    Voir aussi les magasins désactivés
+  </label>
+
+  <div *ngIf="erreur" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ erreur }}</div>
+
+  <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-4 py-3">Code</th>
+          <th class="px-4 py-3">Libellé</th>
+          <th class="px-4 py-3">Type</th>
+          <th class="px-4 py-3">Site client</th>
+          <th class="px-4 py-3">État</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="chargement"><td colspan="6" class="px-4 py-6 text-center text-slate-500">Chargement…</td></tr>
+        <tr *ngIf="!chargement && magasins.length === 0">
+          <td colspan="6" class="px-4 py-6 text-center text-slate-500">Aucun magasin.</td>
+        </tr>
+        <tr *ngFor="let m of magasins" class="border-t border-slate-100" data-testid="magasin-ligne"
+          [ngClass]="{ 'opacity-60': !m.actif }">
+          <td class="px-4 py-2 font-mono text-slate-800" data-testid="magasin-code">{{ m.code }}</td>
+          <td class="px-4 py-2 text-slate-700">{{ m.libelle }}</td>
+          <td class="px-4 py-2 text-slate-600">{{ m.typeLibelle || libelleType(m.type) }}</td>
+          <td class="px-4 py-2 text-slate-600">{{ m.siteNom || '—' }}</td>
+          <td class="px-4 py-2">
+            <span *ngIf="m.actif" class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">Actif</span>
+            <span *ngIf="!m.actif" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600"
+              [title]="m.motifDesactivation || ''" data-testid="magasin-inactif">Désactivé</span>
+          </td>
+          <td class="px-4 py-2 text-right">
+            <div *ngIf="peutSaisir" class="flex justify-end gap-1">
+              <button *ngIf="m.actif" type="button" (click)="modifier(m)" title="Modifier" data-testid="magasin-modifier"
+                class="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-amber-600">
+                <lucide-icon name="Pencil" class="h-4 w-4"></lucide-icon>
+              </button>
+              <button *ngIf="m.actif" type="button" (click)="desactiver(m)" title="Désactiver" data-testid="magasin-desactiver"
+                class="rounded-md p-1.5 text-slate-500 hover:bg-amber-50 hover:text-amber-600">
+                <lucide-icon name="Archive" class="h-4 w-4"></lucide-icon>
+              </button>
+              <button *ngIf="!m.actif" type="button" (click)="reactiver(m)" title="Réactiver" data-testid="magasin-reactiver"
+                class="rounded-md p-1.5 text-slate-500 hover:bg-emerald-50 hover:text-emerald-600">
+                <lucide-icon name="RotateCcw" class="h-4 w-4"></lucide-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="saisie" class="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm space-y-4" data-testid="magasin-panneau">
+    <div class="flex items-start justify-between">
+      <h2 class="text-lg font-semibold text-slate-900">{{ saisie.id ? 'Modifier le magasin' : 'Nouveau magasin' }}</h2>
+      <button type="button" (click)="fermer()" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100" title="Fermer">
+        <lucide-icon name="X" class="h-5 w-5"></lucide-icon>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <label class="block text-sm">Code <span class="text-red-500">*</span>
+        <input type="text" [(ngModel)]="saisie.code" [disabled]="!!saisie.id" data-testid="magasin-saisie-code"
+          class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm disabled:bg-slate-50">
+      </label>
+      <label class="block text-sm">Libellé <span class="text-red-500">*</span>
+        <input type="text" [(ngModel)]="saisie.libelle" data-testid="magasin-saisie-libelle"
+          class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+      </label>
+      <label class="block text-sm">Type <span class="text-red-500">*</span>
+        <select [(ngModel)]="saisie.type" (ngModelChange)="typeChange()" data-testid="magasin-saisie-type"
+          class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <option *ngFor="let t of types" [value]="t.code">{{ t.libelle }}</option>
+        </select>
+      </label>
+      <label *ngIf="saisie.type === TYPE_DEPORTE" class="block text-sm">Site client <span class="text-red-500">*</span>
+        <select [(ngModel)]="saisie.siteId" data-testid="magasin-saisie-site"
+          class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <option value="">— Choisir le site —</option>
+          <option *ngFor="let s of sites" [value]="s.id">{{ s.code }} — {{ s.nom }}</option>
+        </select>
+      </label>
+      <label class="block text-sm md:col-span-2">Remarque
+        <textarea [(ngModel)]="saisie.remarque" rows="2" data-testid="magasin-saisie-remarque"
+          class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+      </label>
+    </div>
+    <p *ngIf="saisie.type === TYPE_DEPORTE" class="text-xs text-slate-500">
+      Un stock déporté est rattaché à un site client ; les autres types n'en portent pas.
+    </p>
+
+    <div *ngIf="erreurSaisie" data-testid="magasin-erreur"
+      class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ erreurSaisie }}</div>
+
+    <div class="flex justify-end gap-2">
+      <button type="button" (click)="fermer()" class="rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Annuler</button>
+      <button type="button" (click)="enregistrer()" [disabled]="!saisieValide() || envoi" data-testid="magasin-enregistrer"
+        class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
+        Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
