@@ -35,6 +35,16 @@ npm run e2e:serve                             # front e2e en ng serve (rechargem
 E2E_JOURNAL_SERVEURS=1 npm run e2e            # affiche aussi la sortie du backend et du front
 ```
 
+### Vérification d'un passage (consigne du 15/12)
+
+Avant chaque demande de lancement (« e2e à lancer »), annoncer **le nombre total de parcours attendus et la liste des fichiers**, relevés par :
+
+```bash
+npx playwright test --list      # dernière ligne : « Total: N tests in F files »
+```
+
+Un passage ne compte que si **son résumé atteint ce total** : « N passed », sans parcours échoué, ignoré (`skipped`) ni instable (`flaky`). Un passage plus court (un fichier, un filtre `-g`, un arrêt en cours) ne compte pas, même vert. « Vert trois fois de suite » = trois résumés « N passed » consécutifs sur le même code. Ne jamais écrire « verts » dans un compte rendu sans ces résumés. Origine : les correctifs e2e de 1d-2 (backend `docs/refonte/correctifs-e2e-1d2.md`), où 4 parcours annoncés verts ne pouvaient pas passer.
+
 `npm run e2e` (`e2e/lancer.mjs`) :
 
 1. lit `e2e/.env.e2e` (une variable d'environnement déjà définie l'emporte) ;
@@ -98,6 +108,7 @@ Le dev (backend 8080, front 4200, base `cleanic`) peut tourner en même temps, s
 | `referentiel-employe.spec.ts` | le compte Stock cherche un employé dans un bon : `/api/referentiels/employes` renvoie téléphone et e-mail à `null` avec `_masques` ; la RH voit les coordonnées sur la fiche (1d) |
 | `convergence-identites.spec.ts` | compte de la chargée de formation : sanction, besoin de formation, évaluation complète (auto-évaluation, manager, validation), formation interne, inscription d'un participant, validation du bulletin, supérieur d'une fiche ; changement de statut d'une sanction (PUT `/statut`) et historique disciplinaire (`/historique/{employeId}`) ; chaque requête n'envoie que l'id de la fiche, l'identité revient recopiée par le serveur ; évaluatrice et validatrice = fiche du compte connecté (1d-2) |
 | `convergence-qualite-materiel.spec.ts` | compte de la technicienne qualité : contrôle qualité chimie sans contrôleur choisi (contrôleuse = fiche du compte, « Awa Fall » recopiée et affichée sur la fiche du contrôle) ; maintenance programmée avec technicien choisi par recherche (`technicienEmployeId` seul envoyé, `technicienNom` recopié par le serveur) (1d-2) |
+| `grilles-evaluation.spec.ts` | compte de la chargée de formation : grille d'évaluation créée (deux critères, somme 100), retrouvée par la recherche, modifiée (la version lue part avec le PUT, version 0 → 1), désactivée avec un motif (motif de 5 caractères : bouton grisé), statut « Désactivée » et motif affichés, puis réactivée ; pas de suppression (correctifs e2e 1d-2) |
 | `alerte-escaladee.spec.ts` | la Directrice traite l'alerte escaladée jusqu'à elle, avec un commentaire (dette de 1g, CDC §6.4) (1d) |
 
 Chaque écran parcouru est aussi capturé en **360 px de large** (Android d'entrée de gamme, CDC §14) dans `e2e-resultats/captures-360/`.
@@ -109,7 +120,7 @@ Chaque écran parcouru est aussi capturé en **360 px de large** (Android d'entr
 3. **Attentes** : uniquement des assertions qui attendent l'état de l'écran (`await expect(locator).toHaveText(...)`, `toBeVisible()`, `expect.poll(...)`), jamais `waitForTimeout` ni de pause fixe.
 4. **Outils** (`e2e/outils/outils.ts`) : `ecran(page)` (zone de contenu, voir ci-dessous), `seConnecter(page, COMPTES.directrice)` (comptes `directrice`, `stock`, `limite`, `admin`) (par le formulaire de l'accueil), `seConnecterParSuperAdminLogin(page, compte)` (par `/super-admin-login`, qui charge les droits des modules depuis 1c), `choisirDansSelecteur(...)` (autocomplete site/produit), `attendreStock(page, code, quantite)`, `compteurPieces('BE')`, `capture360(page, 'nn-nom')`. Les bons ont les leurs dans `e2e/parcours/bons.ts`.
 5. Capture 360 px de chaque nouvel écran parcouru.
-6. `npm run e2e` vert **trois fois de suite** avant de committer un nouveau parcours.
+6. `npm run e2e` vert **trois fois de suite** avant de committer un nouveau parcours, chaque résumé atteignant le total annoncé (voir « Vérification d'un passage », §2).
 
 **Zone de contenu.** Cherchez les éléments d'un écran dans `ecran(page)` (le `<main data-testid="contenu">` de la sidebar, seule sortie de routeur de l'espace admin depuis 1c : la seconde, dans `admin.component.html`, rendait chaque écran deux fois). Les boîtes de dialogue (overlay Material), le menu et la déconnexion se cherchent dans `page`.
 

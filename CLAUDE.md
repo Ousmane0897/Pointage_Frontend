@@ -34,6 +34,7 @@ docker-compose up
 
 ### Règles de la refonte V3 (sous-branche `refonte/v3-outillage`, 2026-11)
 
+- **Vérification des passages e2e (consigne du 15/12)** : avant chaque « e2e à lancer », annoncer le nombre total de parcours attendus et la liste des fichiers (`npx playwright test --list`) ; un passage ne compte que si son résumé atteint ce total (« N passed », aucun échec, ignoré ni instable). Un passage partiel ne compte pas. Détail : `docs/tests/e2e.md` §2.
 - **Toute sous-branche qui modifie un écran ajoute ou met à jour ses parcours e2e ; `npm run e2e` est vert avant de déclarer une sous-branche terminée.** Sélecteurs : attributs `data-testid` (jamais les textes ni les classes CSS) ; chaque parcours crée ses propres données ; aucune attente fixe. Mode d'emploi : `docs/tests/e2e.md`.
 - **`npm run lint` sans erreur sur les fichiers modifiés** : `npm run lint:modifies` (règles à leur vraie sévérité, `--max-warnings 0`) doit être vert ; un fichier touché est rendu entièrement propre. `npm run lint` (tout le code) reste en avertissements sur l'existant (896 au départ).
 - **gitleaks actif : aucun secret dans un commit.** Hook local : `git config core.hooksPath .githooks` (une fois par clone ; gitleaks installé par `winget install Gitleaks.Gitleaks`) ; même analyse en CI (`.github/workflows/ci-refonte.yml`).
