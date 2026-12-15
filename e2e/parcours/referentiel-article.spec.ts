@@ -39,6 +39,9 @@ test('le Stock crée un article durable, le retrouve par sa famille, le désacti
 
   await ligne.getByTestId('produit-desactiver').click();
   await desactiverAvecMotif(page, 'Doublon saisi par erreur');
+  // La liste ne montre que les actifs par défaut : l'article désactivé n'y est plus
+  await expect(ligne).toHaveCount(0);
+  await ecran(page).getByTestId('produits-actifs-seulement').click();
   await expect(ligne.getByTestId('produit-reactiver')).toBeVisible();
   await ligne.getByTestId('produit-reactiver').click();
   await expect(ligne.getByTestId('produit-desactiver')).toBeVisible();
@@ -91,7 +94,8 @@ test('le Terrain crée un produit phyto depuis un article consommable ; le nom c
   ]);
   expect(reponse.status()).toBe(201);
   expect(await reponse.json()).toMatchObject({ articleId: 'e2e-article-phyto', nomCommercial: 'Désherbant essai' });
-  const ligne = zone.locator('tr', { hasText: 'E2E-HOM-NEUF' });
-  await expect(ligne).toHaveCount(1);
-  await expect(ligne.getByTestId('phyto-desactiver')).toBeVisible();
+  const carte = zone.getByTestId('phyto-carte').filter({ hasText: 'E2E-HOM-NEUF' });
+  await expect(carte).toHaveCount(1);
+  await expect(carte).toContainText('Désherbant essai');
+  await expect(carte.getByTestId('phyto-desactiver')).toBeVisible();
 });
