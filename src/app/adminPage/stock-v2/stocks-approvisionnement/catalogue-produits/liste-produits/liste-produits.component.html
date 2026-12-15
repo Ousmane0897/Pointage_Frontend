@@ -49,11 +49,11 @@
             class="w-full pl-9 pr-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
         </div>
 
-        <select [formControl]="filtreType" (change)="appliquerFiltres()"
+        <select data-testid="produits-filtre-famille" [formControl]="filtreFamille" (change)="appliquerFiltres()"
           class="rounded-lg border border-gray-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
-          <option value="">Tous les types</option>
-          @for (t of TYPES; track t) {
-            <option [value]="t">{{ LIBELLES_TYPE_PRODUIT[t] }}</option>
+          <option value="">Toutes les familles</option>
+          @for (fa of (familles$ | async) ?? []; track fa.code) {
+            <option [value]="fa.code">{{ fa.libelle }}</option>
           }
         </select>
 
@@ -124,7 +124,7 @@
               <tr>
                 <th class="px-4 py-3 text-left">Code</th>
                 <th class="px-4 py-3 text-left">Produit</th>
-                <th class="px-4 py-3 text-left">Type</th>
+                <th class="px-4 py-3 text-left">Famille</th>
                 <th class="px-4 py-3 text-left">Catégorie</th>
                 <th class="px-4 py-3 text-right">Stock</th>
                 <th class="px-4 py-3 text-right">Seuil</th>
@@ -144,9 +144,9 @@
                     }
                   </td>
                   <td class="px-4 py-3">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
-                      [ngClass]="[COULEURS_TYPE_PRODUIT[p.typeProduit].bg, COULEURS_TYPE_PRODUIT[p.typeProduit].text]">
-                      {{ LIBELLES_TYPE_PRODUIT[p.typeProduit] }}
+                    <span data-testid="produit-famille" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
+                      [ngClass]="[couleurFamille(p.famille).bg, couleurFamille(p.famille).text]">
+                      {{ p.familleLibelle || libelleFamille(p.famille) }}
                     </span>
                   </td>
                   <td class="px-4 py-3 text-gray-600">{{ p.categorieLibelle || '—' }}</td>
@@ -189,7 +189,8 @@
                     @if (p.actif) {
                       <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">Actif</span>
                     } @else {
-                      <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-slate-200 text-slate-600">Inactif</span>
+                      <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-slate-200 text-slate-600"
+                        [title]="p.motifDesactivation ?? ''">Inactif</span>
                     }
                   </td>
                   <td class="px-4 py-3 text-right">
@@ -202,10 +203,17 @@
                         class="p-1.5 rounded-lg text-gray-500 hover:text-amber-600 hover:bg-amber-50 transition-colors">
                         <lucide-icon name="Pencil" [size]="16"></lucide-icon>
                       </a>
-                      <button type="button" (click)="supprimer(p)" title="Supprimer"
-                        class="p-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors">
-                        <lucide-icon name="Trash2" [size]="16"></lucide-icon>
-                      </button>
+                      @if (p.actif) {
+                        <button data-testid="produit-desactiver" type="button" (click)="desactiver(p)" title="Désactiver"
+                          class="p-1.5 rounded-lg text-gray-500 hover:text-amber-600 hover:bg-amber-50 transition-colors">
+                          <lucide-icon name="Archive" [size]="16"></lucide-icon>
+                        </button>
+                      } @else {
+                        <button data-testid="produit-reactiver" type="button" (click)="reactiver(p)" title="Réactiver"
+                          class="p-1.5 rounded-lg text-gray-500 hover:text-green-600 hover:bg-green-50 transition-colors">
+                          <lucide-icon name="RotateCcw" [size]="16"></lucide-icon>
+                        </button>
+                      }
                     </div>
                   </td>
                 </tr>

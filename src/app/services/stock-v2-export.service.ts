@@ -25,7 +25,7 @@ import { CoutRevientChantier } from '../models/stock-v2-cout-chantier.model';
 import { SyntheseMarges } from '../models/stock-v2-marge.model';
 import { RapportTableauBordFinancier } from '../models/stock-v2-tableau-bord-financier.model';
 import {
-  LIBELLES_TYPE_PRODUIT,
+  libelleFamille,
   LIBELLES_UNITE,
   LIBELLES_TYPE_MOUVEMENT,
   LIBELLES_MOTIF_MOUVEMENT,
@@ -53,7 +53,7 @@ export class StockV2ExportService {
     const rows = produits.map(p => ({
       Code: p.code,
       Libellé: p.libelle,
-      Type: LIBELLES_TYPE_PRODUIT[p.typeProduit],
+      Famille: p.familleLibelle || libelleFamille(p.famille),
       Catégorie: p.categorieLibelle ?? '',
       'Sous-catégorie': p.sousCategorie ?? '',
       Unité: LIBELLES_UNITE[p.unite],
@@ -88,7 +88,7 @@ export class StockV2ExportService {
     const rows = etats.map(e => ({
       Code: e.produitCode,
       Produit: e.produitLibelle,
-      Type: LIBELLES_TYPE_PRODUIT[e.typeProduit],
+      Famille: libelleFamille(e.famille),
       Catégorie: e.categorieLibelle ?? '',
       Site: e.siteNom ?? 'Tous sites',
       Quantité: e.quantite,

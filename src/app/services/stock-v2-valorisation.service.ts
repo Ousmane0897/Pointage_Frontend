@@ -52,7 +52,7 @@ export class StockV2ValorisationService {
   ): Observable<PageResponse<CoutProduit>> {
     let params = new HttpParams().set('page', page).set('size', size);
     if (filtres?.q) params = params.set('q', filtres.q);
-    if (filtres?.typeProduit) params = params.set('typeProduit', filtres.typeProduit);
+    if (filtres?.famille) params = params.set('famille', filtres.famille);
     if (filtres?.categorieId) params = params.set('categorieId', filtres.categorieId);
     if (filtres?.methode) params = params.set('methode', filtres.methode);
     if (filtres?.avecAlerte) params = params.set('avecAlerte', true);

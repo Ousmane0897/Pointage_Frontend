@@ -31,7 +31,7 @@ export class StockV2ProduitService {
   ): Observable<PageResponse<Produit>> {
     let params = new HttpParams().set('page', page).set('size', size);
     if (filtres?.q) params = params.set('q', filtres.q);
-    if (filtres?.typeProduit) params = params.set('typeProduit', filtres.typeProduit);
+    if (filtres?.famille) params = params.set('famille', filtres.famille);
     if (filtres?.categorieId) params = params.set('categorieId', filtres.categorieId);
     if (filtres?.fournisseur) params = params.set('fournisseur', filtres.fournisseur);
     if (filtres?.sousSeuil) params = params.set('sousSeuil', true);
@@ -57,9 +57,6 @@ export class StockV2ProduitService {
     return this.http.put<Produit>(`${this.baseUrl}/${id}`, formData);
   }
 
-  supprimer(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
-  }
 
   /** Téléchargement de la fiche technique (endpoint protégé JWT). */
   telechargerFicheTechnique(id: string): Observable<Blob> {

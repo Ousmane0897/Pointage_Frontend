@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  inject,
   OnDestroy,
   OnInit,
 } from '@angular/core';
@@ -18,16 +19,21 @@ import { StockV2ProduitService } from '../../../../../services/stock-v2-produit.
 import { StockV2CategorieService } from '../../../../../services/stock-v2-categorie.service';
 import { StockV2ExportService } from '../../../../../services/stock-v2-export.service';
 import { StockV2EtatStockService } from '../../../../../services/stock-v2-etat-stock.service';
-import { Produit, FiltreProduit, TypeProduit } from '../../../../../models/stock-v2-produit.model';
+import { Produit, FiltreProduit } from '../../../../../models/stock-v2-produit.model';
 import { CategorieStock } from '../../../../../models/stock-v2-categorie.model';
-import { ConfirmDialogComponent } from '../../../../confirm-dialog/confirm-dialog.component';
+import {
+  DesactivationDialogComponent,
+  DesactivationDialogResult,
+  messageRefusDesactivation,
+} from '../../../../../shared/desactivation-dialog/desactivation-dialog.component';
+import { StockService } from '../../../../../api/services/stock.service';
+import { FamillesArticlesService } from '../../../../../services/familles-articles.service';
 import { ImportProduitsModalComponent } from '../import-produits-modal/import-produits-modal.component';
 import { ResultatImport } from '../../../../../models/stock-v2-import.model';
 import {
-  LIBELLES_TYPE_PRODUIT,
-  COULEURS_TYPE_PRODUIT,
+  couleurFamille,
+  libelleFamille,
   LIBELLES_UNITE,
-  ORDRE_TYPES_PRODUIT,
   PARAMETRES_STOCK,
 } from '../../../../../constants/stock.constants';
 import { ChampMasqueComponent } from '../../../../../shared/champ-masque/champ-masque.component';
@@ -51,7 +57,7 @@ export class ListeProduitsComponent implements OnInit, OnDestroy {
   totalPages = 0;
 
   qControl = new FormControl<string>('', { nonNullable: true });
-  filtreType = new FormControl<TypeProduit | ''>('', { nonNullable: true });
+  filtreFamille = new FormControl<string>('', { nonNullable: true });
   filtreCategorie = new FormControl<string>('', { nonNullable: true });
   sousSeuil = false;
   actifSeulement = true;
@@ -62,10 +68,11 @@ export class ListeProduitsComponent implements OnInit, OnDestroy {
   editId: string | null = null;
   editSeuilControl = new FormControl<number>(0, { nonNullable: true });
 
-  readonly LIBELLES_TYPE_PRODUIT = LIBELLES_TYPE_PRODUIT;
-  readonly COULEURS_TYPE_PRODUIT = COULEURS_TYPE_PRODUIT;
+  readonly couleurFamille = couleurFamille;
+  readonly libelleFamille = libelleFamille;
   readonly LIBELLES_UNITE = LIBELLES_UNITE;
-  readonly TYPES = ORDRE_TYPES_PRODUIT;
+  readonly familles$ = inject(FamillesArticlesService).familles();
+  private readonly stockApi = inject(StockService);
 
   private destroy$ = new Subject<void>();
 
@@ -105,7 +112,7 @@ export class ListeProduitsComponent implements OnInit, OnDestroy {
     this.loading = true;
     const filtres: FiltreProduit = {
       q: this.qControl.value?.trim() || undefined,
-      typeProduit: this.filtreType.value || undefined,
+      famille: this.filtreFamille.value || undefined,
       categorieId: this.filtreCategorie.value || undefined,
       sousSeuil: this.sousSeuil || undefined,
       actif: this.actifSeulement ? true : undefined,
@@ -133,7 +140,7 @@ export class ListeProduitsComponent implements OnInit, OnDestroy {
 
   reinitialiser(): void {
     this.qControl.setValue('', { emitEvent: false });
-    this.filtreType.setValue('', { emitEvent: false });
+    this.filtreFamille.setValue('', { emitEvent: false });
     this.filtreCategorie.setValue('', { emitEvent: false });
     this.sousSeuil = false;
     this.actifSeulement = true;
@@ -168,20 +175,36 @@ export class ListeProduitsComponent implements OnInit, OnDestroy {
     this.exportService.exporterProduits(this.produits);
   }
 
-  supprimer(p: Produit): void {
-    this.dialog.open(ConfirmDialogComponent, {
-      width: '420px',
-      data: {
-        message: `Supprimer le produit « ${p.libelle} » (${p.code}) ?\nCette action est irréversible.`,
-        confirmLabel: 'Supprimer',
-        confirmColor: 'warn',
+  /**
+   * Un article ne se supprime plus (1e) : il se désactive avec un motif. Refus 409
+   * `ARTICLE_UTILISE` tant qu'il a du stock ou une extension active (MP, phyto, matériel).
+   */
+  desactiver(p: Produit): void {
+    this.dialog.open<DesactivationDialogComponent, unknown, DesactivationDialogResult | null>(
+      DesactivationDialogComponent, {
+        width: '480px',
+        data: {
+          titre: "Désactiver l'article",
+          libelle: `${p.code} — ${p.libelle}`,
+          consequences: ["L'article n'est plus proposé dans les bons, les matières premières, le phyto ni le parc."],
+        },
       },
-    }).afterClosed().pipe(takeUntil(this.destroy$)).subscribe(ok => {
-      if (!ok || !p.id) return;
-      this.produitService.supprimer(p.id).pipe(takeUntil(this.destroy$)).subscribe({
-        next: () => { this.toastr.success('Produit supprimé.'); this.charger(); },
-        error: () => this.toastr.error('Suppression impossible (produit référencé par des mouvements ?).'),
-      });
+    ).afterClosed().pipe(takeUntil(this.destroy$)).subscribe(res => {
+      if (!res || !p.id) return;
+      this.stockApi.desactiverArticle({ id: p.id, body: { motif: res.motif } })
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: () => { this.toastr.success('Article désactivé.'); this.charger(); },
+          error: err => this.toastr.error(messageRefusDesactivation(err)),
+        });
+    });
+  }
+
+  reactiver(p: Produit): void {
+    if (!p.id) return;
+    this.stockApi.reactiverArticle({ id: p.id }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => { this.toastr.success('Article réactivé.'); this.charger(); },
+      error: err => this.toastr.error(messageRefusDesactivation(err, 'Réactivation impossible.')),
     });
   }
 

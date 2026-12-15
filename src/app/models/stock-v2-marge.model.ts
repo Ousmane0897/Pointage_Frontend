@@ -6,14 +6,13 @@
  * Montants FCFA entiers ; taux en %.
  */
 
-import { TypeProduit } from './stock-v2-produit.model';
 
 /** Marge d'un produit vendu sur la période. */
 export interface MargeProduit {
   produitId: string;
   produitCode: string;
   produitLibelle: string;
-  typeProduit: TypeProduit;
+  famille: string;               // code de famille (1e)
   categorieLibelle?: string;
   prixVente: number;             // FCFA — prix de vente unitaire
   coutRevient: number;           // FCFA — coût unitaire courant

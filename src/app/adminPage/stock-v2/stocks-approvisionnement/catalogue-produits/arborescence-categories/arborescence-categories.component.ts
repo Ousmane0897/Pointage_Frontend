@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  inject,
   OnDestroy,
   OnInit,
 } from '@angular/core';
@@ -20,7 +21,12 @@ import {
   NoeudCategorie,
   CategoriePayload,
 } from '../../../../../models/stock-v2-categorie.model';
-import { ConfirmDialogComponent } from '../../../../confirm-dialog/confirm-dialog.component';
+import {
+  DesactivationDialogComponent,
+  DesactivationDialogResult,
+  messageRefusDesactivation,
+} from '../../../../../shared/desactivation-dialog/desactivation-dialog.component';
+import { StockService } from '../../../../../api/services/stock.service';
 
 @Component({
   selector: 'app-arborescence-categories',
@@ -31,6 +37,8 @@ import { ConfirmDialogComponent } from '../../../../confirm-dialog/confirm-dialo
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArborescenceCategoriesComponent implements OnInit, OnDestroy {
+
+  private readonly stockApi = inject(StockService);
 
   racines: NoeudCategorie[] = [];
   loading = false;
@@ -159,20 +167,33 @@ export class ArborescenceCategoriesComponent implements OnInit, OnDestroy {
     });
   }
 
-  supprimer(noeud: NoeudCategorie): void {
-    this.dialog.open(ConfirmDialogComponent, {
-      width: '420px',
-      data: {
-        message: `Supprimer la catégorie « ${noeud.libelle} » ?\nLes sous-catégories et l'affectation des produits seront impactées.`,
-        confirmLabel: 'Supprimer',
-        confirmColor: 'warn',
+  /** Une catégorie ne se supprime plus (1e) : 409 tant qu'elle a une sous-catégorie ou un article actifs. */
+  desactiver(noeud: NoeudCategorie): void {
+    this.dialog.open<DesactivationDialogComponent, unknown, DesactivationDialogResult | null>(
+      DesactivationDialogComponent, {
+        width: '480px',
+        data: {
+          titre: 'Désactiver la catégorie',
+          libelle: noeud.libelle,
+          consequences: ["La catégorie n'est plus proposée pour les nouveaux articles."],
+        },
       },
-    }).afterClosed().pipe(takeUntil(this.destroy$)).subscribe(ok => {
-      if (!ok || !noeud.id) return;
-      this.service.supprimer(noeud.id).pipe(takeUntil(this.destroy$)).subscribe({
-        next: () => { this.toastr.success('Catégorie supprimée.'); this.chargerRacines(); },
-        error: () => this.toastr.error('Suppression impossible (catégorie non vide ?).'),
-      });
+    ).afterClosed().pipe(takeUntil(this.destroy$)).subscribe(res => {
+      if (!res || !noeud.id) return;
+      this.stockApi.desactiverCategorieArticle({ id: noeud.id, body: { motif: res.motif } })
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: () => { this.toastr.success('Catégorie désactivée.'); this.chargerRacines(); },
+          error: err => this.toastr.error(messageRefusDesactivation(err)),
+        });
+    });
+  }
+
+  reactiver(noeud: NoeudCategorie): void {
+    if (!noeud.id) return;
+    this.stockApi.reactiverCategorieArticle({ id: noeud.id }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => { this.toastr.success('Catégorie réactivée.'); this.chargerRacines(); },
+      error: err => this.toastr.error(messageRefusDesactivation(err, 'Réactivation impossible.')),
     });
   }
 

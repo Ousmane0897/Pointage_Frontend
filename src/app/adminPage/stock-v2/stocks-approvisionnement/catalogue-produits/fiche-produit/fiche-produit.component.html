@@ -28,9 +28,9 @@
           <div class="flex-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2 mb-1">
               <span class="font-mono text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{{ produit.code }}</span>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
-                [ngClass]="[COULEURS_TYPE_PRODUIT[produit.typeProduit].bg, COULEURS_TYPE_PRODUIT[produit.typeProduit].text]">
-                {{ LIBELLES_TYPE_PRODUIT[produit.typeProduit] }}
+              <span data-testid="fiche-produit-famille" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
+                [ngClass]="[couleurFamille(produit.famille).bg, couleurFamille(produit.famille).text]">
+                {{ produit.familleLibelle || libelleFamille(produit.famille) }}
               </span>
               @if (produit.actif) {
                 <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">Actif</span>
@@ -38,6 +38,9 @@
                 <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-slate-200 text-slate-600">Inactif</span>
               }
             </div>
+            @if (!produit.actif && produit.motifDesactivation) {
+              <p class="text-xs text-slate-500 mb-1">Motif de désactivation : {{ produit.motifDesactivation }}</p>
+            }
             <h1 class="text-2xl font-bold text-gray-800">{{ produit.libelle }}</h1>
             @if (produit.remarque) {
               <p class="text-sm text-gray-500 mt-1">{{ produit.remarque }}</p>
@@ -63,6 +66,25 @@
           <div class="bg-white p-4">
             <dt class="text-xs uppercase tracking-wide text-gray-400">Unité</dt>
             <dd class="text-sm text-gray-800 mt-1">{{ LIBELLES_UNITE[produit.unite] }}</dd>
+          </div>
+          <div class="bg-white p-4">
+            <dt class="text-xs uppercase tracking-wide text-gray-400">Nature</dt>
+            <dd data-testid="fiche-produit-nature" class="text-sm text-gray-800 mt-1">
+              {{ produit.nature ? LIBELLES_NATURE[produit.nature] : '—' }}
+              @if (produit.nature === 'DURABLE' && produit.dureeVieMois) {
+                <span class="text-gray-500">({{ produit.dureeVieMois }} mois)</span>
+              }
+            </dd>
+          </div>
+          <div class="bg-white p-4">
+            <dt class="text-xs uppercase tracking-wide text-gray-400">Stock de sécurité</dt>
+            <dd class="text-sm text-gray-800 mt-1 tabular-nums">
+              {{ (produit.stockSecurite ?? null) !== null ? (produit.stockSecurite | number:'1.0-2':'fr') + ' ' + LIBELLES_UNITE[produit.unite] : '—' }}
+            </dd>
+          </div>
+          <div class="bg-white p-4">
+            <dt class="text-xs uppercase tracking-wide text-gray-400">Suivi par lot</dt>
+            <dd class="text-sm text-gray-800 mt-1">{{ produit.suiviParLot ? 'Oui' : 'Non' }}</dd>
           </div>
           <div class="bg-white p-4">
             <dt class="text-xs uppercase tracking-wide text-gray-400">Fournisseur principal</dt>

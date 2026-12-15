@@ -6,7 +6,7 @@
  * FCFA dérivée du `prixUnitaire` du produit.
  */
 
-import { TypeProduit, UniteStock } from './stock-v2-produit.model';
+import { UniteStock } from './stock-v2-produit.model';
 
 export type StatutStock = 'RUPTURE' | 'CRITIQUE' | 'OK';
 
@@ -14,7 +14,7 @@ export interface EtatStock {
   produitId: string;
   produitCode: string;
   produitLibelle: string;
-  typeProduit: TypeProduit;
+  famille: string;               // code de famille (1e)
   categorieLibelle?: string;
   unite: UniteStock;
   siteId?: string;               // absent = stock consolidé tous sites
@@ -30,7 +30,7 @@ export interface EtatStock {
 export interface FiltreEtatStock {
   q?: string;
   categorieId?: string;
-  typeProduit?: TypeProduit;
+  famille?: string;
   siteId?: string;
   statut?: StatutStock;
   parSite?: boolean;             // true = détail par site, false = consolidé

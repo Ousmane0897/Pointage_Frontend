@@ -15,8 +15,9 @@ import { finalize, takeUntil } from 'rxjs/operators';
 import { StockV2ProduitService } from '../../../../../services/stock-v2-produit.service';
 import { Produit } from '../../../../../models/stock-v2-produit.model';
 import {
-  LIBELLES_TYPE_PRODUIT,
-  COULEURS_TYPE_PRODUIT,
+  couleurFamille,
+  libelleFamille,
+  LIBELLES_NATURE,
   LIBELLES_UNITE,
 } from '../../../../../constants/stock.constants';
 import { ChampMasqueComponent } from '../../../../../shared/champ-masque/champ-masque.component';
@@ -36,8 +37,9 @@ export class FicheProduitComponent implements OnInit, OnDestroy {
   photoUrl: string | null = null;
   telechargementFiche = false;
 
-  readonly LIBELLES_TYPE_PRODUIT = LIBELLES_TYPE_PRODUIT;
-  readonly COULEURS_TYPE_PRODUIT = COULEURS_TYPE_PRODUIT;
+  readonly couleurFamille = couleurFamille;
+  readonly libelleFamille = libelleFamille;
+  readonly LIBELLES_NATURE = LIBELLES_NATURE;
   readonly LIBELLES_UNITE = LIBELLES_UNITE;
 
   private destroy$ = new Subject<void>();

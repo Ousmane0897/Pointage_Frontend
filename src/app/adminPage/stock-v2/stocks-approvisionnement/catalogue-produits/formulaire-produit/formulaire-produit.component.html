@@ -31,33 +31,56 @@
           </h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-gray-600 mb-1">Code <span class="text-red-500">*</span></label>
-              <input type="text" formControlName="code"
+              <label for="produit-code" class="block text-sm font-medium text-gray-600 mb-1">Code <span class="text-red-500">*</span></label>
+              <input id="produit-code" type="text" formControlName="code"
                 class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
               @if (f['code'].touched && f['code'].invalid) {
                 <p class="text-xs text-red-500 mt-1">Code obligatoire (40 caractères max).</p>
               }
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-600 mb-1">Libellé <span class="text-red-500">*</span></label>
-              <input type="text" formControlName="libelle"
+              <label for="produit-libelle" class="block text-sm font-medium text-gray-600 mb-1">Libellé <span class="text-red-500">*</span></label>
+              <input id="produit-libelle" type="text" formControlName="libelle"
                 class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
               @if (f['libelle'].touched && f['libelle'].invalid) {
                 <p class="text-xs text-red-500 mt-1">Libellé obligatoire.</p>
               }
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-600 mb-1">Type <span class="text-red-500">*</span></label>
-              <select formControlName="typeProduit"
+              <label for="produit-famille" class="block text-sm font-medium text-gray-600 mb-1">Famille <span class="text-red-500">*</span></label>
+              <select id="produit-famille" data-testid="produit-famille" formControlName="famille"
                 class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
-                @for (t of TYPES; track t) {
-                  <option [value]="t">{{ LIBELLES_TYPE_PRODUIT[t] }}</option>
+                <option value="" disabled>— Choisir une famille —</option>
+                @for (fa of (familles$ | async) ?? []; track fa.code) {
+                  <option [value]="fa.code">{{ fa.libelle }}</option>
+                }
+              </select>
+              @if (f['famille'].touched && f['famille'].invalid) {
+                <p class="text-xs text-red-500 mt-1">Famille obligatoire.</p>
+              }
+            </div>
+            <div>
+              <label for="produit-nature" class="block text-sm font-medium text-gray-600 mb-1">Nature <span class="text-red-500">*</span></label>
+              <select id="produit-nature" data-testid="produit-nature" formControlName="nature"
+                class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                @for (n of NATURES; track n) {
+                  <option [value]="n">{{ LIBELLES_NATURE[n] }}</option>
                 }
               </select>
             </div>
+            @if (f['nature'].value === 'DURABLE') {
+              <div>
+                <label for="produit-duree-vie" class="block text-sm font-medium text-gray-600 mb-1">Durée de vie (mois) <span class="text-red-500">*</span></label>
+                <input id="produit-duree-vie" data-testid="produit-duree-vie" type="number" min="1" formControlName="dureeVieMois"
+                  class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                @if (f['dureeVieMois'].touched && f['dureeVieMois'].invalid) {
+                  <p class="text-xs text-red-500 mt-1">Durée de vie obligatoire pour un article durable.</p>
+                }
+              </div>
+            }
             <div>
-              <label class="block text-sm font-medium text-gray-600 mb-1">Unité de mesure <span class="text-red-500">*</span></label>
-              <select formControlName="unite"
+              <label for="produit-unite" class="block text-sm font-medium text-gray-600 mb-1">Unité de mesure <span class="text-red-500">*</span></label>
+              <select id="produit-unite" formControlName="unite"
                 class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
                 @for (u of UNITES; track u) {
                   <option [value]="u">{{ LIBELLES_UNITE[u] }}</option>
@@ -65,8 +88,8 @@
               </select>
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-600 mb-1">Catégorie</label>
-              <select formControlName="categorieId"
+              <label for="produit-categorieId" class="block text-sm font-medium text-gray-600 mb-1">Catégorie</label>
+              <select id="produit-categorieId" formControlName="categorieId"
                 class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
                 <option value="">— Aucune —</option>
                 @for (c of categories; track c.id) {
@@ -75,8 +98,8 @@
               </select>
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-600 mb-1">Sous-catégorie</label>
-              <input type="text" formControlName="sousCategorie"
+              <label for="produit-sousCategorie" class="block text-sm font-medium text-gray-600 mb-1">Sous-catégorie</label>
+              <input id="produit-sousCategorie" type="text" formControlName="sousCategorie"
                 class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
             </div>
           </div>
@@ -90,25 +113,33 @@
           </h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-gray-600 mb-1">Fournisseur principal</label>
-              <input type="text" formControlName="fournisseurPrincipal"
+              <label for="produit-fournisseurPrincipal" class="block text-sm font-medium text-gray-600 mb-1">Fournisseur principal</label>
+              <input id="produit-fournisseurPrincipal" type="text" formControlName="fournisseurPrincipal"
                 class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-600 mb-1">Seuil d'alerte <span class="text-red-500">*</span></label>
-              <input type="number" min="0" formControlName="seuilAlerte"
+              <label for="produit-seuilAlerte" class="block text-sm font-medium text-gray-600 mb-1">Seuil d'alerte <span class="text-red-500">*</span></label>
+              <input id="produit-seuilAlerte" type="number" min="0" formControlName="seuilAlerte"
                 class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-600 mb-1">Prix unitaire (FCFA) <span class="text-red-500">*</span></label>
-              <input type="number" min="0" formControlName="prixUnitaire"
+              <label for="produit-prixUnitaire" class="block text-sm font-medium text-gray-600 mb-1">Prix unitaire (FCFA) <span class="text-red-500">*</span></label>
+              <input id="produit-prixUnitaire" type="number" min="0" formControlName="prixUnitaire"
+                class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+            </div>
+            <div>
+              <label for="produit-stock-securite" class="block text-sm font-medium text-gray-600 mb-1">Stock de sécurité</label>
+              <input id="produit-stock-securite" data-testid="produit-stock-securite" type="number" min="0" formControlName="stockSecurite"
                 class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
             </div>
             <div class="flex items-center gap-2 pt-7">
-              <input type="checkbox" id="actif" formControlName="actif"
+              <input type="checkbox" id="produit-suivi-lot" data-testid="produit-suivi-lot" formControlName="suiviParLot"
                 class="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-              <label for="actif" class="text-sm text-gray-600">Produit actif</label>
+              <label for="produit-suivi-lot" class="text-sm text-gray-600">Suivi par lot</label>
             </div>
+            @if (produitId && !actif) {
+              <p class="sm:col-span-2 text-xs text-slate-500">Article désactivé : il se réactive depuis le catalogue.</p>
+            }
           </div>
         </div>
 
@@ -122,7 +153,7 @@
 
             <!-- Photo -->
             <div>
-              <label class="block text-sm font-medium text-gray-600 mb-2">Photo du produit</label>
+              <label for="produit-photo" class="block text-sm font-medium text-gray-600 mb-2">Photo du produit</label>
               @if (photoApercu) {
                 <div class="flex items-center gap-3">
                   <img [src]="photoApercu" alt="Aperçu" class="w-20 h-20 rounded-lg object-cover border border-gray-200">
@@ -142,7 +173,7 @@
                 <label class="flex flex-col items-center justify-center gap-1 p-4 rounded-lg border-2 border-dashed border-gray-200 cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors">
                   <lucide-icon name="ImagePlus" [size]="22" class="text-gray-400"></lucide-icon>
                   <span class="text-xs text-gray-500">JPEG, PNG, WebP — {{ PARAMS.tailleMaxPhotoMo }} Mo max</span>
-                  <input type="file" accept="image/*" class="hidden" (change)="onPhotoSelected($event)">
+                  <input id="produit-photo" type="file" accept="image/*" class="hidden" (change)="onPhotoSelected($event)">
                 </label>
                 @if (photoAEnlever) {
                   <button type="button" (click)="annulerSuppressionPhoto()" class="text-xs text-gray-500 hover:underline mt-1">Annuler la suppression</button>
@@ -152,7 +183,7 @@
 
             <!-- Fiche technique -->
             <div>
-              <label class="block text-sm font-medium text-gray-600 mb-2">Fiche technique (PDF)</label>
+              <label for="produit-fiche" class="block text-sm font-medium text-gray-600 mb-2">Fiche technique (PDF)</label>
               @if (ficheFile) {
                 <div class="flex items-center gap-3">
                   <span class="inline-flex items-center gap-1 text-sm text-gray-700">
@@ -173,7 +204,7 @@
                 <label class="flex flex-col items-center justify-center gap-1 p-4 rounded-lg border-2 border-dashed border-gray-200 cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors">
                   <lucide-icon name="UploadCloud" [size]="22" class="text-gray-400"></lucide-icon>
                   <span class="text-xs text-gray-500">PDF — {{ PARAMS.tailleMaxFicheMo }} Mo max</span>
-                  <input type="file" accept="application/pdf" class="hidden" (change)="onFicheSelected($event)">
+                  <input id="produit-fiche" type="file" accept="application/pdf" class="hidden" (change)="onFicheSelected($event)">
                 </label>
                 @if (ficheAEnlever) {
                   <button type="button" (click)="annulerSuppressionFiche()" class="text-xs text-gray-500 hover:underline mt-1">Annuler la suppression</button>
@@ -183,8 +214,8 @@
           </div>
 
           <div class="mt-4">
-            <label class="block text-sm font-medium text-gray-600 mb-1">Remarque</label>
-            <textarea formControlName="remarque" rows="2"
+            <label for="produit-remarque" class="block text-sm font-medium text-gray-600 mb-1">Remarque</label>
+            <textarea id="produit-remarque" formControlName="remarque" rows="2"
               class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30"></textarea>
           </div>
         </div>
