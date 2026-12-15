@@ -58,6 +58,7 @@ export const ROUTES = {
   alertesTerrain: '/admin/exploitation-v2/terrain/alertes',
   sanctions: '/admin/rh/developpement-rh/sanctions',
   evaluations: '/admin/rh/developpement-rh/evaluations',
+  grillesEvaluation: '/admin/rh/developpement-rh/evaluations/grilles',
   formations: '/admin/rh/developpement-rh/formations',
   besoinsFormation: '/admin/rh/developpement-rh/formations/besoins',
   sessionsFormation: '/admin/rh/developpement-rh/formations/sessions',

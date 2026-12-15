@@ -35,6 +35,8 @@ import { createFormation } from '../fn/developpement-rh/create-formation';
 import { CreateFormation$Params } from '../fn/developpement-rh/create-formation';
 import { createSanction } from '../fn/developpement-rh/create-sanction';
 import { CreateSanction$Params } from '../fn/developpement-rh/create-sanction';
+import { creerGrilleEvaluation } from '../fn/developpement-rh/creer-grille-evaluation';
+import { CreerGrilleEvaluation$Params } from '../fn/developpement-rh/creer-grille-evaluation';
 import { deleteBesoinFormation } from '../fn/developpement-rh/delete-besoin-formation';
 import { DeleteBesoinFormation$Params } from '../fn/developpement-rh/delete-besoin-formation';
 import { deleteEvaluation } from '../fn/developpement-rh/delete-evaluation';
@@ -45,6 +47,8 @@ import { deleteSanction } from '../fn/developpement-rh/delete-sanction';
 import { DeleteSanction$Params } from '../fn/developpement-rh/delete-sanction';
 import { deleteSessionFormation } from '../fn/developpement-rh/delete-session-formation';
 import { DeleteSessionFormation$Params } from '../fn/developpement-rh/delete-session-formation';
+import { desactiverGrilleEvaluation } from '../fn/developpement-rh/desactiver-grille-evaluation';
+import { DesactiverGrilleEvaluation$Params } from '../fn/developpement-rh/desactiver-grille-evaluation';
 import { EvaluationFormationDto } from '../models/evaluation-formation-dto';
 import { EvaluationPeriodiqueDto } from '../models/evaluation-periodique-dto';
 import { evaluerManagerEvaluation } from '../fn/developpement-rh/evaluer-manager-evaluation';
@@ -60,8 +64,13 @@ import { getByIdFormation } from '../fn/developpement-rh/get-by-id-formation';
 import { GetByIdFormation$Params } from '../fn/developpement-rh/get-by-id-formation';
 import { getByIdSanction } from '../fn/developpement-rh/get-by-id-sanction';
 import { GetByIdSanction$Params } from '../fn/developpement-rh/get-by-id-sanction';
+import { GrilleEvaluationDto } from '../models/grille-evaluation-dto';
 import { historiqueSanction } from '../fn/developpement-rh/historique-sanction';
 import { HistoriqueSanction$Params } from '../fn/developpement-rh/historique-sanction';
+import { lireGrilleEvaluation } from '../fn/developpement-rh/lire-grille-evaluation';
+import { LireGrilleEvaluation$Params } from '../fn/developpement-rh/lire-grille-evaluation';
+import { listerGrillesEvaluation } from '../fn/developpement-rh/lister-grilles-evaluation';
+import { ListerGrillesEvaluation$Params } from '../fn/developpement-rh/lister-grilles-evaluation';
 import { listEvaluationsFormation } from '../fn/developpement-rh/list-evaluations-formation';
 import { ListEvaluationsFormation$Params } from '../fn/developpement-rh/list-evaluations-formation';
 import { listParticipantsFormation } from '../fn/developpement-rh/list-participants-formation';
@@ -72,7 +81,12 @@ import { marquerCompleteeFormation } from '../fn/developpement-rh/marquer-comple
 import { MarquerCompleteeFormation$Params } from '../fn/developpement-rh/marquer-completee-formation';
 import { marquerPresenceFormation } from '../fn/developpement-rh/marquer-presence-formation';
 import { MarquerPresenceFormation$Params } from '../fn/developpement-rh/marquer-presence-formation';
+import { modifierGrilleEvaluation } from '../fn/developpement-rh/modifier-grille-evaluation';
+import { ModifierGrilleEvaluation$Params } from '../fn/developpement-rh/modifier-grille-evaluation';
+import { PageResponseGrilleEvaluationDto } from '../models/page-response-grille-evaluation-dto';
 import { ParticipationFormationDto } from '../models/participation-formation-dto';
+import { reactiverGrilleEvaluation } from '../fn/developpement-rh/reactiver-grille-evaluation';
+import { ReactiverGrilleEvaluation$Params } from '../fn/developpement-rh/reactiver-grille-evaluation';
 import { SanctionDto } from '../models/sanction-dto';
 import { searchBesoinFormation } from '../fn/developpement-rh/search-besoin-formation';
 import { SearchBesoinFormation$Params } from '../fn/developpement-rh/search-besoin-formation';
@@ -149,6 +163,156 @@ export class DeveloppementRhService extends BaseService {
   createEvaluation(params: CreateEvaluation$Params, context?: HttpContext): Observable<EvaluationPeriodiqueDto> {
     return this.createEvaluation$Response(params, context).pipe(
       map((r: StrictHttpResponse<EvaluationPeriodiqueDto>): EvaluationPeriodiqueDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerGrillesEvaluation()` */
+  static readonly ListerGrillesEvaluationPath = '/api/developpement-rh/evaluations/grilles';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerGrillesEvaluation()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerGrillesEvaluation$Response(params?: ListerGrillesEvaluation$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponseGrilleEvaluationDto>> {
+    return listerGrillesEvaluation(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerGrillesEvaluation$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerGrillesEvaluation(params?: ListerGrillesEvaluation$Params, context?: HttpContext): Observable<PageResponseGrilleEvaluationDto> {
+    return this.listerGrillesEvaluation$Response(params, context).pipe(
+      map((r: StrictHttpResponse<PageResponseGrilleEvaluationDto>): PageResponseGrilleEvaluationDto => r.body)
+    );
+  }
+
+  /** Path part for operation `creerGrilleEvaluation()` */
+  static readonly CreerGrilleEvaluationPath = '/api/developpement-rh/evaluations/grilles';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `creerGrilleEvaluation()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerGrilleEvaluation$Response(params: CreerGrilleEvaluation$Params, context?: HttpContext): Observable<StrictHttpResponse<GrilleEvaluationDto>> {
+    return creerGrilleEvaluation(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `creerGrilleEvaluation$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerGrilleEvaluation(params: CreerGrilleEvaluation$Params, context?: HttpContext): Observable<GrilleEvaluationDto> {
+    return this.creerGrilleEvaluation$Response(params, context).pipe(
+      map((r: StrictHttpResponse<GrilleEvaluationDto>): GrilleEvaluationDto => r.body)
+    );
+  }
+
+  /** Path part for operation `lireGrilleEvaluation()` */
+  static readonly LireGrilleEvaluationPath = '/api/developpement-rh/evaluations/grilles/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireGrilleEvaluation()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireGrilleEvaluation$Response(params: LireGrilleEvaluation$Params, context?: HttpContext): Observable<StrictHttpResponse<GrilleEvaluationDto>> {
+    return lireGrilleEvaluation(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireGrilleEvaluation$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireGrilleEvaluation(params: LireGrilleEvaluation$Params, context?: HttpContext): Observable<GrilleEvaluationDto> {
+    return this.lireGrilleEvaluation$Response(params, context).pipe(
+      map((r: StrictHttpResponse<GrilleEvaluationDto>): GrilleEvaluationDto => r.body)
+    );
+  }
+
+  /** Path part for operation `modifierGrilleEvaluation()` */
+  static readonly ModifierGrilleEvaluationPath = '/api/developpement-rh/evaluations/grilles/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `modifierGrilleEvaluation()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierGrilleEvaluation$Response(params: ModifierGrilleEvaluation$Params, context?: HttpContext): Observable<StrictHttpResponse<GrilleEvaluationDto>> {
+    return modifierGrilleEvaluation(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `modifierGrilleEvaluation$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierGrilleEvaluation(params: ModifierGrilleEvaluation$Params, context?: HttpContext): Observable<GrilleEvaluationDto> {
+    return this.modifierGrilleEvaluation$Response(params, context).pipe(
+      map((r: StrictHttpResponse<GrilleEvaluationDto>): GrilleEvaluationDto => r.body)
+    );
+  }
+
+  /** Path part for operation `desactiverGrilleEvaluation()` */
+  static readonly DesactiverGrilleEvaluationPath = '/api/developpement-rh/evaluations/grilles/{id}/desactiver';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `desactiverGrilleEvaluation()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  desactiverGrilleEvaluation$Response(params: DesactiverGrilleEvaluation$Params, context?: HttpContext): Observable<StrictHttpResponse<GrilleEvaluationDto>> {
+    return desactiverGrilleEvaluation(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `desactiverGrilleEvaluation$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  desactiverGrilleEvaluation(params: DesactiverGrilleEvaluation$Params, context?: HttpContext): Observable<GrilleEvaluationDto> {
+    return this.desactiverGrilleEvaluation$Response(params, context).pipe(
+      map((r: StrictHttpResponse<GrilleEvaluationDto>): GrilleEvaluationDto => r.body)
+    );
+  }
+
+  /** Path part for operation `reactiverGrilleEvaluation()` */
+  static readonly ReactiverGrilleEvaluationPath = '/api/developpement-rh/evaluations/grilles/{id}/reactiver';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `reactiverGrilleEvaluation()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactiverGrilleEvaluation$Response(params: ReactiverGrilleEvaluation$Params, context?: HttpContext): Observable<StrictHttpResponse<GrilleEvaluationDto>> {
+    return reactiverGrilleEvaluation(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `reactiverGrilleEvaluation$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactiverGrilleEvaluation(params: ReactiverGrilleEvaluation$Params, context?: HttpContext): Observable<GrilleEvaluationDto> {
+    return this.reactiverGrilleEvaluation$Response(params, context).pipe(
+      map((r: StrictHttpResponse<GrilleEvaluationDto>): GrilleEvaluationDto => r.body)
     );
   }
 
