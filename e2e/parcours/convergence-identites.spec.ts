@@ -70,7 +70,7 @@ test('un besoin de formation affiche le département et n\'envoie que la fiche',
   await expect(ecran(page).getByTestId('besoin-departement')).toHaveText('Exploitation');
   await ecran(page).getByTestId('besoin-competence').fill('Utilisation de l\'autolaveuse');
 
-  const reponse = await soumettre(page, 'besoin-enregistrer', '/api/developpement-rh/besoins-formation', 'POST');
+  const reponse = await soumettre(page, 'besoin-enregistrer', '/api/developpement-rh/formations/besoins', 'POST');
   expect(reponse.ok()).toBe(true);
   const envoye = corpsEnvoye(reponse);
   expect(envoye['employeId']).toBe('e2e-dossier-agent-2');
