@@ -49,7 +49,7 @@ E2E_JOURNAL_SERVEURS=1 npm run e2e            # affiche aussi la sortie du backe
 
 **Écart avec la demande initiale** : le front n'est pas servi par `ng serve` mais par un build statique, faute de mémoire (voir ci-dessus) ; `ng serve` reste possible (`npm run e2e:serve`) et il est réutilisé s'il tourne. Le backend, lui, est toujours démarré neuf, pour que son jeu de départ corresponde à la base remise à zéro.
 
-Le profil `e2e` crée le jeu de départ par Mongock (ChangeUnits `9101`, `9102`, `9103` (1d) et `9104` (1d-2), `@Profile("e2e")`, sur le modèle du profil `demo`) :
+Le profil `e2e` crée le jeu de départ par Mongock (ChangeUnits `9101`, `9102`, `9103` (1d), `9104` (1d-2) et `9105` (1e), `@Profile("e2e")`, sur le modèle du profil `demo`) :
 
 | Donnée | Valeur |
 |---|---|
@@ -68,6 +68,9 @@ Le profil `e2e` crée le jeu de départ par Mongock (ChangeUnits `9101`, `9102`,
 | Alerte escaladée (1d) | `e2e-alerte-direction` : absence d'Aminata Fall, niveau Direction générale, destinataire la Directrice |
 | Cas de rapprochement (1d) | comptes à relier `ancien.compta@`, `fatou.ba@`, `chef.equipe@` (reliés par la migration), `sans.fiche@`, `khady.faye@` (critères contradictoires), `m.sow@` (plusieurs fiches) ; doublons « même téléphone » (Ndiaye, `E2E-T01`/`T02`) et « même nom et date de naissance » (Kane, `E2E-D01`/`D02`) ; deux anciennes fiches legacy sans lien sûr (rapprochement faible, orpheline). Le seed rejoue les migrations 0031, 0032 et 0034 |
 | Articles (un par parcours) et stock initial | `E2E-ENTREE` 0, `E2E-SORTIE` 50, `E2E-ABANDON` 0, `E2E-ANNULATION` 30, `E2E-INVENTAIRE` 20 |
+| Prestataire catalogue (1e) | `articles@e2e.pointic.test` / `E2E_STOCK_PASSWORD` : compte **EXTERNE** (date de fin dans un an), profil `E2E-ARTICLES-CHIMIE-PHYTO` (SAISIE sur `productionChimie.matieresPremieres` et `terrain.phytosanitaire`) |
+| Référentiel article (1e) | articles libres `E2E-ART-MAT` « Autolaveuse 50 L » (MATERIEL), `E2E-ART-MP` « Tensioactif essai » (MP, KG), `E2E-ART-PHY` « Désherbant essai » (consommable, L) ; magasins `MAG-CENTRAL` et `MAG-ATELIER` (0046) |
+| Cas du catalogue (1e) | ouverts par les migrations rejouées : reclassement proposé de `E2E-BIDON` « Bidon 20 L vide » (consommables → emballages) ; unités `E2E-MONO-1`/`E2E-MONO-2` « Monobrosse essai » sans article (un groupe ; `E2E-MAT-1` en forme un second) ; produit phyto « Herbicide repris » (`E2E-HOM-1`) → article `PHY-E2E-HOM-1` en L, unité à confirmer |
 
 Le front d'essai est servi sur `127.0.0.1:4300`, déjà autorisé par le CORS du backend (motif `http://127.0.0.1:*`) : aucune origine n'a été ajoutée. Il appelle l'API sur **`127.0.0.1:8089`** (et non `localhost`) : depuis 1g, le cookie de rafraîchissement est `SameSite=Strict` et n'est envoyé qu'entre front et API du même site ; avec `localhost`, chaque rechargement perdait la session.
 
@@ -99,6 +102,10 @@ Le dev (backend 8080, front 4200, base `cleanic`) peut tourner en même temps, s
 | `convergence-identites.spec.ts` | compte de la chargée de formation : sanction, besoin de formation, évaluation complète (auto-évaluation, manager, validation), formation interne, inscription d'un participant, validation du bulletin, supérieur d'une fiche ; changement de statut d'une sanction (PUT `/statut`) et historique disciplinaire (`/historique/{employeId}`) ; chaque requête n'envoie que l'id de la fiche, l'identité revient recopiée par le serveur ; évaluatrice et validatrice = fiche du compte connecté (1d-2) |
 | `convergence-qualite-materiel.spec.ts` | compte de la technicienne qualité : contrôle qualité chimie sans contrôleur choisi (contrôleuse = fiche du compte, « Awa Fall » recopiée et affichée sur la fiche du contrôle) ; maintenance programmée avec technicien choisi par recherche (`technicienEmployeId` seul envoyé, `technicienNom` recopié par le serveur) (1d-2) |
 | `alerte-escaladee.spec.ts` | la Directrice traite l'alerte escaladée jusqu'à elle, avec un commentaire (dette de 1g, CDC §6.4) (1d) |
+| `referentiel-article.spec.ts` | Stock : article MATERIEL créé durable (durée de vie exigée), retrouvé par le filtre de famille, désactivé (motif) puis réactivé, aucun « Supprimer » ; `E2E-SORTIE` en stock refusé (409 `ARTICLE_UTILISE`, message affiché). Prestataire : fiche matière première et produit phyto créés depuis un article (code, nom et unité non envoyés, recopiés par le serveur) (1e) |
+| `magasins.spec.ts` | magasins de départ listés ; stock déporté : enregistrement impossible sans site, puis créé ; code déjà pris refusé (409, message) ; désactivation motivée, visible avec « magasins désactivés », réactivation (1e) |
+| `materiel-article.spec.ts` | technicienne qualité : unité refusée sans article, puis créée depuis `E2E-ART-MAT` ; réformée (motif) : hors de la liste par défaut, retrouvée par le filtre « Réformé », remise au parc ; unité reprise sans article (`E2E-MAT-1`) signalée à la modification (1e) |
+| `cas-a-trancher-articles.spec.ts` | Stock : reclassement du bidon appliqué (famille Emballages dans le catalogue) ; unité du phyto repris corrigée en KG (IGNORER absent), listée dans « Traités » ; groupe « Monobrosse essai » : article créé (CREER, IGNORER absent) (1e) |
 
 Chaque écran parcouru est aussi capturé en **360 px de large** (Android d'entrée de gamme, CDC §14) dans `e2e-resultats/captures-360/`.
 

@@ -30,6 +30,11 @@ export const COMPTES = {
    * SAISIE sur le contrôle qualité chimie et le matériel Terrain, LECTURE sur les lots.
    */
   qualite: { email: 'qualite@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
+  /**
+   * Prestataire catalogue (1e, `E2eArticlesSeed`) : compte EXTERNE, SAISIE sur les matières premières
+   * chimie et le phyto Terrain (fiche MP et produit phyto créés depuis un article).
+   */
+  articles: { email: 'articles@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
 } as const;
 
 /** URL du backend d'essai (profil e2e), pour les appels d'API directs d'un parcours. */
@@ -64,6 +69,13 @@ export const ROUTES = {
   bulletins: '/admin/rh/paie/historique',
   controlesChimie: '/admin/exploitation-v2/production-chimie/controles',
   maintenanceMateriel: '/admin/exploitation-v2/terrain/materiel/maintenance',
+  materiel: '/admin/exploitation-v2/terrain/materiel',
+  nouveauMateriel: '/admin/exploitation-v2/terrain/materiel/nouveau',
+  produitsPhyto: '/admin/exploitation-v2/terrain/phytosanitaire/produits',
+  nouvelleMatiere: '/admin/exploitation-v2/production-chimie/matieres-premieres/nouvelle',
+  nouveauProduit: '/admin/stock-v2/stocks-approvisionnement/produits/nouveau',
+  magasins: '/admin/stock-v2/stocks-approvisionnement/magasins',
+  casATrancherArticles: '/admin/stock-v2/stocks-approvisionnement/cas-a-trancher',
 };
 
 /**
@@ -187,4 +199,26 @@ export async function compteurPieces(type: string): Promise<number> {
   } finally {
     await client.close();
   }
+}
+
+/**
+ * Choisit un article dans un `app-selecteur-article` (1e) repéré par son `testId` : frappe la
+ * recherche jusqu'à voir le résultat qui porte `code` (sans pause fixe), puis le sélectionne.
+ */
+export async function choisirArticle(conteneur: Locator, testId: string, recherche: string, code: string): Promise<void> {
+  const champ = conteneur.getByTestId(`${testId}-recherche`);
+  const resultat = conteneur.getByTestId(`${testId}-resultat`).filter({ hasText: code }).first();
+  await expect(async () => {
+    await champ.fill('');
+    await champ.pressSequentially(recherche);
+    await expect(resultat).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+  await resultat.dispatchEvent('mousedown');
+}
+
+/** Boîte « Désactiver » (motif ≥ 10 caractères) : saisit le motif et confirme. */
+export async function desactiverAvecMotif(page: Page, motif: string): Promise<void> {
+  await page.getByTestId('desactivation-motif').fill(motif);
+  await page.getByTestId('desactivation-confirmer').click();
+  await expect(page.getByTestId('desactivation-confirmer')).toBeHidden();
 }
