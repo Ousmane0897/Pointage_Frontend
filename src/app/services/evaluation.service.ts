@@ -60,11 +60,8 @@ export class EvaluationService {
     );
   }
 
-  supprimerGrille(id: string): Observable<void> {
-    return this.http.delete<void>(
-      `${this.baseUrl}/developpement-rh/evaluations/grilles/${id}`,
-    );
-  }
+  // Pas de suppression : désactivation motivée et réactivation par le client généré
+  // (DeveloppementRhService.desactiverGrilleEvaluation / reactiverGrilleEvaluation).
 
   // ─── Évaluations périodiques ────────────────────────────────────
 
