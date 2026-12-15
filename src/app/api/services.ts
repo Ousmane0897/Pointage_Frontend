@@ -13,4 +13,5 @@ export { JournalAccesService } from './services/journal-acces.service';
 export { ProfilsService } from './services/profils.service';
 export { ProductionChimieService } from './services/production-chimie.service';
 export { ReferentielsService } from './services/referentiels.service';
+export { StockService } from './services/stock.service';
 export { TerrainService } from './services/terrain.service';

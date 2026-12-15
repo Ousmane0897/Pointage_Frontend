@@ -11,15 +11,26 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { ArticleReferenceDto } from '../models/article-reference-dto';
 import { IdentiteEmployeDto } from '../models/identite-employe-dto';
+import { lireArticleReferentiel } from '../fn/referentiels/lire-article-referentiel';
+import { LireArticleReferentiel$Params } from '../fn/referentiels/lire-article-referentiel';
 import { lireEmployeReferentiel } from '../fn/referentiels/lire-employe-referentiel';
 import { LireEmployeReferentiel$Params } from '../fn/referentiels/lire-employe-referentiel';
+import { lireMagasinReferentiel } from '../fn/referentiels/lire-magasin-referentiel';
+import { LireMagasinReferentiel$Params } from '../fn/referentiels/lire-magasin-referentiel';
 import { lireSiteReferentiel } from '../fn/referentiels/lire-site-referentiel';
 import { LireSiteReferentiel$Params } from '../fn/referentiels/lire-site-referentiel';
+import { MagasinDto } from '../models/magasin-dto';
+import { PageResponseArticleReferenceDto } from '../models/page-response-article-reference-dto';
 import { PageResponseIdentiteEmployeDto } from '../models/page-response-identite-employe-dto';
 import { PageResponseSiteReferenceDto } from '../models/page-response-site-reference-dto';
+import { rechercherArticlesReferentiel } from '../fn/referentiels/rechercher-articles-referentiel';
+import { RechercherArticlesReferentiel$Params } from '../fn/referentiels/rechercher-articles-referentiel';
 import { rechercherEmployesReferentiel } from '../fn/referentiels/rechercher-employes-referentiel';
 import { RechercherEmployesReferentiel$Params } from '../fn/referentiels/rechercher-employes-referentiel';
+import { rechercherMagasinsReferentiel } from '../fn/referentiels/rechercher-magasins-referentiel';
+import { RechercherMagasinsReferentiel$Params } from '../fn/referentiels/rechercher-magasins-referentiel';
 import { rechercherSitesReferentiel } from '../fn/referentiels/rechercher-sites-referentiel';
 import { RechercherSitesReferentiel$Params } from '../fn/referentiels/rechercher-sites-referentiel';
 import { SiteReferenceDto } from '../models/site-reference-dto';
@@ -28,6 +39,56 @@ import { SiteReferenceDto } from '../models/site-reference-dto';
 export class ReferentielsService extends BaseService {
   constructor(config: ApiConfiguration, http: HttpClient) {
     super(config, http);
+  }
+
+  /** Path part for operation `rechercherArticlesReferentiel()` */
+  static readonly RechercherArticlesReferentielPath = '/api/referentiels/articles';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `rechercherArticlesReferentiel()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  rechercherArticlesReferentiel$Response(params?: RechercherArticlesReferentiel$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponseArticleReferenceDto>> {
+    return rechercherArticlesReferentiel(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `rechercherArticlesReferentiel$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  rechercherArticlesReferentiel(params?: RechercherArticlesReferentiel$Params, context?: HttpContext): Observable<PageResponseArticleReferenceDto> {
+    return this.rechercherArticlesReferentiel$Response(params, context).pipe(
+      map((r: StrictHttpResponse<PageResponseArticleReferenceDto>): PageResponseArticleReferenceDto => r.body)
+    );
+  }
+
+  /** Path part for operation `lireArticleReferentiel()` */
+  static readonly LireArticleReferentielPath = '/api/referentiels/articles/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireArticleReferentiel()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireArticleReferentiel$Response(params: LireArticleReferentiel$Params, context?: HttpContext): Observable<StrictHttpResponse<ArticleReferenceDto>> {
+    return lireArticleReferentiel(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireArticleReferentiel$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireArticleReferentiel(params: LireArticleReferentiel$Params, context?: HttpContext): Observable<ArticleReferenceDto> {
+    return this.lireArticleReferentiel$Response(params, context).pipe(
+      map((r: StrictHttpResponse<ArticleReferenceDto>): ArticleReferenceDto => r.body)
+    );
   }
 
   /** Path part for operation `rechercherEmployesReferentiel()` */
@@ -77,6 +138,56 @@ export class ReferentielsService extends BaseService {
   lireEmployeReferentiel(params: LireEmployeReferentiel$Params, context?: HttpContext): Observable<IdentiteEmployeDto> {
     return this.lireEmployeReferentiel$Response(params, context).pipe(
       map((r: StrictHttpResponse<IdentiteEmployeDto>): IdentiteEmployeDto => r.body)
+    );
+  }
+
+  /** Path part for operation `rechercherMagasinsReferentiel()` */
+  static readonly RechercherMagasinsReferentielPath = '/api/referentiels/magasins';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `rechercherMagasinsReferentiel()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  rechercherMagasinsReferentiel$Response(params?: RechercherMagasinsReferentiel$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<MagasinDto>>> {
+    return rechercherMagasinsReferentiel(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `rechercherMagasinsReferentiel$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  rechercherMagasinsReferentiel(params?: RechercherMagasinsReferentiel$Params, context?: HttpContext): Observable<Array<MagasinDto>> {
+    return this.rechercherMagasinsReferentiel$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<MagasinDto>>): Array<MagasinDto> => r.body)
+    );
+  }
+
+  /** Path part for operation `lireMagasinReferentiel()` */
+  static readonly LireMagasinReferentielPath = '/api/referentiels/magasins/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireMagasinReferentiel()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireMagasinReferentiel$Response(params: LireMagasinReferentiel$Params, context?: HttpContext): Observable<StrictHttpResponse<MagasinDto>> {
+    return lireMagasinReferentiel(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireMagasinReferentiel$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireMagasinReferentiel(params: LireMagasinReferentiel$Params, context?: HttpContext): Observable<MagasinDto> {
+    return this.lireMagasinReferentiel$Response(params, context).pipe(
+      map((r: StrictHttpResponse<MagasinDto>): MagasinDto => r.body)
     );
   }
 

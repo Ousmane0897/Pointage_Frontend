@@ -15,7 +15,7 @@ export interface ListMateriel$Params {
   size?: number;
   q?: string;
   type?: 'AUTOLAVEUSE' | 'MONOBROSSE' | 'ASPIRATEUR' | 'NETTOYEUR_HAUTE_PRESSION' | 'TONDEUSE' | 'DEBROUSSAILLEUSE' | 'PULVERISATEUR' | 'OUTILLAGE_MANUEL' | 'EPI' | 'AUTRE';
-  statut?: 'EN_SERVICE' | 'EN_MAINTENANCE' | 'EN_PANNE' | 'HORS_SERVICE' | 'EN_TRANSIT';
+  statut?: 'EN_SERVICE' | 'EN_MAINTENANCE' | 'EN_PANNE' | 'HORS_SERVICE' | 'EN_TRANSIT' | 'REFORME';
   siteAffecteId?: string;
 }
 
