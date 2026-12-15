@@ -11,9 +11,11 @@ export type Unite = 'KG' | 'G' | 'L' | 'ML' | 'PIECE';
 
 export interface MatierePremiere {
   id?: string;
-  code: string;                  // unique
-  nom: string;
-  unite: Unite;
+  /** Article du catalogue (1e) : code, nom et unité sont lus dans l'article, jamais saisis ici. */
+  articleId?: string;
+  code: string;                  // lecture seule (article)
+  nom: string;                   // lecture seule (article)
+  unite: Unite;                  // lecture seule (unité chimie de l'article)
   seuilCritique: number;         // alerte si quantité en stock passe sous ce seuil
   fournisseur?: string;
   matiereActivePct?: number;     // concentration en actif (%, 0–100) — nombre, jamais texte
@@ -21,7 +23,8 @@ export interface MatierePremiere {
   ficheSecuriteUrl?: string;
   ficheSecuriteNom?: string;
   quantiteEnStock: number;       // dénormalisé pour affichage rapide
-  actif: boolean;
+  actif: boolean;                // lecture seule : /desactiver et /reactiver (1e)
+  motifDesactivation?: string;
   remarque?: string;
   createdAt?: string;
   updatedAt?: string;

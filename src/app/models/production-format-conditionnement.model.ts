@@ -30,7 +30,8 @@ export interface FormatConditionnement {
   typeContenant: TypeContenant;
   dimensions?: Dimensions;
   poidsVide?: number;            // en grammes
-  actif: boolean;
+  actif?: boolean;               // lecture seule : /desactiver et /reactiver (1e)
+  motifDesactivation?: string;
   createdAt?: string;
   updatedAt?: string;
 }
