@@ -42,9 +42,14 @@ export interface GrilleEvaluation {
   // Critères
   criteres: CritereEvaluation[];
 
-  // État
+  // État : changé seulement par la désactivation motivée et la réactivation (pas de suppression)
   actif: boolean;
   dateCreation?: string;
+  /** Verrou optimiste : renvoyée au PUT, 409 CONFLIT_VERSION si la grille a changé entre-temps. */
+  version?: number;
+  motifDesactivation?: string;
+  desactiveParNom?: string;
+  desactiveLe?: string;
 }
 
 export interface NoteEvaluation {

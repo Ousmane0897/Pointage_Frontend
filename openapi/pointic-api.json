@@ -2338,6 +2338,28 @@
         "required" : [ "motDePasseInitial", "type" ],
         "type" : "object"
       },
+      "CritereEvaluation" : {
+        "properties" : {
+          "categorie" : {
+            "enum" : [ "TECHNIQUE", "COMPORTEMENTAL", "OBJECTIFS" ],
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "poids" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "CritereEvaluationTerrain" : {
         "properties" : {
           "description" : {
@@ -2744,6 +2766,14 @@
           "valeurReference" : {
             "format" : "int64",
             "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "DesactivationGrilleRequest" : {
+        "properties" : {
+          "motif" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -4288,6 +4318,59 @@
           }
         },
         "required" : [ "produitNom", "tests" ],
+        "type" : "object"
+      },
+      "GrilleEvaluationDto" : {
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "criteres" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CritereEvaluation"
+            },
+            "type" : "array"
+          },
+          "dateCreation" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "departementsConcernes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "desactiveLe" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "desactiveParNom" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "motifDesactivation" : {
+            "type" : "string"
+          },
+          "postesConcernes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "titre" : {
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
         "type" : "object"
       },
       "GrilleEvaluationTerrainDto" : {
@@ -7036,6 +7119,21 @@
           "content" : {
             "items" : {
               "$ref" : "#/components/schemas/FormatConditionnementDto"
+            },
+            "type" : "array"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PageResponseGrilleEvaluationDto" : {
+        "properties" : {
+          "content" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GrilleEvaluationDto"
             },
             "type" : "array"
           },
@@ -10424,6 +10522,361 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/EvaluationPeriodiqueDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "developpement-rh" ]
+      }
+    },
+    "/api/developpement-rh/evaluations/grilles" : {
+      "get" : {
+        "operationId" : "listerGrillesEvaluation",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "actif",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseGrilleEvaluationDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "developpement-rh" ]
+      },
+      "post" : {
+        "operationId" : "creerGrilleEvaluation",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GrilleEvaluationDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GrilleEvaluationDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "developpement-rh" ]
+      }
+    },
+    "/api/developpement-rh/evaluations/grilles/{id}" : {
+      "get" : {
+        "operationId" : "lireGrilleEvaluation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GrilleEvaluationDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "developpement-rh" ]
+      },
+      "put" : {
+        "operationId" : "modifierGrilleEvaluation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GrilleEvaluationDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GrilleEvaluationDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "developpement-rh" ]
+      }
+    },
+    "/api/developpement-rh/evaluations/grilles/{id}/desactiver" : {
+      "post" : {
+        "operationId" : "desactiverGrilleEvaluation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DesactivationGrilleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GrilleEvaluationDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "developpement-rh" ]
+      }
+    },
+    "/api/developpement-rh/evaluations/grilles/{id}/reactiver" : {
+      "post" : {
+        "operationId" : "reactiverGrilleEvaluation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GrilleEvaluationDto"
                 }
               }
             },

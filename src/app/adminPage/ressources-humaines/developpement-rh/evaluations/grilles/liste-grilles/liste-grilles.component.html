@@ -5,7 +5,7 @@
       <h1 class="text-2xl font-bold text-gray-800">Grilles d'évaluation</h1>
       <p class="text-sm text-gray-500 mt-1">Gestion des grilles de critères pour les évaluations périodiques</p>
     </div>
-    <button (click)="nouvelle()"
+    <button (click)="nouvelle()" data-testid="grille-nouvelle"
       class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg shadow font-medium">
       <lucide-icon name="Plus" class="w-5 h-5"></lucide-icon>
       Nouvelle grille
@@ -16,8 +16,8 @@
   <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
     <div class="flex flex-col sm:flex-row gap-3">
       <div class="flex-1">
-        <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Recherche</label>
-        <input type="text" [(ngModel)]="q" placeholder="Titre, poste, département..."
+        <label for="grilles-recherche" class="block text-xs font-medium text-gray-600 uppercase mb-1">Recherche</label>
+        <input id="grilles-recherche" type="text" [(ngModel)]="q" placeholder="Titre ou description" data-testid="grilles-recherche"
           (keyup.enter)="rechercher()"
           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
       </div>
@@ -58,9 +58,10 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
-          <tr *ngFor="let g of grilles; trackBy: trackById" class="hover:bg-gray-50">
+          <ng-container *ngFor="let g of grilles; trackBy: trackById">
+          <tr class="hover:bg-gray-50" data-testid="grille-ligne">
             <td class="px-4 py-3">
-              <div class="font-medium text-gray-800">{{ g.titre }}</div>
+              <div class="font-medium text-gray-800" data-testid="grille-titre-ligne">{{ g.titre }}</div>
               <div *ngIf="g.description" class="text-xs text-gray-500 truncate max-w-xs">{{ g.description }}</div>
             </td>
             <td class="px-4 py-3 text-gray-700">
@@ -78,19 +79,50 @@
             <td class="px-4 py-3 text-gray-700 text-center">{{ g.criteres.length }}</td>
             <td class="px-4 py-3">
               <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-medium"
-                [ngClass]="getStatutClasses(g.actif)">
-                {{ g.actif ? 'Actif' : 'Inactif' }}
+                [ngClass]="getStatutClasses(g.actif)" data-testid="grille-statut">
+                {{ g.actif ? 'Active' : 'Désactivée' }}
               </span>
+              <div *ngIf="!g.actif && g.motifDesactivation" class="text-xs text-gray-500 mt-1 max-w-xs" data-testid="grille-motif-affiche">
+                {{ g.motifDesactivation }}<span *ngIf="g.desactiveParNom"> ({{ g.desactiveParNom }})</span>
+              </div>
             </td>
             <td class="px-4 py-3 text-right">
               <button (click)="modifier(g)" class="text-indigo-600 hover:text-indigo-800 p-1" title="Modifier">
                 <lucide-icon name="Pencil" class="w-4 h-4"></lucide-icon>
               </button>
-              <button (click)="supprimer(g)" class="text-red-600 hover:text-red-800 p-1 ml-1" title="Supprimer">
-                <lucide-icon name="Trash2" class="w-4 h-4"></lucide-icon>
+              <button *ngIf="g.actif" (click)="ouvrirDesactivation(g)" class="text-red-600 hover:text-red-800 p-1 ml-1"
+                title="Désactiver" data-testid="grille-desactiver">
+                <lucide-icon name="Power" class="w-4 h-4"></lucide-icon>
+              </button>
+              <button *ngIf="!g.actif" (click)="reactiver(g)" [disabled]="envoi" class="text-green-700 hover:text-green-900 p-1 ml-1"
+                title="Réactiver" data-testid="grille-reactiver">
+                <lucide-icon name="RotateCcw" class="w-4 h-4"></lucide-icon>
               </button>
             </td>
           </tr>
+          <tr *ngIf="enDesactivation?.id === g.id" class="bg-red-50/40" data-testid="grille-panneau-desactivation">
+            <td colspan="6" class="px-4 py-3">
+              <label for="motif-desactivation-grille" class="block text-xs font-medium text-gray-700 mb-1">
+                Motif de la désactivation (au moins {{ motifMinimum }} caractères)
+              </label>
+              <textarea id="motif-desactivation-grille" rows="2" [(ngModel)]="motif" data-testid="grille-motif"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"></textarea>
+              <p class="text-xs text-gray-500 mt-1">
+                La grille reste lisible par les évaluations qui l'utilisent ; elle n'est plus proposée pour une nouvelle évaluation.
+              </p>
+              <p *ngIf="erreur" class="text-sm text-red-700 mt-2" data-testid="grille-erreur-desactivation">{{ erreur }}</p>
+              <div class="flex justify-end gap-2 mt-2">
+                <button type="button" (click)="fermerDesactivation()"
+                  class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-white">Annuler</button>
+                <button type="button" (click)="confirmerDesactivation()" [disabled]="!motifValide || envoi"
+                  data-testid="grille-confirmer-desactivation"
+                  class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium disabled:opacity-40">
+                  Désactiver
+                </button>
+              </div>
+            </td>
+          </tr>
+          </ng-container>
         </tbody>
       </table>
     </div>

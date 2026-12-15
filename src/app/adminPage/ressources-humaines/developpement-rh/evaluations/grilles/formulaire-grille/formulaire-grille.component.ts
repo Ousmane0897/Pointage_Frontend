@@ -28,6 +28,10 @@ export class FormulaireGrilleComponent implements OnInit, OnDestroy {
   grilleId: string | null = null;
   loading = false;
   saving = false;
+  /** Version lue, renvoyée au PUT (verrou optimiste) ; état de la grille, affiché en lecture seule. */
+  private version: number | undefined;
+  actif = true;
+  erreur: string | null = null;
 
   postes: string[] = [];
   departements: string[] = [];
@@ -66,7 +70,6 @@ export class FormulaireGrilleComponent implements OnInit, OnDestroy {
       description: [''],
       postesConcernes: [[] as string[]],
       departementsConcernes: [[] as string[]],
-      actif: [true],
       criteres: this.fb.array([], [this.validateSommePoids]),
     });
   }
@@ -119,8 +122,9 @@ export class FormulaireGrilleComponent implements OnInit, OnDestroy {
           description: g.description ?? '',
           postesConcernes: g.postesConcernes ?? [],
           departementsConcernes: g.departementsConcernes ?? [],
-          actif: g.actif,
         });
+        this.version = g.version;
+        this.actif = g.actif;
         // Rebuild criteres FormArray
         this.criteres.clear();
         (g.criteres ?? []).forEach(c => this.ajouterCritere(c.code, c.libelle, c.poids, c.categorie));
@@ -195,15 +199,17 @@ export class FormulaireGrilleComponent implements OnInit, OnDestroy {
     }
 
     this.saving = true;
-    const grille: GrilleEvaluation = this.form.value;
+    this.erreur = null;
+    const grille: GrilleEvaluation = { ...this.form.value, version: this.version };
 
     const obs$ = this.isEditMode
       ? this.evaluationService.modifierGrille(this.grilleId!, grille)
       : this.evaluationService.creerGrille(grille);
 
     obs$.pipe(
-      catchError(() => {
-        this.toastr.error('Erreur lors de l\'enregistrement.', 'Erreur');
+      catchError(err => {
+        this.erreur = FormulaireGrilleComponent.messageErreur(err);
+        this.saving = false;
         return of(null);
       }),
       takeUntil(this.destroy$),
@@ -216,6 +222,20 @@ export class FormulaireGrilleComponent implements OnInit, OnDestroy {
       );
       this.router.navigate(['/admin/rh/developpement-rh/evaluations/grilles']);
     });
+  }
+
+  /** Message du serveur (règles de la grille), ou conflit de version, ou message générique. */
+  static messageErreur(err: { status?: number; error?: { error?: string; message?: string } }): string {
+    if (err?.status === 409 && err.error?.error === 'CONFLIT_VERSION') {
+      return 'Cette grille a été modifiée entre-temps par quelqu\'un d\'autre. Rechargez-la puis recommencez.';
+    }
+    if (err?.status === 400 && err.error?.message) {
+      return err.error.message;
+    }
+    if (err?.status === 0) {
+      return 'Serveur injoignable.';
+    }
+    return 'Erreur lors de l\'enregistrement.';
   }
 
   annuler(): void {
