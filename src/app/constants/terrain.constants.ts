@@ -272,6 +272,7 @@ export const LIBELLES_STATUT_MATERIEL: Record<StatutMateriel, string> = {
   EN_PANNE: 'En panne',
   HORS_SERVICE: 'Hors service',
   EN_TRANSIT: 'En transit',
+  REFORME: 'Réformé (retiré du parc)',
 };
 
 export const COULEURS_STATUT_MATERIEL: Record<
@@ -283,6 +284,7 @@ export const COULEURS_STATUT_MATERIEL: Record<
   EN_PANNE: { bg: 'bg-red-100', text: 'text-red-700', border: 'border-red-300' },
   HORS_SERVICE: { bg: 'bg-slate-100', text: 'text-slate-700', border: 'border-slate-300' },
   EN_TRANSIT: { bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-300' },
+  REFORME: { bg: 'bg-zinc-200', text: 'text-zinc-600', border: 'border-zinc-400' },
 };
 
 // Seuils d'alerte maintenance (jours avant échéance).

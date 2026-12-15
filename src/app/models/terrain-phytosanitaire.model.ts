@@ -16,7 +16,10 @@ export type CategoriePhyto =
 
 export interface ProduitPhytosanitaire {
   id?: string;
-  nomCommercial: string;
+  /** Article du catalogue (1e, famille consommables) : le nom commercial est son libellé. */
+  articleId?: string;
+  articleCode?: string;           // lecture seule
+  nomCommercial: string;          // lecture seule (libellé de l'article), jamais envoyé
   matiereActive?: string;
   categorie: CategoriePhyto;
   numeroHomologation: string;          // obligatoire — conformité réglementaire
@@ -25,9 +28,13 @@ export interface ProduitPhytosanitaire {
   delaiAvantNouvelleApplicationJours?: number;
   fournisseur?: string;
   fdsUrl?: string;                     // fiche de données sécurité (PDF)
-  actif: boolean;
+  actif: boolean;                      // lecture seule : /desactiver et /reactiver (1e)
+  motifDesactivation?: string;
   createdAt?: string;
 }
+
+/** Corps envoyé à la création ou la modification (1e) : sans nom commercial ni statut. */
+export type ProduitPhytoEnvoye = Omit<ProduitPhytosanitaire, 'nomCommercial' | 'actif' | 'motifDesactivation' | 'articleCode'>;
 
 export type StatutApplicationPhyto =
   | 'PLANIFIEE'

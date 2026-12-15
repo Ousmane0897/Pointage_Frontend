@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   ProduitPhytosanitaire,
+  ProduitPhytoEnvoye,
   ApplicationPhyto,
   FiltreApplicationPhyto,
   AlerteDelaiPhyto,
@@ -33,16 +34,12 @@ export class TerrainPhytosanitaireService {
     return this.http.get<ProduitPhytosanitaire>(`${this.baseUrl}/produits/${id}`);
   }
 
-  creerProduit(produit: ProduitPhytosanitaire): Observable<ProduitPhytosanitaire> {
+  creerProduit(produit: ProduitPhytoEnvoye): Observable<ProduitPhytosanitaire> {
     return this.http.post<ProduitPhytosanitaire>(`${this.baseUrl}/produits`, produit);
   }
 
-  modifierProduit(id: string, produit: ProduitPhytosanitaire): Observable<ProduitPhytosanitaire> {
+  modifierProduit(id: string, produit: ProduitPhytoEnvoye): Observable<ProduitPhytosanitaire> {
     return this.http.put<ProduitPhytosanitaire>(`${this.baseUrl}/produits/${id}`, produit);
-  }
-
-  supprimerProduit(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/produits/${id}`);
   }
 
   // ─── Applications ──────────────────────────────────────────────────────
