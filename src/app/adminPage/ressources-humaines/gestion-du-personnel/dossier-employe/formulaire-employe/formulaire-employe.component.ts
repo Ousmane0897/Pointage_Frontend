@@ -343,7 +343,9 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
       // Étape 3
       contacts: this.fb.group({
         telephone: ['', Validators.required],
-        email: ['', [Validators.required, Validators.email]],
+        // Facultatif (règle du 16/12), comme côté serveur ; format contrôlé quand il est rempli.
+        // Seule la création d'un compte INTERNE l'exige (400 du serveur sinon).
+        email: ['', Validators.email],
         adresse: ['', Validators.required],
         contactUrgence: this.fb.group({
           nom: [''],
@@ -837,7 +839,7 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
             },
             contacts: {
               telephone: employe.telephone,
-              email: employe.email,
+              email: employe.email ?? '',
               adresse: employe.adresse,
               contactUrgence: employe.contactUrgence ?? { nom: '', lienParente: '', telephone: '' },
             },
@@ -1261,6 +1263,10 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
       ...v.poste,
       ...v.contacts,
     };
+    // E-mail facultatif : vide → absent à la création ; en modification, chaîne vide pour effacer
+    // une adresse existante (le serveur ignore un champ nul en mise à jour).
+    const email = String(v.contacts?.email ?? '').trim();
+    employePayload.email = email || (this.isEditMode ? '' : undefined);
 
     // Défense : garantit le format "yyyy-MM-dd" (le backend parse en LocalDate)
     employePayload.dateNaissance = this.toDateInput(employePayload.dateNaissance);

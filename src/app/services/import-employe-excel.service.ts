@@ -68,7 +68,7 @@ export class ImportEmployeExcelService {
       [''],
       ['3. Formats attendus :'],
       ["   • Dates : dd/MM/yyyy (ex : 15/03/1990) ou date Excel native"],
-      ['   • Email : adresse valide (ex : prenom.nom@exemple.sn)'],
+      ['   • Email : facultatif ; s\'il est rempli, adresse valide (ex : prenom.nom@exemple.sn). Il sera demandé pour créer un compte de connexion.'],
       ["   • Nombre d'enfants / Durée période d'essai : entier positif"],
       [''],
       ['4. Valeurs acceptées (énumérations) :'],
@@ -298,9 +298,9 @@ export class ImportEmployeExcelService {
     const telephone = this.lireTexte(row, 'Téléphone *');
     if (!telephone) pousser('Téléphone *', row['Téléphone *'], 'Téléphone obligatoire.');
 
-    const email = this.lireTexte(row, 'Email *');
-    if (!email) pousser('Email *', row['Email *'], 'Email obligatoire.');
-    else if (!/^\S+@\S+\.\S+$/.test(email)) pousser('Email *', email, "Format d'email invalide.");
+    // Facultatif (règle du 16/12), comme côté serveur ; format contrôlé quand il est rempli.
+    const email = this.lireTexte(row, 'Email') || undefined;
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) pousser('Email', email, "Format d'email invalide.");
 
     const adresse = this.lireTexte(row, 'Adresse *');
     if (!adresse) pousser('Adresse *', row['Adresse *'], 'Adresse obligatoire.');
@@ -501,7 +501,7 @@ export class ImportEmployeExcelService {
    */
   private normaliserEntete(s: string): string {
     return String(s ?? '')
-      .replace(/ /g, ' ')
+      .replace(/\u00A0/g, ' ')
       .replace(/[‘’‛′]/g, "'")
       .normalize('NFD')
       .replace(/[̀-ͯ]/g, '')
