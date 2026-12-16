@@ -34,8 +34,7 @@ test('une unité se crée depuis un article matériel, puis se réforme et revie
   await page.goto(ROUTES.materiel);
   const ligne = ecran(page).locator('tr', { hasText: 'E2E-MAT-NEUF' });
   await expect(ligne).toHaveCount(1);
-  await ligne.getByTestId('materiel-reformer').click();
-  await desactiverAvecMotif(page, 'Châssis fissuré, irréparable');
+  await desactiverAvecMotif(page, 'Châssis fissuré, irréparable', ligne.getByTestId('materiel-reformer'));
   // Réformée : hors de la liste par défaut, retrouvée par le filtre REFORME (≠ Hors service)
   await expect(ligne).toHaveCount(0);
   await ecran(page).locator('#filtre-materiel-statutControl').selectOption('REFORME');

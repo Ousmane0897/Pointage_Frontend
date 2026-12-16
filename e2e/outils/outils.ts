@@ -225,11 +225,32 @@ export async function choisirArticle(conteneur: Locator, testId: string, recherc
   await resultat.dispatchEvent('mousedown');
 }
 
-/** Boîte « Désactiver » (motif ≥ 10 caractères) : saisit le motif et confirme. */
-export async function desactiverAvecMotif(page: Page, motif: string): Promise<void> {
-  await page.getByTestId('desactivation-motif').fill(motif);
-  await page.getByTestId('desactivation-confirmer').click();
-  await expect(page.getByTestId('desactivation-confirmer')).toBeHidden();
+/**
+ * Boîte « Désactiver » (motif ≥ 10 caractères), sans attente fixe :
+ *  1. clic sur `bouton` jusqu'à ce que la fenêtre soit ouverte : un clic tombé pendant que la liste
+ *     se redessine (squelette de chargement) est perdu, et sans cette vérification le parcours
+ *     attendait le champ du motif jusqu'au délai du test (instabilité du 16/12) ;
+ *  2. motif saisi puis relu dans le champ ;
+ *  3. bouton de confirmation actif (motif valide), clic, fenêtre fermée.
+ */
+export async function desactiverAvecMotif(page: Page, motif: string, bouton: Locator): Promise<void> {
+  const fenetre = page.getByRole('dialog').filter({ has: page.getByTestId('desactivation-motif') });
+  await expect(async () => {
+    if (!(await fenetre.isVisible())) await bouton.click({ timeout: 5_000 });
+    await expect(fenetre).toBeVisible({ timeout: 5_000 });
+  }).toPass({ timeout: 30_000 });
+
+  const champ = fenetre.getByTestId('desactivation-motif');
+  await expect(champ).toBeEditable();
+  await expect(async () => {
+    await champ.fill(motif);
+    await expect(champ).toHaveValue(motif, { timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+
+  const confirmer = fenetre.getByTestId('desactivation-confirmer');
+  await expect(confirmer).toBeEnabled();
+  await confirmer.click();
+  await expect(fenetre).toBeHidden();
 }
 
 /**

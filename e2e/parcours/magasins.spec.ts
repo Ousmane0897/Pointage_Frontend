@@ -57,8 +57,7 @@ test('un magasin se désactive avec un motif, puis se réactive', async ({ page 
   await expect(panneau).toBeHidden();
 
   const ligne = zone.getByTestId('magasin-ligne').filter({ hasText: 'MAG-TEMP-E2E' });
-  await ligne.getByTestId('magasin-desactiver').click();
-  await desactiverAvecMotif(page, 'Dépôt fermé à la fin du chantier');
+  await desactiverAvecMotif(page, 'Dépôt fermé à la fin du chantier', ligne.getByTestId('magasin-desactiver'));
   await expect(ligne).toHaveCount(0);
 
   await zone.getByTestId('magasins-inactifs').check();

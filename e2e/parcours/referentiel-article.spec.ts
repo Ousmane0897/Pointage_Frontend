@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 import { capture360, choisirArticle, COMPTES, desactiverAvecMotif, ecran, ROUTES, seConnecter } from '../outils/outils';
 
 /**
@@ -10,6 +10,19 @@ import { capture360, choisirArticle, COMPTES, desactiverAvecMotif, ecran, ROUTES
  * Jeu : 9102 (E2E-SORTIE, 50 en stock) et 9105 (E2E-ART-MP « Tensioactif essai », E2E-ART-PHY
  * « Désherbant essai », compte `articles@…`).
  */
+
+/**
+ * Recherche dans la liste des articles et attend sa réponse : la liste remplace son tableau par un
+ * squelette pendant chaque chargement (`@if (loading)`), un clic donné avant serait perdu.
+ */
+async function rechercherProduit(page: Page, code: string): Promise<void> {
+  await Promise.all([
+    page.waitForResponse(r => new URL(r.url()).pathname === '/api/stock/produits'
+      && new URL(r.url()).searchParams.get('q') === code && r.request().method() === 'GET'),
+    ecran(page).getByTestId('produits-recherche').fill(code),
+  ]);
+  await expect(ecran(page).getByTestId(`produit-${code}`)).toHaveCount(1);
+}
 
 test('le Stock crée un article durable, le retrouve par sa famille, le désactive puis le réactive', async ({ page }) => {
   await seConnecter(page, COMPTES.stock);
@@ -31,14 +44,13 @@ test('le Stock crée un article durable, le retrouve par sa famille, le désacti
 
   await page.goto(ROUTES.produits);
   await ecran(page).getByTestId('produits-filtre-famille').selectOption('MATERIEL');
-  await ecran(page).getByTestId('produits-recherche').fill('E2E-ART-NEUF');
+  await rechercherProduit(page, 'E2E-ART-NEUF');
   const ligne = ecran(page).getByTestId('produit-E2E-ART-NEUF');
   await expect(ligne).toHaveCount(1);
   await expect(ligne.getByTestId('produit-famille')).toContainText('Matériel');
   await expect(ligne.getByText('Supprimer')).toHaveCount(0);
 
-  await ligne.getByTestId('produit-desactiver').click();
-  await desactiverAvecMotif(page, 'Doublon saisi par erreur');
+  await desactiverAvecMotif(page, 'Doublon saisi par erreur', ligne.getByTestId('produit-desactiver'));
   // La liste ne montre que les actifs par défaut : l'article désactivé n'y est plus
   await expect(ligne).toHaveCount(0);
   await ecran(page).getByTestId('produits-actifs-seulement').click();
@@ -50,12 +62,11 @@ test('le Stock crée un article durable, le retrouve par sa famille, le désacti
 test('un article encore en stock ne se désactive pas (409 ARTICLE_UTILISE)', async ({ page }) => {
   await seConnecter(page, COMPTES.stock);
   await page.goto(ROUTES.produits);
-  await ecran(page).getByTestId('produits-recherche').fill('E2E-SORTIE');
+  await rechercherProduit(page, 'E2E-SORTIE');
   const ligne = ecran(page).getByTestId('produit-E2E-SORTIE');
-  await ligne.getByTestId('produit-desactiver').click();
   const [reponse] = await Promise.all([
-    page.waitForResponse(r => r.url().includes('/desactiver')),
-    desactiverAvecMotif(page, 'Article à retirer du catalogue'),
+    page.waitForResponse(r => r.url().includes('/desactiver') && r.request().method() === 'POST'),
+    desactiverAvecMotif(page, 'Article à retirer du catalogue', ligne.getByTestId('produit-desactiver')),
   ]);
   expect(reponse.status()).toBe(409);
   expect(await reponse.json()).toMatchObject({ error: 'ARTICLE_UTILISE' });
