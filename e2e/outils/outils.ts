@@ -87,13 +87,21 @@ export const ROUTES = {
 export async function choisirFiche(page: Page, conteneur: string, recherche: string, matricule: string): Promise<void> {
   const selecteur = ecran(page).getByTestId(conteneur);
   const champ = selecteur.getByTestId('selecteur-agent-recherche');
-  await champ.fill('');
-  await Promise.all([
-    page.waitForResponse(r => r.url().includes('/api/referentiels/employes') && r.request().method() === 'GET'
-      && r.status() === 200),
-    champ.pressSequentially(recherche),
-  ]);
   const resultat = selecteur.getByTestId('selecteur-agent-resultat').filter({ hasText: matricule });
+  // En modification, le sélecteur relit la personne déjà choisie (GET /api/referentiels/employes/{id})
+  // et réécrit son nom dans le champ quand la réponse arrive : si c'est après l'effacement, la
+  // saisie s'ajoute derrière (« Ndeye SarrNdeye »). On attend donc la recherche elle-même (`q=`),
+  // on vérifie que le champ porte bien le texte tapé, et on recommence sinon.
+  await expect(async () => {
+    await champ.fill('');
+    await Promise.all([
+      page.waitForResponse(r => r.url().includes('/api/referentiels/employes?') && r.url().includes('q=')
+        && r.request().method() === 'GET' && r.status() === 200, { timeout: 5_000 }),
+      champ.pressSequentially(recherche),
+    ]);
+    await expect(champ).toHaveValue(recherche, { timeout: 1_000 });
+    await expect(resultat).toHaveCount(1, { timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
   await resultat.dispatchEvent('mousedown');
   await expect(selecteur.getByTestId('selecteur-agent-resultat')).toHaveCount(0);
 }
@@ -222,4 +230,31 @@ export async function desactiverAvecMotif(page: Page, motif: string): Promise<vo
   await page.getByTestId('desactivation-motif').fill(motif);
   await page.getByTestId('desactivation-confirmer').click();
   await expect(page.getByTestId('desactivation-confirmer')).toBeHidden();
+}
+
+/**
+ * Parties JSON d'un envoi multipart. Chromium ne transmet pas à Playwright le contenu d'un Blob
+ * (`postData()` / `postDataBuffer()` reviennent vides) : la page note donc elle-même le texte de
+ * chaque partie Blob ajoutée à un FormData. À appeler avant la navigation (script d'initialisation).
+ */
+export async function capturerPartiesMultipart(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const fenetre = window as unknown as { __partiesMultipart: Record<string, string> };
+    fenetre.__partiesMultipart = {};
+    const ajouter = FormData.prototype.append;
+    FormData.prototype.append = function (this: FormData, nom: string, valeur: string | Blob, fichier?: string) {
+      if (valeur instanceof Blob && !(valeur instanceof File)) {
+        void valeur.text().then(texte => { fenetre.__partiesMultipart[nom] = texte; });
+      }
+      return fichier === undefined ? ajouter.call(this, nom, valeur) : ajouter.call(this, nom, valeur as Blob, fichier);
+    } as typeof FormData.prototype.append;
+  });
+}
+
+/** Objet JSON de la dernière partie multipart `nom` envoyée (voir capturerPartiesMultipart). */
+export async function partieMultipart(page: Page, nom: string): Promise<Record<string, unknown>> {
+  const texte = await page.evaluate(n =>
+    (window as unknown as { __partiesMultipart?: Record<string, string> }).__partiesMultipart?.[n], nom);
+  expect(texte, `partie multipart « ${nom} » non capturée`).toBeTruthy();
+  return JSON.parse(texte as string) as Record<string, unknown>;
 }

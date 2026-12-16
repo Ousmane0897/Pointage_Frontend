@@ -152,3 +152,5 @@ Causes fréquentes :
 - « MongoDB injoignable » : le replica set de dev ne tourne pas.
 - « Timed out waiting … from config.webServer » ou « Process from config.webServer was not able to start » : un serveur n'a pas démarré. Relancez avec `E2E_JOURNAL_SERVEURS=1 npm run e2e` pour voir sa sortie. « insufficient memory for the Java Runtime » : manque de mémoire, voir § 1.
 - Une option d'un sélecteur (site, produit) n'apparaît pas : passez par `choisirDansSelecteur`, qui retape la recherche tant que la liste n'est pas chargée.
+- Corps d'un envoi multipart (formulaire avec fichier) : `postData()` / `postDataBuffer()` reviennent vides pour la partie JSON envoyée en Blob (Chromium ne la transmet pas). Appelez `capturerPartiesMultipart(page)` avant la navigation, puis lisez la partie par `partieMultipart(page, 'nom')` ; ne jamais vérifier une absence (`not.toContain`) sur un corps qui peut être vide.
+- Assistant à étapes (fiche du Personnel) : vérifiez « Étape n sur 5 » après chaque « Suivant » ; une donnée manquante du jeu bloque l'étape sans requête, et le parcours expire sinon 60 s plus loin.
