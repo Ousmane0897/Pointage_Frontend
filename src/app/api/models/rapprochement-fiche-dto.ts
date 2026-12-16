@@ -14,7 +14,7 @@ export interface RapprochementFicheDto {
   fichesConcernees?: number;
   id?: string;
   motif?: string;
-  nature?: 'COMPTE' | 'FICHE_LEGACY' | 'DOUBLON_FICHE' | 'SITE_LIBELLE';
+  nature?: 'COMPTE' | 'FICHE_LEGACY' | 'DOUBLON_FICHE' | 'SITE_LIBELLE' | 'ARTICLE_FAMILLE' | 'ARTICLE_LEGACY' | 'ARTICLE_MP' | 'ARTICLE_PHYTO' | 'ARTICLE_MATERIEL';
   objet?: ObjetRapproche;
   objetId?: string;
   sites?: Array<SiteCandidat>;

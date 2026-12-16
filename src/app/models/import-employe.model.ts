@@ -23,7 +23,8 @@ export interface DossierEmployeImportPayload {
   dureeEssaiMois?: number;
 
   telephone: string;
-  email: string;
+  /** Facultatif (règle du 16/12) ; format contrôlé quand il est rempli. */
+  email?: string;
   adresse: string;
 
   contactUrgence: {
@@ -111,7 +112,8 @@ export const COLONNES_TEMPLATE: readonly string[] = [
   'Supérieur hiérarchique',
   "Durée période d'essai (mois)",
   'Téléphone *',
-  'Email *',
+  // Facultatif depuis le 16/12 ; un ancien modèle « Email * » est toujours lu (astérisques ignorés).
+  'Email',
   'Adresse *',
   'Contact urgence - Nom *',
   'Contact urgence - Lien de parenté *',

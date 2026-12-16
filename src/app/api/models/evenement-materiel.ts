@@ -16,5 +16,5 @@ export interface EvenementMateriel {
   siteAvantId?: string;
   technicienEmployeId?: string;
   technicienNom?: string;
-  type?: 'AFFECTATION' | 'MAINTENANCE_PROGRAMMEE' | 'PANNE' | 'REPARATION' | 'REMPLACEMENT' | 'MISE_HORS_SERVICE';
+  type?: 'AFFECTATION' | 'MAINTENANCE_PROGRAMMEE' | 'PANNE' | 'REPARATION' | 'REMPLACEMENT' | 'MISE_HORS_SERVICE' | 'REFORME' | 'RETOUR_AU_PARC';
 }

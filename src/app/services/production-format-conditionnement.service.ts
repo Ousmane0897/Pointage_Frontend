@@ -49,7 +49,4 @@ export class ProductionFormatConditionnementService {
     return this.http.put<FormatConditionnement>(`${this.baseUrl}/${id}`, format);
   }
 
-  supprimer(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
-  }
 }

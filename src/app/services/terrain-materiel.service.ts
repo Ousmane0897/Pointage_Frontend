@@ -48,9 +48,6 @@ export class TerrainMaterielService {
     return this.http.put<Materiel>(`${this.baseUrl}/${id}`, materiel);
   }
 
-  supprimer(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
-  }
 
   /** Affecter le matériel à un autre site (génère un EvenementMateriel.AFFECTATION). */
   affecterAuSite(materielId: string, siteId: string, commentaire?: string): Observable<Materiel> {

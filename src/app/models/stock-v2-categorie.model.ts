@@ -15,6 +15,8 @@ export interface CategorieStock {
   nbEnfants?: number;            // dénormalisé : nb de catégories filles (pour l'expand)
   nbProduits?: number;           // dénormalisé : nb de produits rattachés
   description?: string;
+  actif?: boolean;               // lecture seule : /desactiver et /reactiver (1e)
+  motifDesactivation?: string;
   createdAt?: string;
   updatedAt?: string;
 }

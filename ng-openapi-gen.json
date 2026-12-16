@@ -14,7 +14,8 @@
     "paie",
     "production-chimie",
     "terrain",
-    "gestion-personnel"
+    "gestion-personnel",
+    "stock"
   ],
   "ignoreUnusedModels": true,
   "removeStaleFiles": true,

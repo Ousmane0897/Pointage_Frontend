@@ -7,7 +7,6 @@
  */
 
 import { MouvementStock, TypeMouvement } from './stock-v2-mouvement.model';
-import { TypeProduit } from './stock-v2-produit.model';
 
 /** Méthode de calcul du coût unitaire d'un produit. */
 export type MethodeValorisation = 'CUMP' | 'DERNIER_PRIX' | 'FIXE';
@@ -36,7 +35,7 @@ export interface CoutProduit {
   produitId: string;
   produitCode: string;
   produitLibelle: string;
-  typeProduit: TypeProduit;
+  famille: string;               // code de famille (1e)
   categorieLibelle?: string;
   unite?: string;
   coutCourant: number;           // FCFA — coût unitaire courant (calculé ou fixe)
@@ -52,7 +51,7 @@ export interface CoutProduit {
 
 export interface FiltreCoutProduit {
   q?: string;
-  typeProduit?: TypeProduit;
+  famille?: string;
   categorieId?: string;
   methode?: MethodeValorisation;
   avecAlerte?: boolean;

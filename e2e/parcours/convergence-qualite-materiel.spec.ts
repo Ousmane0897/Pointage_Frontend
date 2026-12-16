@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COMPTES, ecran, ROUTES, seConnecter } from '../outils/outils';
+import { capturerPartiesMultipart, COMPTES, ecran, partieMultipart, ROUTES, seConnecter } from '../outils/outils';
 
 /**
  * Lot 1 / 1d-2 : contrôle qualité chimie et maintenance programmée du matériel Terrain.
@@ -16,6 +16,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('un contrôle chimie sans contrôleur choisi prend la fiche du compte connecté', async ({ page }) => {
+  await capturerPartiesMultipart(page);
   await page.goto(`${ROUTES.controlesChimie}/nouveau/e2e-lot-a-controler`);
   await expect(ecran(page).getByTestId('formulaire-controle-chimie')).toBeVisible();
   await expect(ecran(page).getByTestId('controle-chimie-enregistrer')).toBeEnabled();
@@ -26,10 +27,12 @@ test('un contrôle chimie sans contrôleur choisi prend la fiche du compte conne
     ecran(page).getByTestId('controle-chimie-enregistrer').click(),
   ]);
   expect(reponse.status()).toBe(201);
-  // Corps multipart : la partie JSON « controle » ne porte ni contrôleur ni nom
-  const envoye = reponse.request().postDataBuffer()?.toString('utf-8') ?? '';
-  expect(envoye).not.toContain('controleurId');
-  expect(envoye).not.toContain('controleurNom');
+  // Corps multipart : la partie JSON « controle » (Blob, invisible pour postData()) ne porte ni
+  // contrôleur ni nom. Lue dans la page : un corps vide ne doit pas faire passer ce contrôle.
+  const envoye = await partieMultipart(page, 'controle');
+  expect(envoye['lotId']).toBe('e2e-lot-a-controler');
+  expect(envoye).not.toHaveProperty('controleurId');
+  expect(envoye).not.toHaveProperty('controleurNom');
   const enregistre = await reponse.json() as Corps;
   expect(enregistre).toMatchObject({ controleurId: 'e2e-dossier-qualite', controleurNom: 'Awa Fall' });
 

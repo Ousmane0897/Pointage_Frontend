@@ -2,11 +2,12 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  inject,
   OnDestroy,
   OnInit,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { ToastrService } from 'ngx-toastr';
@@ -15,12 +16,12 @@ import { finalize, takeUntil } from 'rxjs/operators';
 
 import { StockV2ProduitService } from '../../../../../services/stock-v2-produit.service';
 import { StockV2CategorieService } from '../../../../../services/stock-v2-categorie.service';
-import { Produit, TypeProduit, UniteStock } from '../../../../../models/stock-v2-produit.model';
+import { NatureArticle, Produit, UniteStock } from '../../../../../models/stock-v2-produit.model';
+import { FamillesArticlesService } from '../../../../../services/familles-articles.service';
 import { CategorieStock } from '../../../../../models/stock-v2-categorie.model';
 import {
-  LIBELLES_TYPE_PRODUIT,
+  LIBELLES_NATURE,
   LIBELLES_UNITE,
-  ORDRE_TYPES_PRODUIT,
   ORDRE_UNITES,
   PARAMETRES_STOCK,
 } from '../../../../../constants/stock.constants';
@@ -53,9 +54,12 @@ export class FormulaireProduitComponent implements OnInit, OnDestroy {
   ficheNomActuel: string | null = null;
   ficheAEnlever = false;
 
-  readonly LIBELLES_TYPE_PRODUIT = LIBELLES_TYPE_PRODUIT;
   readonly LIBELLES_UNITE = LIBELLES_UNITE;
-  readonly TYPES: TypeProduit[] = ORDRE_TYPES_PRODUIT;
+  readonly LIBELLES_NATURE = LIBELLES_NATURE;
+  readonly NATURES: NatureArticle[] = ['CONSOMMABLE', 'DURABLE'];
+  readonly familles$ = inject(FamillesArticlesService).familles();
+  /** Statut affiché en modification (lecture seule : /desactiver et /reactiver, 1e). */
+  actif = true;
   readonly UNITES: UniteStock[] = ORDRE_UNITES;
   readonly PARAMS = PARAMETRES_STOCK;
 
@@ -75,20 +79,31 @@ export class FormulaireProduitComponent implements OnInit, OnDestroy {
     this.form = this.fb.group({
       code: ['', [Validators.required, Validators.maxLength(40)]],
       libelle: ['', [Validators.required, Validators.maxLength(150)]],
-      typeProduit: ['CONSOMMABLE' as TypeProduit, Validators.required],
+      famille: ['', Validators.required],
+      nature: ['CONSOMMABLE' as NatureArticle, Validators.required],
+      dureeVieMois: [null as number | null, [Validators.min(1)]],
+      stockSecurite: [null as number | null, [Validators.min(0)]],
+      suiviParLot: [false],
       categorieId: [''],
       sousCategorie: [''],
       unite: ['PIECE' as UniteStock, Validators.required],
       fournisseurPrincipal: [''],
       seuilAlerte: [0, [Validators.required, Validators.min(0)]],
       prixUnitaire: [0, [Validators.required, Validators.min(0)]],
-      actif: [true],
       remarque: [''],
     });
 
+    // Famille MATERIEL : nature DURABLE par défaut, comme le serveur (1e).
+    this.form.get('famille')!.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(famille => {
+      const nature = this.form.get('nature')!;
+      if (!nature.dirty) nature.setValue(famille === 'MATERIEL' ? 'DURABLE' : 'CONSOMMABLE');
+    });
+    // Durée de vie obligatoire pour un article DURABLE (règle serveur, 400 sinon).
+    this.form.get('nature')!.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(n => this.appliquerNature(n));
+
     this.categorieService.listerToutes()
       .pipe(takeUntil(this.destroy$))
-      .subscribe({ next: c => { this.categories = c ?? []; this.cdr.markForCheck(); }, error: () => {} });
+      .subscribe({ next: c => { this.categories = (c ?? []).filter(x => x.actif !== false); this.cdr.markForCheck(); }, error: () => undefined });
 
     this.produitId = this.route.snapshot.paramMap.get('id');
     if (this.produitId) this.charger(this.produitId);
@@ -109,22 +124,36 @@ export class FormulaireProduitComponent implements OnInit, OnDestroy {
           this.form.patchValue({
             code: p.code,
             libelle: p.libelle,
-            typeProduit: p.typeProduit,
+            famille: p.famille,
+            nature: p.nature ?? (p.famille === 'MATERIEL' ? 'DURABLE' : 'CONSOMMABLE'),
+            dureeVieMois: p.dureeVieMois ?? null,
+            stockSecurite: p.stockSecurite ?? null,
+            suiviParLot: !!p.suiviParLot,
             categorieId: p.categorieId ?? '',
             sousCategorie: p.sousCategorie ?? '',
             unite: p.unite,
             fournisseurPrincipal: p.fournisseurPrincipal ?? '',
             seuilAlerte: p.seuilAlerte,
             prixUnitaire: p.prixUnitaire,
-            actif: p.actif,
             remarque: p.remarque ?? '',
-          });
+          }, { emitEvent: false });
+          this.form.get('nature')!.markAsDirty();
+          this.appliquerNature(this.form.get('nature')!.value);
+          this.actif = p.actif;
           this.photoNomActuel = p.photoNom ?? null;
           this.ficheNomActuel = p.ficheTechniqueNom ?? null;
           this.cdr.markForCheck();
         },
         error: () => this.toastr.error('Impossible de charger le produit.'),
       });
+  }
+
+  private appliquerNature(nature: NatureArticle): void {
+    const duree = this.form.get('dureeVieMois')!;
+    duree.setValidators(nature === 'DURABLE' ? [Validators.required, Validators.min(1)] : [Validators.min(1)]);
+    if (nature !== 'DURABLE') duree.setValue(null, { emitEvent: false });
+    duree.updateValueAndValidity({ emitEvent: false });
+    this.cdr.markForCheck();
   }
 
   // ─── Photo ────────────────────────────────────────────────────────────────
@@ -194,6 +223,8 @@ export class FormulaireProduitComponent implements OnInit, OnDestroy {
     const categorie = this.categories.find(c => c.id === valeur.categorieId);
     const payload: Produit = {
       ...valeur,
+      dureeVieMois: valeur.nature === 'DURABLE' ? valeur.dureeVieMois : undefined,
+      stockSecurite: valeur.stockSecurite ?? undefined,
       categorieId: valeur.categorieId || undefined,
       categorieLibelle: categorie?.libelle,
     } as Produit;
@@ -215,15 +246,16 @@ export class FormulaireProduitComponent implements OnInit, OnDestroy {
       takeUntil(this.destroy$),
     ).subscribe({
       next: () => {
-        this.toastr.success(this.produitId ? 'Produit modifié.' : 'Produit créé.');
+        this.toastr.success(this.produitId ? 'Article modifié.' : 'Article créé.');
         this.router.navigate(['/admin/stock-v2/stocks-approvisionnement/produits']);
       },
       error: err => {
-        if (err?.status === 409) this.toastr.error('Ce code produit est déjà utilisé.');
+        if (err?.status === 409) this.toastr.error('Ce code article est déjà utilisé.');
+        else if (err?.status === 400 && err?.error?.message) this.toastr.error(err.error.message);
         else this.toastr.error("Erreur lors de l'enregistrement.");
       },
     });
   }
 
-  get f() { return this.form.controls as { [key: string]: any }; }
+  get f(): Record<string, AbstractControl> { return this.form.controls; }
 }

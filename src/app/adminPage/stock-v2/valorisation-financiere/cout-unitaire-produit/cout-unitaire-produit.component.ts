@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  inject,
   OnDestroy,
   OnInit,
 } from '@angular/core';
@@ -30,10 +31,8 @@ import {
   MethodeValorisation,
   ParametrageValorisation,
 } from '../../../../models/stock-v2-valorisation.model';
-import { TypeProduit } from '../../../../models/stock-v2-produit.model';
+import { FamillesArticlesService } from '../../../../services/familles-articles.service';
 import {
-  LIBELLES_TYPE_PRODUIT,
-  ORDRE_TYPES_PRODUIT,
   LIBELLES_UNITE,
   COULEURS_CHARTS,
   DEVISE,
@@ -85,7 +84,7 @@ export class CoutUnitaireProduitComponent implements OnInit, OnDestroy {
   totalPages = 0;
 
   qControl = new FormControl<string>('', { nonNullable: true });
-  filtreType = new FormControl<TypeProduit | ''>('', { nonNullable: true });
+  filtreFamille = new FormControl<string>('', { nonNullable: true });
   filtreMethode = new FormControl<MethodeValorisation | ''>('', { nonNullable: true });
   filtreAlerte = new FormControl<boolean>(false, { nonNullable: true });
 
@@ -99,8 +98,7 @@ export class CoutUnitaireProduitComponent implements OnInit, OnDestroy {
     scales: { y: { beginAtZero: false } },
   };
 
-  readonly LIBELLES_TYPE_PRODUIT = LIBELLES_TYPE_PRODUIT;
-  readonly TYPES = ORDRE_TYPES_PRODUIT;
+  readonly familles$ = inject(FamillesArticlesService).familles();
   readonly LIBELLES_UNITE = LIBELLES_UNITE;
   readonly LIBELLES_METHODE = LIBELLES_METHODE_VALORISATION;
   readonly COULEURS_METHODE = COULEURS_METHODE_VALORISATION;
@@ -139,7 +137,7 @@ export class CoutUnitaireProduitComponent implements OnInit, OnDestroy {
     this.loading = true;
     const filtres: FiltreCoutProduit = {
       q: this.qControl.value?.trim() || undefined,
-      typeProduit: this.filtreType.value || undefined,
+      famille: this.filtreFamille.value || undefined,
       methode: this.filtreMethode.value || undefined,
       avecAlerte: this.filtreAlerte.value || undefined,
     };

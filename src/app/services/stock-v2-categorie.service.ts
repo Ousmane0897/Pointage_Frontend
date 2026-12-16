@@ -48,7 +48,4 @@ export class StockV2CategorieService {
     return this.http.put<CategorieStock>(`${this.baseUrl}/${id}`, payload);
   }
 
-  supprimer(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
-  }
 }

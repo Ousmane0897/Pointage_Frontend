@@ -514,7 +514,8 @@ export interface DossierEmploye {
 
   // Contacts
   telephone: string;
-  email: string;
+  /** Facultatif (règle du 16/12) : obligatoire seulement pour créer un compte INTERNE (vérifié par le serveur). */
+  email?: string | null;
   adresse: string;
 
   // Urgence

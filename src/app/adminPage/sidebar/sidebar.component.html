@@ -789,6 +789,22 @@
                 <span class="flex-1 truncate">Catalogue produits</span>
               </a>
             </li>
+            <li *ngIf="hasAccess('stock.catalogue')">
+              <a routerLink="/admin/stock-v2/stocks-approvisionnement/magasins" data-testid="menu-magasins"
+                routerLinkActive="!bg-gradient-to-r !from-indigo-500/25 !to-indigo-500/5 !text-white !font-semibold"
+                class="group flex items-center gap-2 px-3 py-1.5 rounded-xl text-[0.78rem] text-slate-400 hover:bg-indigo-500/10 hover:text-white transition-all duration-200">
+                <lucide-icon name="Warehouse" class="w-3.5 h-3.5 text-sky-300"></lucide-icon>
+                <span class="flex-1 truncate">Magasins</span>
+              </a>
+            </li>
+            <li *ngIf="hasAccess('stock.catalogue')">
+              <a routerLink="/admin/stock-v2/stocks-approvisionnement/cas-a-trancher" data-testid="menu-cas-a-trancher-articles"
+                routerLinkActive="!bg-gradient-to-r !from-indigo-500/25 !to-indigo-500/5 !text-white !font-semibold"
+                class="group flex items-center gap-2 px-3 py-1.5 rounded-xl text-[0.78rem] text-slate-400 hover:bg-indigo-500/10 hover:text-white transition-all duration-200">
+                <lucide-icon name="Scale" class="w-3.5 h-3.5 text-amber-300"></lucide-icon>
+                <span class="flex-1 truncate">Cas à trancher (catalogue)</span>
+              </a>
+            </li>
             <li *ngIf="hasAccess('stock.inventaires')">
               <a routerLink="/admin/stock-v2/stocks-approvisionnement/inventaires"
                 routerLinkActive="!bg-gradient-to-r !from-indigo-500/25 !to-indigo-500/5 !text-white !font-semibold"

@@ -6,13 +6,15 @@
  * transactionnel (all-or-nothing) côté serveur.
  */
 
-import { TypeProduit, UniteStock } from './stock-v2-produit.model';
+import { NatureArticle, UniteStock } from './stock-v2-produit.model';
 
 export interface ProduitImportPayload {
   numeroLigne: number;
   code: string;
   libelle: string;
-  typeProduit: TypeProduit;
+  famille: string;               // code de famille, obligatoire (1e)
+  nature?: NatureArticle;
+  dureeVieMois?: number;
   categorieLibelle?: string;     // le backend résout/crée la catégorie par libellé
   sousCategorie?: string;
   unite: UniteStock;
@@ -84,7 +86,7 @@ export interface BackendBulkImportError {
 export const COLONNES_TEMPLATE_PRODUIT: readonly string[] = [
   'Code *',
   'Libellé *',
-  'Type *',
+  'Famille *',
   'Catégorie',
   'Sous-catégorie',
   'Unité *',

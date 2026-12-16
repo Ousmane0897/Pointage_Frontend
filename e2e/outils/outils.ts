@@ -30,6 +30,11 @@ export const COMPTES = {
    * SAISIE sur le contrôle qualité chimie et le matériel Terrain, LECTURE sur les lots.
    */
   qualite: { email: 'qualite@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
+  /**
+   * Prestataire catalogue (1e, `E2eArticlesSeed`) : compte EXTERNE, SAISIE sur les matières premières
+   * chimie et le phyto Terrain (fiche MP et produit phyto créés depuis un article).
+   */
+  articles: { email: 'articles@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
 } as const;
 
 /** URL du backend d'essai (profil e2e), pour les appels d'API directs d'un parcours. */
@@ -65,6 +70,13 @@ export const ROUTES = {
   bulletins: '/admin/rh/paie/historique',
   controlesChimie: '/admin/exploitation-v2/production-chimie/controles',
   maintenanceMateriel: '/admin/exploitation-v2/terrain/materiel/maintenance',
+  materiel: '/admin/exploitation-v2/terrain/materiel',
+  nouveauMateriel: '/admin/exploitation-v2/terrain/materiel/nouveau',
+  produitsPhyto: '/admin/exploitation-v2/terrain/phytosanitaire/produits',
+  nouvelleMatiere: '/admin/exploitation-v2/production-chimie/matieres-premieres/nouvelle',
+  nouveauProduit: '/admin/stock-v2/stocks-approvisionnement/produits/nouveau',
+  magasins: '/admin/stock-v2/stocks-approvisionnement/magasins',
+  casATrancherArticles: '/admin/stock-v2/stocks-approvisionnement/cas-a-trancher',
 };
 
 /**
@@ -75,13 +87,21 @@ export const ROUTES = {
 export async function choisirFiche(page: Page, conteneur: string, recherche: string, matricule: string): Promise<void> {
   const selecteur = ecran(page).getByTestId(conteneur);
   const champ = selecteur.getByTestId('selecteur-agent-recherche');
-  await champ.fill('');
-  await Promise.all([
-    page.waitForResponse(r => r.url().includes('/api/referentiels/employes') && r.request().method() === 'GET'
-      && r.status() === 200),
-    champ.pressSequentially(recherche),
-  ]);
   const resultat = selecteur.getByTestId('selecteur-agent-resultat').filter({ hasText: matricule });
+  // En modification, le sélecteur relit la personne déjà choisie (GET /api/referentiels/employes/{id})
+  // et réécrit son nom dans le champ quand la réponse arrive : si c'est après l'effacement, la
+  // saisie s'ajoute derrière (« Ndeye SarrNdeye »). On attend donc la recherche elle-même (`q=`),
+  // on vérifie que le champ porte bien le texte tapé, et on recommence sinon.
+  await expect(async () => {
+    await champ.fill('');
+    await Promise.all([
+      page.waitForResponse(r => r.url().includes('/api/referentiels/employes?') && r.url().includes('q=')
+        && r.request().method() === 'GET' && r.status() === 200, { timeout: 5_000 }),
+      champ.pressSequentially(recherche),
+    ]);
+    await expect(champ).toHaveValue(recherche, { timeout: 1_000 });
+    await expect(resultat).toHaveCount(1, { timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
   await resultat.dispatchEvent('mousedown');
   await expect(selecteur.getByTestId('selecteur-agent-resultat')).toHaveCount(0);
 }
@@ -188,4 +208,74 @@ export async function compteurPieces(type: string): Promise<number> {
   } finally {
     await client.close();
   }
+}
+
+/**
+ * Choisit un article dans un `app-selecteur-article` (1e) repéré par son `testId` : frappe la
+ * recherche jusqu'à voir le résultat qui porte `code` (sans pause fixe), puis le sélectionne.
+ */
+export async function choisirArticle(conteneur: Locator, testId: string, recherche: string, code: string): Promise<void> {
+  const champ = conteneur.getByTestId(`${testId}-recherche`);
+  const resultat = conteneur.getByTestId(`${testId}-resultat`).filter({ hasText: code }).first();
+  await expect(async () => {
+    await champ.fill('');
+    await champ.pressSequentially(recherche);
+    await expect(resultat).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+  await resultat.dispatchEvent('mousedown');
+}
+
+/**
+ * Boîte « Désactiver » (motif ≥ 10 caractères), sans attente fixe :
+ *  1. clic sur `bouton` jusqu'à ce que la fenêtre soit ouverte : un clic tombé pendant que la liste
+ *     se redessine (squelette de chargement) est perdu, et sans cette vérification le parcours
+ *     attendait le champ du motif jusqu'au délai du test (instabilité du 16/12) ;
+ *  2. motif saisi puis relu dans le champ ;
+ *  3. bouton de confirmation actif (motif valide), clic, fenêtre fermée.
+ */
+export async function desactiverAvecMotif(page: Page, motif: string, bouton: Locator): Promise<void> {
+  const fenetre = page.getByRole('dialog').filter({ has: page.getByTestId('desactivation-motif') });
+  await expect(async () => {
+    if (!(await fenetre.isVisible())) await bouton.click({ timeout: 5_000 });
+    await expect(fenetre).toBeVisible({ timeout: 5_000 });
+  }).toPass({ timeout: 30_000 });
+
+  const champ = fenetre.getByTestId('desactivation-motif');
+  await expect(champ).toBeEditable();
+  await expect(async () => {
+    await champ.fill(motif);
+    await expect(champ).toHaveValue(motif, { timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+
+  const confirmer = fenetre.getByTestId('desactivation-confirmer');
+  await expect(confirmer).toBeEnabled();
+  await confirmer.click();
+  await expect(fenetre).toBeHidden();
+}
+
+/**
+ * Parties JSON d'un envoi multipart. Chromium ne transmet pas à Playwright le contenu d'un Blob
+ * (`postData()` / `postDataBuffer()` reviennent vides) : la page note donc elle-même le texte de
+ * chaque partie Blob ajoutée à un FormData. À appeler avant la navigation (script d'initialisation).
+ */
+export async function capturerPartiesMultipart(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const fenetre = window as unknown as { __partiesMultipart: Record<string, string> };
+    fenetre.__partiesMultipart = {};
+    const ajouter = FormData.prototype.append;
+    FormData.prototype.append = function (this: FormData, nom: string, valeur: string | Blob, fichier?: string) {
+      if (valeur instanceof Blob && !(valeur instanceof File)) {
+        void valeur.text().then(texte => { fenetre.__partiesMultipart[nom] = texte; });
+      }
+      return fichier === undefined ? ajouter.call(this, nom, valeur) : ajouter.call(this, nom, valeur as Blob, fichier);
+    } as typeof FormData.prototype.append;
+  });
+}
+
+/** Objet JSON de la dernière partie multipart `nom` envoyée (voir capturerPartiesMultipart). */
+export async function partieMultipart(page: Page, nom: string): Promise<Record<string, unknown>> {
+  const texte = await page.evaluate(n =>
+    (window as unknown as { __partiesMultipart?: Record<string, string> }).__partiesMultipart?.[n], nom);
+  expect(texte, `partie multipart « ${nom} » non capturée`).toBeTruthy();
+  return JSON.parse(texte as string) as Record<string, unknown>;
 }

@@ -1,5 +1,7 @@
 import { expect, Page, test } from '@playwright/test';
-import { choisirFiche, COMPTES, ecran, ROUTES, seConnecter } from '../outils/outils';
+import {
+  capturerPartiesMultipart, choisirFiche, COMPTES, ecran, partieMultipart, ROUTES, seConnecter,
+} from '../outils/outils';
 
 /**
  * Lot 1 / 1d-2 : une pièce qui désigne une personne envoie l'id de sa fiche du Personnel ;
@@ -148,12 +150,16 @@ test('le bulletin se valide par sa route ; la validatrice est le compte connect�
 });
 
 test('le supérieur d\'une fiche se choisit par recherche ; son nom n\'est pas envoyé', async ({ page }) => {
+  await capturerPartiesMultipart(page);
   await page.goto(`${ROUTES.modifierEmploye}/e2e-dossier-agent-2`);
   await ecran(page).getByRole('button', { name: 'Suivant' }).click();
   await choisirFiche(page, 'employe-superieur', 'Ndeye', 'E2E-RH01');
 
-  for (let i = 0; i < 3; i++) {
+  // Chaque étape doit être franchie : une fiche incomplète bloque l'assistant (message d'étape),
+  // ce qui doit faire échouer le parcours ici, avec ce message, et non 60 s plus loin.
+  for (const etape of [3, 4, 5]) {
     await ecran(page).getByRole('button', { name: 'Suivant' }).click();
+    await expect(ecran(page).getByText(`Étape ${etape} sur 5`)).toBeVisible();
   }
   const [reponse] = await Promise.all([
     page.waitForResponse(r => r.url().includes('/api/gestion-personnel/employes/e2e-dossier-agent-2')
@@ -161,7 +167,8 @@ test('le supérieur d\'une fiche se choisit par recherche ; son nom n\'est pas e
     ecran(page).locator('button[type="submit"]').click(),
   ]);
   expect(reponse.status()).toBe(200);
-  const envoye = JSON.parse(reponse.request().postDataBuffer()?.toString('utf-8').match(/\{[\s\S]*\}/)?.[0] ?? '{}') as Corps;
+  // Corps multipart : la partie JSON « dossier » (Blob, invisible pour postData())
+  const envoye = await partieMultipart(page, 'dossier');
   expect(envoye['superieurHierarchiqueId']).toBe('e2e-dossier-formatrice');
   expect(envoye['superieurHierarchiqueNom']).toBeUndefined();
   expect(await reponse.json()).toMatchObject({ superieurHierarchiqueNom: 'Ndeye Sarr' });

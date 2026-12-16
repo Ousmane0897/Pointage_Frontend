@@ -6,7 +6,7 @@
  * regroupées ici. AUCUNE valeur ne doit être codée en dur dans les composants.
  */
 
-import { TypeProduit, UniteStock } from '../models/stock-v2-produit.model';
+import { UniteStock } from '../models/stock-v2-produit.model';
 import { TypeMouvement, MotifMouvement } from '../models/stock-v2-mouvement.model';
 import { FluxSynthese } from '../models/stock-v2-synthese.model';
 import { StatutStock } from '../models/stock-v2-etat-stock.model';
@@ -18,27 +18,52 @@ import { GranularitePlafond } from '../models/stock-v2-plafond.model';
 import { SensEcartDotation } from '../models/stock-v2-dotation.model';
 import { StatutChantier } from '../models/stock-v2-chantier.model';
 
-// ─── Types de produit ───────────────────────────────────────────────────────
+// ─── Familles d'article (lot 1 / 1e) ────────────────────────────────────────
+// La famille remplace l'ancien « type de produit ». La source est la liste de choix
+// `stock.famillesArticles` (FamillesArticlesService) ; les 6 familles du CDC §8.1
+// ci-dessous servent de repli (libellés quand seul le code est renvoyé) et de couleurs.
 
-export const LIBELLES_TYPE_PRODUIT: Record<TypeProduit, string> = {
-  PRODUIT_FINI: 'Produit fini',
-  MATIERE_PREMIERE: 'Matière première',
-  CONSOMMABLE: 'Consommable',
-  EPI: 'EPI',
+export const LISTE_FAMILLES_ARTICLES = 'stock.famillesArticles';
+
+export const LIBELLES_FAMILLE: Record<string, string> = {
+  MATIERES_PREMIERES: 'Matières premières',
+  EMBALLAGES: 'Emballages',
+  PRODUITS_FINIS: 'Produits finis',
+  CONSOMMABLES: 'Consommables',
+  EPI_TENUES: 'EPI et tenues',
   MATERIEL: 'Matériel',
 };
 
-export const COULEURS_TYPE_PRODUIT: Record<TypeProduit, { bg: string; text: string }> = {
-  PRODUIT_FINI:     { bg: 'bg-indigo-100', text: 'text-indigo-700' },
-  MATIERE_PREMIERE: { bg: 'bg-blue-100',   text: 'text-blue-700' },
-  CONSOMMABLE:      { bg: 'bg-teal-100',   text: 'text-teal-700' },
-  EPI:              { bg: 'bg-amber-100',  text: 'text-amber-700' },
-  MATERIEL:        { bg: 'bg-slate-200',  text: 'text-slate-700' },
+export const ORDRE_FAMILLES: string[] = [
+  'MATIERES_PREMIERES', 'EMBALLAGES', 'PRODUITS_FINIS', 'CONSOMMABLES', 'EPI_TENUES', 'MATERIEL',
+];
+
+const COULEURS_FAMILLE: Record<string, { bg: string; text: string }> = {
+  MATIERES_PREMIERES: { bg: 'bg-blue-100',   text: 'text-blue-700' },
+  EMBALLAGES:         { bg: 'bg-cyan-100',   text: 'text-cyan-700' },
+  PRODUITS_FINIS:     { bg: 'bg-indigo-100', text: 'text-indigo-700' },
+  CONSOMMABLES:       { bg: 'bg-teal-100',   text: 'text-teal-700' },
+  EPI_TENUES:         { bg: 'bg-amber-100',  text: 'text-amber-700' },
+  MATERIEL:           { bg: 'bg-slate-200',  text: 'text-slate-700' },
 };
 
-export const ORDRE_TYPES_PRODUIT: TypeProduit[] = [
-  'PRODUIT_FINI', 'MATIERE_PREMIERE', 'CONSOMMABLE', 'EPI', 'MATERIEL',
-];
+/** Libellé d'une famille par son code (repli : le code lui-même, ou « — »). */
+export function libelleFamille(code: string | null | undefined): string {
+  if (!code) return '—';
+  return LIBELLES_FAMILLE[code] ?? code;
+}
+
+/** Couleurs du badge d'une famille (gris pour une famille ajoutée à la liste). */
+export function couleurFamille(code: string | null | undefined): { bg: string; text: string } {
+  return (code && COULEURS_FAMILLE[code]) || { bg: 'bg-gray-100', text: 'text-gray-700' };
+}
+
+export type NatureArticle = 'CONSOMMABLE' | 'DURABLE';
+
+export const LIBELLES_NATURE: Record<NatureArticle, string> = {
+  CONSOMMABLE: 'Consommable',
+  DURABLE: 'Durable',
+};
 
 // ─── Unités de mesure ───────────────────────────────────────────────────────
 

@@ -13,7 +13,12 @@ export type StatutFormulation = 'BROUILLON' | 'VALIDEE' | 'ARCHIVEE';
 
 export interface IngredientFormulation {
   matierePremiereId: string;
-  matierePremiereNom?: string;   // dénormalisé pour affichage rapide
+  matierePremiereNom?: string;   // copie écrite par le serveur (1e), jamais envoyée ; figée dans les versions passées
+  /** Article de la matière première, résolu par le serveur à la lecture (1e), jamais envoyé. */
+  articleId?: string;
+  articleCode?: string;
+  articleLibelle?: string;
+  articleUnite?: Unite;
   dosage?: number;               // quantité pour le lot de référence ; optionnel si qs ou ingredientComplement
   unite: Unite;
   ordre: number;

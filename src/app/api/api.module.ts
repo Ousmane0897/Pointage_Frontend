@@ -17,6 +17,7 @@ import { JournalAccesService } from './services/journal-acces.service';
 import { ProfilsService } from './services/profils.service';
 import { ProductionChimieService } from './services/production-chimie.service';
 import { ReferentielsService } from './services/referentiels.service';
+import { StockService } from './services/stock.service';
 import { TerrainService } from './services/terrain.service';
 
 /**
@@ -38,6 +39,7 @@ import { TerrainService } from './services/terrain.service';
     ProfilsService,
     ProductionChimieService,
     ReferentielsService,
+    StockService,
     TerrainService,
     ApiConfiguration
   ],

@@ -13,11 +13,24 @@ import { StrictHttpResponse } from '../strict-http-response';
 
 import { annulerOrdreFabrication } from '../fn/production-chimie/annuler-ordre-fabrication';
 import { AnnulerOrdreFabrication$Params } from '../fn/production-chimie/annuler-ordre-fabrication';
+import { ComparaisonVersions } from '../models/comparaison-versions';
+import { comparerVersionsFormulation } from '../fn/production-chimie/comparer-versions-formulation';
+import { ComparerVersionsFormulation$Params } from '../fn/production-chimie/comparer-versions-formulation';
 import { ControleQualiteDto } from '../models/controle-qualite-dto';
 import { createControleQualiteChimie } from '../fn/production-chimie/create-controle-qualite-chimie';
 import { CreateControleQualiteChimie$Params } from '../fn/production-chimie/create-controle-qualite-chimie';
 import { createOrdreFabrication } from '../fn/production-chimie/create-ordre-fabrication';
 import { CreateOrdreFabrication$Params } from '../fn/production-chimie/create-ordre-fabrication';
+import { creerFormatConditionnement } from '../fn/production-chimie/creer-format-conditionnement';
+import { CreerFormatConditionnement$Params } from '../fn/production-chimie/creer-format-conditionnement';
+import { creerFormulation } from '../fn/production-chimie/creer-formulation';
+import { CreerFormulation$Params } from '../fn/production-chimie/creer-formulation';
+import { creerMatierePremiere } from '../fn/production-chimie/creer-matiere-premiere';
+import { CreerMatierePremiere$Params } from '../fn/production-chimie/creer-matiere-premiere';
+import { desactiverFormatConditionnement } from '../fn/production-chimie/desactiver-format-conditionnement';
+import { DesactiverFormatConditionnement$Params } from '../fn/production-chimie/desactiver-format-conditionnement';
+import { desactiverMatierePremiere } from '../fn/production-chimie/desactiver-matiere-premiere';
+import { DesactiverMatierePremiere$Params } from '../fn/production-chimie/desactiver-matiere-premiere';
 import { disponibiliteForOfOrdreFabrication } from '../fn/production-chimie/disponibilite-for-of-ordre-fabrication';
 import { DisponibiliteForOfOrdreFabrication$Params } from '../fn/production-chimie/disponibilite-for-of-ordre-fabrication';
 import { DisponibiliteOf } from '../models/disponibilite-of';
@@ -25,6 +38,10 @@ import { disponibiliteOrdreFabrication } from '../fn/production-chimie/disponibi
 import { DisponibiliteOrdreFabrication$Params } from '../fn/production-chimie/disponibilite-ordre-fabrication';
 import { downloadPhotoControleQualiteChimie } from '../fn/production-chimie/download-photo-controle-qualite-chimie';
 import { DownloadPhotoControleQualiteChimie$Params } from '../fn/production-chimie/download-photo-controle-qualite-chimie';
+import { FicheFormulationDto } from '../models/fiche-formulation-dto';
+import { ficheSecuriteMatierePremiere } from '../fn/production-chimie/fiche-securite-matiere-premiere';
+import { FicheSecuriteMatierePremiere$Params } from '../fn/production-chimie/fiche-securite-matiere-premiere';
+import { FormatConditionnementDto } from '../models/format-conditionnement-dto';
 import { getByIdControleQualiteChimie } from '../fn/production-chimie/get-by-id-controle-qualite-chimie';
 import { GetByIdControleQualiteChimie$Params } from '../fn/production-chimie/get-by-id-controle-qualite-chimie';
 import { getByIdOrdreFabrication } from '../fn/production-chimie/get-by-id-ordre-fabrication';
@@ -33,13 +50,53 @@ import { kanbanOrdreFabrication } from '../fn/production-chimie/kanban-ordre-fab
 import { KanbanOrdreFabrication$Params } from '../fn/production-chimie/kanban-ordre-fabrication';
 import { lancerOrdreFabrication } from '../fn/production-chimie/lancer-ordre-fabrication';
 import { LancerOrdreFabrication$Params } from '../fn/production-chimie/lancer-ordre-fabrication';
+import { lireFormatConditionnement } from '../fn/production-chimie/lire-format-conditionnement';
+import { LireFormatConditionnement$Params } from '../fn/production-chimie/lire-format-conditionnement';
+import { lireFormulation } from '../fn/production-chimie/lire-formulation';
+import { LireFormulation$Params } from '../fn/production-chimie/lire-formulation';
+import { lireMatierePremiere } from '../fn/production-chimie/lire-matiere-premiere';
+import { LireMatierePremiere$Params } from '../fn/production-chimie/lire-matiere-premiere';
 import { listControleQualiteChimie } from '../fn/production-chimie/list-controle-qualite-chimie';
 import { ListControleQualiteChimie$Params } from '../fn/production-chimie/list-controle-qualite-chimie';
+import { listerFormatsConditionnement } from '../fn/production-chimie/lister-formats-conditionnement';
+import { ListerFormatsConditionnement$Params } from '../fn/production-chimie/lister-formats-conditionnement';
+import { listerFormatsConditionnementActifs } from '../fn/production-chimie/lister-formats-conditionnement-actifs';
+import { ListerFormatsConditionnementActifs$Params } from '../fn/production-chimie/lister-formats-conditionnement-actifs';
+import { listerFormulations } from '../fn/production-chimie/lister-formulations';
+import { ListerFormulations$Params } from '../fn/production-chimie/lister-formulations';
+import { listerFormulationsValidees } from '../fn/production-chimie/lister-formulations-validees';
+import { ListerFormulationsValidees$Params } from '../fn/production-chimie/lister-formulations-validees';
+import { listerMatieresPremieres } from '../fn/production-chimie/lister-matieres-premieres';
+import { ListerMatieresPremieres$Params } from '../fn/production-chimie/lister-matieres-premieres';
+import { listerMatieresPremieresActives } from '../fn/production-chimie/lister-matieres-premieres-actives';
+import { ListerMatieresPremieresActives$Params } from '../fn/production-chimie/lister-matieres-premieres-actives';
+import { listerMatieresPremieresSousSeuil } from '../fn/production-chimie/lister-matieres-premieres-sous-seuil';
+import { ListerMatieresPremieresSousSeuil$Params } from '../fn/production-chimie/lister-matieres-premieres-sous-seuil';
 import { listOrdreFabrication } from '../fn/production-chimie/list-ordre-fabrication';
 import { ListOrdreFabrication$Params } from '../fn/production-chimie/list-ordre-fabrication';
+import { MatierePremiereDto } from '../models/matiere-premiere-dto';
+import { modifierFormatConditionnement } from '../fn/production-chimie/modifier-format-conditionnement';
+import { ModifierFormatConditionnement$Params } from '../fn/production-chimie/modifier-format-conditionnement';
+import { modifierFormulation } from '../fn/production-chimie/modifier-formulation';
+import { ModifierFormulation$Params } from '../fn/production-chimie/modifier-formulation';
+import { modifierMatierePremiere } from '../fn/production-chimie/modifier-matiere-premiere';
+import { ModifierMatierePremiere$Params } from '../fn/production-chimie/modifier-matiere-premiere';
 import { OrdreFabricationDto } from '../models/ordre-fabrication-dto';
 import { PageResponseControleQualiteDto } from '../models/page-response-controle-qualite-dto';
+import { PageResponseFicheFormulationDto } from '../models/page-response-fiche-formulation-dto';
+import { PageResponseFormatConditionnementDto } from '../models/page-response-format-conditionnement-dto';
+import { PageResponseMatierePremiereDto } from '../models/page-response-matiere-premiere-dto';
 import { PageResponseOrdreFabricationDto } from '../models/page-response-ordre-fabrication-dto';
+import { reactiverFormatConditionnement } from '../fn/production-chimie/reactiver-format-conditionnement';
+import { ReactiverFormatConditionnement$Params } from '../fn/production-chimie/reactiver-format-conditionnement';
+import { reactiverMatierePremiere } from '../fn/production-chimie/reactiver-matiere-premiere';
+import { ReactiverMatierePremiere$Params } from '../fn/production-chimie/reactiver-matiere-premiere';
+import { restaurerVersionFormulation } from '../fn/production-chimie/restaurer-version-formulation';
+import { RestaurerVersionFormulation$Params } from '../fn/production-chimie/restaurer-version-formulation';
+import { supprimerFicheSecuriteMatierePremiere } from '../fn/production-chimie/supprimer-fiche-securite-matiere-premiere';
+import { SupprimerFicheSecuriteMatierePremiere$Params } from '../fn/production-chimie/supprimer-fiche-securite-matiere-premiere';
+import { supprimerFormulation } from '../fn/production-chimie/supprimer-formulation';
+import { SupprimerFormulation$Params } from '../fn/production-chimie/supprimer-formulation';
 import { TendanceParametre } from '../models/tendance-parametre';
 import { tendancesControleQualiteChimie } from '../fn/production-chimie/tendances-controle-qualite-chimie';
 import { TendancesControleQualiteChimie$Params } from '../fn/production-chimie/tendances-controle-qualite-chimie';
@@ -176,6 +233,381 @@ export class ProductionChimieService extends BaseService {
   tendancesControleQualiteChimie(params: TendancesControleQualiteChimie$Params, context?: HttpContext): Observable<Array<TendanceParametre>> {
     return this.tendancesControleQualiteChimie$Response(params, context).pipe(
       map((r: StrictHttpResponse<Array<TendanceParametre>>): Array<TendanceParametre> => r.body)
+    );
+  }
+
+  /** Path part for operation `listerFormatsConditionnement()` */
+  static readonly ListerFormatsConditionnementPath = '/api/production-chimie/formats-conditionnement';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerFormatsConditionnement()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerFormatsConditionnement$Response(params?: ListerFormatsConditionnement$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponseFormatConditionnementDto>> {
+    return listerFormatsConditionnement(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerFormatsConditionnement$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerFormatsConditionnement(params?: ListerFormatsConditionnement$Params, context?: HttpContext): Observable<PageResponseFormatConditionnementDto> {
+    return this.listerFormatsConditionnement$Response(params, context).pipe(
+      map((r: StrictHttpResponse<PageResponseFormatConditionnementDto>): PageResponseFormatConditionnementDto => r.body)
+    );
+  }
+
+  /** Path part for operation `creerFormatConditionnement()` */
+  static readonly CreerFormatConditionnementPath = '/api/production-chimie/formats-conditionnement';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `creerFormatConditionnement()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerFormatConditionnement$Response(params: CreerFormatConditionnement$Params, context?: HttpContext): Observable<StrictHttpResponse<FormatConditionnementDto>> {
+    return creerFormatConditionnement(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `creerFormatConditionnement$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerFormatConditionnement(params: CreerFormatConditionnement$Params, context?: HttpContext): Observable<FormatConditionnementDto> {
+    return this.creerFormatConditionnement$Response(params, context).pipe(
+      map((r: StrictHttpResponse<FormatConditionnementDto>): FormatConditionnementDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerFormatsConditionnementActifs()` */
+  static readonly ListerFormatsConditionnementActifsPath = '/api/production-chimie/formats-conditionnement/actifs';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerFormatsConditionnementActifs()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerFormatsConditionnementActifs$Response(params?: ListerFormatsConditionnementActifs$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<FormatConditionnementDto>>> {
+    return listerFormatsConditionnementActifs(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerFormatsConditionnementActifs$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerFormatsConditionnementActifs(params?: ListerFormatsConditionnementActifs$Params, context?: HttpContext): Observable<Array<FormatConditionnementDto>> {
+    return this.listerFormatsConditionnementActifs$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<FormatConditionnementDto>>): Array<FormatConditionnementDto> => r.body)
+    );
+  }
+
+  /** Path part for operation `lireFormatConditionnement()` */
+  static readonly LireFormatConditionnementPath = '/api/production-chimie/formats-conditionnement/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireFormatConditionnement()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireFormatConditionnement$Response(params: LireFormatConditionnement$Params, context?: HttpContext): Observable<StrictHttpResponse<FormatConditionnementDto>> {
+    return lireFormatConditionnement(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireFormatConditionnement$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireFormatConditionnement(params: LireFormatConditionnement$Params, context?: HttpContext): Observable<FormatConditionnementDto> {
+    return this.lireFormatConditionnement$Response(params, context).pipe(
+      map((r: StrictHttpResponse<FormatConditionnementDto>): FormatConditionnementDto => r.body)
+    );
+  }
+
+  /** Path part for operation `modifierFormatConditionnement()` */
+  static readonly ModifierFormatConditionnementPath = '/api/production-chimie/formats-conditionnement/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `modifierFormatConditionnement()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierFormatConditionnement$Response(params: ModifierFormatConditionnement$Params, context?: HttpContext): Observable<StrictHttpResponse<FormatConditionnementDto>> {
+    return modifierFormatConditionnement(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `modifierFormatConditionnement$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierFormatConditionnement(params: ModifierFormatConditionnement$Params, context?: HttpContext): Observable<FormatConditionnementDto> {
+    return this.modifierFormatConditionnement$Response(params, context).pipe(
+      map((r: StrictHttpResponse<FormatConditionnementDto>): FormatConditionnementDto => r.body)
+    );
+  }
+
+  /** Path part for operation `desactiverFormatConditionnement()` */
+  static readonly DesactiverFormatConditionnementPath = '/api/production-chimie/formats-conditionnement/{id}/desactiver';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `desactiverFormatConditionnement()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  desactiverFormatConditionnement$Response(params: DesactiverFormatConditionnement$Params, context?: HttpContext): Observable<StrictHttpResponse<FormatConditionnementDto>> {
+    return desactiverFormatConditionnement(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `desactiverFormatConditionnement$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  desactiverFormatConditionnement(params: DesactiverFormatConditionnement$Params, context?: HttpContext): Observable<FormatConditionnementDto> {
+    return this.desactiverFormatConditionnement$Response(params, context).pipe(
+      map((r: StrictHttpResponse<FormatConditionnementDto>): FormatConditionnementDto => r.body)
+    );
+  }
+
+  /** Path part for operation `reactiverFormatConditionnement()` */
+  static readonly ReactiverFormatConditionnementPath = '/api/production-chimie/formats-conditionnement/{id}/reactiver';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `reactiverFormatConditionnement()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactiverFormatConditionnement$Response(params: ReactiverFormatConditionnement$Params, context?: HttpContext): Observable<StrictHttpResponse<FormatConditionnementDto>> {
+    return reactiverFormatConditionnement(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `reactiverFormatConditionnement$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactiverFormatConditionnement(params: ReactiverFormatConditionnement$Params, context?: HttpContext): Observable<FormatConditionnementDto> {
+    return this.reactiverFormatConditionnement$Response(params, context).pipe(
+      map((r: StrictHttpResponse<FormatConditionnementDto>): FormatConditionnementDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerFormulations()` */
+  static readonly ListerFormulationsPath = '/api/production-chimie/formulations';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerFormulations()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerFormulations$Response(params?: ListerFormulations$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponseFicheFormulationDto>> {
+    return listerFormulations(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerFormulations$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerFormulations(params?: ListerFormulations$Params, context?: HttpContext): Observable<PageResponseFicheFormulationDto> {
+    return this.listerFormulations$Response(params, context).pipe(
+      map((r: StrictHttpResponse<PageResponseFicheFormulationDto>): PageResponseFicheFormulationDto => r.body)
+    );
+  }
+
+  /** Path part for operation `creerFormulation()` */
+  static readonly CreerFormulationPath = '/api/production-chimie/formulations';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `creerFormulation()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerFormulation$Response(params: CreerFormulation$Params, context?: HttpContext): Observable<StrictHttpResponse<FicheFormulationDto>> {
+    return creerFormulation(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `creerFormulation$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerFormulation(params: CreerFormulation$Params, context?: HttpContext): Observable<FicheFormulationDto> {
+    return this.creerFormulation$Response(params, context).pipe(
+      map((r: StrictHttpResponse<FicheFormulationDto>): FicheFormulationDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerFormulationsValidees()` */
+  static readonly ListerFormulationsValideesPath = '/api/production-chimie/formulations/validees';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerFormulationsValidees()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerFormulationsValidees$Response(params?: ListerFormulationsValidees$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<FicheFormulationDto>>> {
+    return listerFormulationsValidees(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerFormulationsValidees$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerFormulationsValidees(params?: ListerFormulationsValidees$Params, context?: HttpContext): Observable<Array<FicheFormulationDto>> {
+    return this.listerFormulationsValidees$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<FicheFormulationDto>>): Array<FicheFormulationDto> => r.body)
+    );
+  }
+
+  /** Path part for operation `lireFormulation()` */
+  static readonly LireFormulationPath = '/api/production-chimie/formulations/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireFormulation()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireFormulation$Response(params: LireFormulation$Params, context?: HttpContext): Observable<StrictHttpResponse<FicheFormulationDto>> {
+    return lireFormulation(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireFormulation$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireFormulation(params: LireFormulation$Params, context?: HttpContext): Observable<FicheFormulationDto> {
+    return this.lireFormulation$Response(params, context).pipe(
+      map((r: StrictHttpResponse<FicheFormulationDto>): FicheFormulationDto => r.body)
+    );
+  }
+
+  /** Path part for operation `modifierFormulation()` */
+  static readonly ModifierFormulationPath = '/api/production-chimie/formulations/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `modifierFormulation()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierFormulation$Response(params: ModifierFormulation$Params, context?: HttpContext): Observable<StrictHttpResponse<FicheFormulationDto>> {
+    return modifierFormulation(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `modifierFormulation$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierFormulation(params: ModifierFormulation$Params, context?: HttpContext): Observable<FicheFormulationDto> {
+    return this.modifierFormulation$Response(params, context).pipe(
+      map((r: StrictHttpResponse<FicheFormulationDto>): FicheFormulationDto => r.body)
+    );
+  }
+
+  /** Path part for operation `supprimerFormulation()` */
+  static readonly SupprimerFormulationPath = '/api/production-chimie/formulations/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `supprimerFormulation()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  supprimerFormulation$Response(params: SupprimerFormulation$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+    return supprimerFormulation(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `supprimerFormulation$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  supprimerFormulation(params: SupprimerFormulation$Params, context?: HttpContext): Observable<void> {
+    return this.supprimerFormulation$Response(params, context).pipe(
+      map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `comparerVersionsFormulation()` */
+  static readonly ComparerVersionsFormulationPath = '/api/production-chimie/formulations/{id}/versions/comparer';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `comparerVersionsFormulation()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  comparerVersionsFormulation$Response(params: ComparerVersionsFormulation$Params, context?: HttpContext): Observable<StrictHttpResponse<ComparaisonVersions>> {
+    return comparerVersionsFormulation(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `comparerVersionsFormulation$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  comparerVersionsFormulation(params: ComparerVersionsFormulation$Params, context?: HttpContext): Observable<ComparaisonVersions> {
+    return this.comparerVersionsFormulation$Response(params, context).pipe(
+      map((r: StrictHttpResponse<ComparaisonVersions>): ComparaisonVersions => r.body)
+    );
+  }
+
+  /** Path part for operation `restaurerVersionFormulation()` */
+  static readonly RestaurerVersionFormulationPath = '/api/production-chimie/formulations/{id}/versions/{numero}/restaurer';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `restaurerVersionFormulation()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  restaurerVersionFormulation$Response(params: RestaurerVersionFormulation$Params, context?: HttpContext): Observable<StrictHttpResponse<FicheFormulationDto>> {
+    return restaurerVersionFormulation(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `restaurerVersionFormulation$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  restaurerVersionFormulation(params: RestaurerVersionFormulation$Params, context?: HttpContext): Observable<FicheFormulationDto> {
+    return this.restaurerVersionFormulation$Response(params, context).pipe(
+      map((r: StrictHttpResponse<FicheFormulationDto>): FicheFormulationDto => r.body)
     );
   }
 
@@ -426,6 +858,256 @@ export class ProductionChimieService extends BaseService {
   terminerOrdreFabrication(params: TerminerOrdreFabrication$Params, context?: HttpContext): Observable<OrdreFabricationDto> {
     return this.terminerOrdreFabrication$Response(params, context).pipe(
       map((r: StrictHttpResponse<OrdreFabricationDto>): OrdreFabricationDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerMatieresPremieres()` */
+  static readonly ListerMatieresPremieresPath = '/api/production-chimie/stock-chimie/matieres-premieres';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerMatieresPremieres()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerMatieresPremieres$Response(params?: ListerMatieresPremieres$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponseMatierePremiereDto>> {
+    return listerMatieresPremieres(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerMatieresPremieres$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerMatieresPremieres(params?: ListerMatieresPremieres$Params, context?: HttpContext): Observable<PageResponseMatierePremiereDto> {
+    return this.listerMatieresPremieres$Response(params, context).pipe(
+      map((r: StrictHttpResponse<PageResponseMatierePremiereDto>): PageResponseMatierePremiereDto => r.body)
+    );
+  }
+
+  /** Path part for operation `creerMatierePremiere()` */
+  static readonly CreerMatierePremierePath = '/api/production-chimie/stock-chimie/matieres-premieres';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `creerMatierePremiere()` instead.
+   *
+   * This method sends `multipart/form-data` and handles request body of type `multipart/form-data`.
+   */
+  creerMatierePremiere$Response(params?: CreerMatierePremiere$Params, context?: HttpContext): Observable<StrictHttpResponse<MatierePremiereDto>> {
+    return creerMatierePremiere(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `creerMatierePremiere$Response()` instead.
+   *
+   * This method sends `multipart/form-data` and handles request body of type `multipart/form-data`.
+   */
+  creerMatierePremiere(params?: CreerMatierePremiere$Params, context?: HttpContext): Observable<MatierePremiereDto> {
+    return this.creerMatierePremiere$Response(params, context).pipe(
+      map((r: StrictHttpResponse<MatierePremiereDto>): MatierePremiereDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerMatieresPremieresActives()` */
+  static readonly ListerMatieresPremieresActivesPath = '/api/production-chimie/stock-chimie/matieres-premieres/actives';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerMatieresPremieresActives()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerMatieresPremieresActives$Response(params?: ListerMatieresPremieresActives$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<MatierePremiereDto>>> {
+    return listerMatieresPremieresActives(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerMatieresPremieresActives$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerMatieresPremieresActives(params?: ListerMatieresPremieresActives$Params, context?: HttpContext): Observable<Array<MatierePremiereDto>> {
+    return this.listerMatieresPremieresActives$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<MatierePremiereDto>>): Array<MatierePremiereDto> => r.body)
+    );
+  }
+
+  /** Path part for operation `listerMatieresPremieresSousSeuil()` */
+  static readonly ListerMatieresPremieresSousSeuilPath = '/api/production-chimie/stock-chimie/matieres-premieres/sous-seuil';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerMatieresPremieresSousSeuil()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerMatieresPremieresSousSeuil$Response(params?: ListerMatieresPremieresSousSeuil$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<MatierePremiereDto>>> {
+    return listerMatieresPremieresSousSeuil(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerMatieresPremieresSousSeuil$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerMatieresPremieresSousSeuil(params?: ListerMatieresPremieresSousSeuil$Params, context?: HttpContext): Observable<Array<MatierePremiereDto>> {
+    return this.listerMatieresPremieresSousSeuil$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<MatierePremiereDto>>): Array<MatierePremiereDto> => r.body)
+    );
+  }
+
+  /** Path part for operation `lireMatierePremiere()` */
+  static readonly LireMatierePremierePath = '/api/production-chimie/stock-chimie/matieres-premieres/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireMatierePremiere()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireMatierePremiere$Response(params: LireMatierePremiere$Params, context?: HttpContext): Observable<StrictHttpResponse<MatierePremiereDto>> {
+    return lireMatierePremiere(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireMatierePremiere$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireMatierePremiere(params: LireMatierePremiere$Params, context?: HttpContext): Observable<MatierePremiereDto> {
+    return this.lireMatierePremiere$Response(params, context).pipe(
+      map((r: StrictHttpResponse<MatierePremiereDto>): MatierePremiereDto => r.body)
+    );
+  }
+
+  /** Path part for operation `modifierMatierePremiere()` */
+  static readonly ModifierMatierePremierePath = '/api/production-chimie/stock-chimie/matieres-premieres/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `modifierMatierePremiere()` instead.
+   *
+   * This method sends `multipart/form-data` and handles request body of type `multipart/form-data`.
+   */
+  modifierMatierePremiere$Response(params: ModifierMatierePremiere$Params, context?: HttpContext): Observable<StrictHttpResponse<MatierePremiereDto>> {
+    return modifierMatierePremiere(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `modifierMatierePremiere$Response()` instead.
+   *
+   * This method sends `multipart/form-data` and handles request body of type `multipart/form-data`.
+   */
+  modifierMatierePremiere(params: ModifierMatierePremiere$Params, context?: HttpContext): Observable<MatierePremiereDto> {
+    return this.modifierMatierePremiere$Response(params, context).pipe(
+      map((r: StrictHttpResponse<MatierePremiereDto>): MatierePremiereDto => r.body)
+    );
+  }
+
+  /** Path part for operation `desactiverMatierePremiere()` */
+  static readonly DesactiverMatierePremierePath = '/api/production-chimie/stock-chimie/matieres-premieres/{id}/desactiver';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `desactiverMatierePremiere()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  desactiverMatierePremiere$Response(params: DesactiverMatierePremiere$Params, context?: HttpContext): Observable<StrictHttpResponse<MatierePremiereDto>> {
+    return desactiverMatierePremiere(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `desactiverMatierePremiere$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  desactiverMatierePremiere(params: DesactiverMatierePremiere$Params, context?: HttpContext): Observable<MatierePremiereDto> {
+    return this.desactiverMatierePremiere$Response(params, context).pipe(
+      map((r: StrictHttpResponse<MatierePremiereDto>): MatierePremiereDto => r.body)
+    );
+  }
+
+  /** Path part for operation `ficheSecuriteMatierePremiere()` */
+  static readonly FicheSecuriteMatierePremierePath = '/api/production-chimie/stock-chimie/matieres-premieres/{id}/fiche-securite';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `ficheSecuriteMatierePremiere()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  ficheSecuriteMatierePremiere$Response(params: FicheSecuriteMatierePremiere$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<string>>> {
+    return ficheSecuriteMatierePremiere(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `ficheSecuriteMatierePremiere$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  ficheSecuriteMatierePremiere(params: FicheSecuriteMatierePremiere$Params, context?: HttpContext): Observable<Array<string>> {
+    return this.ficheSecuriteMatierePremiere$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<string>>): Array<string> => r.body)
+    );
+  }
+
+  /** Path part for operation `supprimerFicheSecuriteMatierePremiere()` */
+  static readonly SupprimerFicheSecuriteMatierePremierePath = '/api/production-chimie/stock-chimie/matieres-premieres/{id}/fiche-securite';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `supprimerFicheSecuriteMatierePremiere()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  supprimerFicheSecuriteMatierePremiere$Response(params: SupprimerFicheSecuriteMatierePremiere$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+    return supprimerFicheSecuriteMatierePremiere(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `supprimerFicheSecuriteMatierePremiere$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  supprimerFicheSecuriteMatierePremiere(params: SupprimerFicheSecuriteMatierePremiere$Params, context?: HttpContext): Observable<void> {
+    return this.supprimerFicheSecuriteMatierePremiere$Response(params, context).pipe(
+      map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `reactiverMatierePremiere()` */
+  static readonly ReactiverMatierePremierePath = '/api/production-chimie/stock-chimie/matieres-premieres/{id}/reactiver';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `reactiverMatierePremiere()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactiverMatierePremiere$Response(params: ReactiverMatierePremiere$Params, context?: HttpContext): Observable<StrictHttpResponse<MatierePremiereDto>> {
+    return reactiverMatierePremiere(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `reactiverMatierePremiere$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactiverMatierePremiere(params: ReactiverMatierePremiere$Params, context?: HttpContext): Observable<MatierePremiereDto> {
+    return this.reactiverMatierePremiere$Response(params, context).pipe(
+      map((r: StrictHttpResponse<MatierePremiereDto>): MatierePremiereDto => r.body)
     );
   }
 

@@ -6,13 +6,8 @@
  * dédiée côté backend (`stock-v2/produits`).
  */
 
-/** Nature du produit dans le référentiel. */
-export type TypeProduit =
-  | 'PRODUIT_FINI'
-  | 'MATIERE_PREMIERE'
-  | 'CONSOMMABLE'
-  | 'EPI'
-  | 'MATERIEL';
+/** Nature de l'article (lot 1 / 1e) : un article DURABLE a une durée de vie. */
+export type NatureArticle = 'CONSOMMABLE' | 'DURABLE';
 
 /** Unité de mesure paramétrable (système d'unités multiples). */
 export type UniteStock =
@@ -31,7 +26,13 @@ export interface Produit {
   id?: string;
   code: string;                  // unique
   libelle: string;
-  typeProduit: TypeProduit;
+  /** Code de la famille (liste `stock.famillesArticles`), remplace l'ancien type (1e). */
+  famille: string;
+  familleLibelle?: string;       // lecture seule
+  nature?: NatureArticle;
+  dureeVieMois?: number;         // obligatoire si DURABLE
+  stockSecurite?: number;
+  suiviParLot?: boolean;
   categorieId?: string;
   categorieLibelle?: string;     // dénormalisé pour affichage rapide
   sousCategorie?: string;        // niveau libre additionnel
@@ -49,7 +50,8 @@ export interface Produit {
   ficheTechniqueNom?: string;
   ficheTechniqueMimeType?: string;
   quantiteTotale?: number;       // dénormalisé : somme tous sites (affichage liste)
-  actif: boolean;
+  actif: boolean;                // lecture seule : /desactiver et /reactiver (1e)
+  motifDesactivation?: string;
   remarque?: string;
   createdAt?: string;
   updatedAt?: string;
@@ -57,7 +59,7 @@ export interface Produit {
 
 export interface FiltreProduit {
   q?: string;                    // recherche libre (code / libellé / fournisseur)
-  typeProduit?: TypeProduit;
+  famille?: string;
   categorieId?: string;
   fournisseur?: string;
   sousSeuil?: boolean;           // produits sous le seuil d'alerte

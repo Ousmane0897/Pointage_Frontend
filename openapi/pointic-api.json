@@ -488,6 +488,74 @@
         },
         "type" : "object"
       },
+      "ArticleCandidat" : {
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "famille" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "unite" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ArticleReferenceDto" : {
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "categorieId" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "coutUnitaire" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "dureeVieMois" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "famille" : {
+            "type" : "string"
+          },
+          "familleLibelle" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "nature" : {
+            "enum" : [ "CONSOMMABLE", "DURABLE" ],
+            "type" : "string"
+          },
+          "suiviParLot" : {
+            "type" : "boolean"
+          },
+          "unite" : {
+            "enum" : [ "KG", "G", "L", "ML", "PIECE", "M2", "M3", "METRE", "CARTON", "LOT" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AuteurInstantane" : {
         "properties" : {
           "compteId" : {
@@ -1274,6 +1342,9 @@
       },
       "CategorieStockDto" : {
         "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -1285,6 +1356,9 @@
             "type" : "string"
           },
           "libelle" : {
+            "type" : "string"
+          },
+          "motifDesactivation" : {
             "type" : "string"
           },
           "nbEnfants" : {
@@ -2217,6 +2291,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "famille" : {
+            "type" : "string"
+          },
           "methodeEffective" : {
             "enum" : [ "CUMP", "DERNIER_PRIX", "FIXE" ],
             "type" : "string"
@@ -2241,10 +2318,6 @@
           "quantiteTotale" : {
             "format" : "double",
             "type" : "number"
-          },
-          "typeProduit" : {
-            "enum" : [ "PRODUIT_FINI", "MATIERE_PREMIERE", "CONSOMMABLE", "EPI", "MATERIEL" ],
-            "type" : "string"
           },
           "unite" : {
             "enum" : [ "KG", "G", "L", "ML", "PIECE", "M2", "M3", "METRE", "CARTON", "LOT" ],
@@ -2389,6 +2462,27 @@
         },
         "type" : "object"
       },
+      "Decision" : {
+        "properties" : {
+          "action" : {
+            "type" : "string"
+          },
+          "auteurNom" : {
+            "type" : "string"
+          },
+          "cibleId" : {
+            "type" : "string"
+          },
+          "le" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "motif" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "DecisionCompte" : {
         "properties" : {
           "action" : {
@@ -2455,6 +2549,28 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "DecisionRapprochementArticleRequest" : {
+        "properties" : {
+          "action" : {
+            "enum" : [ "LIER", "CREER", "IGNORER", "CONFIRMER" ],
+            "type" : "string"
+          },
+          "cibleId" : {
+            "type" : "string"
+          },
+          "motif" : {
+            "maxLength" : 2147483647,
+            "minLength" : 10,
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "action", "motif" ],
         "type" : "object"
       },
       "DecisionRapprochementCompteRequest" : {
@@ -3577,6 +3693,9 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "famille" : {
+            "type" : "string"
+          },
           "prixUnitaire" : {
             "format" : "int64",
             "type" : "integer"
@@ -3606,10 +3725,6 @@
           },
           "statut" : {
             "enum" : [ "RUPTURE", "CRITIQUE", "OK" ],
-            "type" : "string"
-          },
-          "typeProduit" : {
-            "enum" : [ "PRODUIT_FINI", "MATIERE_PREMIERE", "CONSOMMABLE", "EPI", "MATERIEL" ],
             "type" : "string"
           },
           "unite" : {
@@ -3892,7 +4007,7 @@
             "type" : "string"
           },
           "type" : {
-            "enum" : [ "AFFECTATION", "MAINTENANCE_PROGRAMMEE", "PANNE", "REPARATION", "REMPLACEMENT", "MISE_HORS_SERVICE" ],
+            "enum" : [ "AFFECTATION", "MAINTENANCE_PROGRAMMEE", "PANNE", "REPARATION", "REMPLACEMENT", "MISE_HORS_SERVICE", "REFORME", "RETOUR_AU_PARC" ],
             "type" : "string"
           }
         },
@@ -4200,6 +4315,9 @@
             "type" : "string"
           },
           "libelle" : {
+            "type" : "string"
+          },
+          "motifDesactivation" : {
             "type" : "string"
           },
           "poidsVide" : {
@@ -4704,6 +4822,19 @@
       },
       "IngredientFormulation" : {
         "properties" : {
+          "articleCode" : {
+            "type" : "string"
+          },
+          "articleId" : {
+            "type" : "string"
+          },
+          "articleLibelle" : {
+            "type" : "string"
+          },
+          "articleUnite" : {
+            "enum" : [ "KG", "G", "L", "ML", "PIECE" ],
+            "type" : "string"
+          },
           "dosage" : {
             "format" : "double",
             "type" : "number"
@@ -5515,10 +5646,21 @@
           "code" : {
             "type" : "string"
           },
+          "dureeVieMois" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "famille" : {
+            "type" : "string"
+          },
           "fournisseurPrincipal" : {
             "type" : "string"
           },
           "libelle" : {
+            "type" : "string"
+          },
+          "nature" : {
+            "enum" : [ "CONSOMMABLE", "DURABLE" ],
             "type" : "string"
           },
           "numeroLigne" : {
@@ -5542,10 +5684,6 @@
           "stockInitial" : {
             "format" : "double",
             "type" : "number"
-          },
-          "typeProduit" : {
-            "enum" : [ "PRODUIT_FINI", "MATIERE_PREMIERE", "CONSOMMABLE", "EPI", "MATERIEL" ],
-            "type" : "string"
           },
           "unite" : {
             "enum" : [ "KG", "G", "L", "ML", "PIECE", "M2", "M3", "METRE", "CARTON", "LOT" ],
@@ -5596,6 +5734,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "famille" : {
+            "type" : "string"
+          },
           "margeGlobale" : {
             "format" : "int64",
             "type" : "integer"
@@ -5627,10 +5768,6 @@
           "tauxMarge" : {
             "format" : "double",
             "type" : "number"
-          },
-          "typeProduit" : {
-            "enum" : [ "PRODUIT_FINI", "MATIERE_PREMIERE", "CONSOMMABLE", "EPI", "MATERIEL" ],
-            "type" : "string"
           }
         },
         "type" : "object"
@@ -5910,6 +6047,41 @@
         },
         "type" : "object"
       },
+      "MagasinDto" : {
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "motifDesactivation" : {
+            "type" : "string"
+          },
+          "remarque" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string"
+          },
+          "siteNom" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "typeLibelle" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "MaintenanceProgrammee" : {
         "properties" : {
           "commentaire" : {
@@ -5953,6 +6125,9 @@
       },
       "Materiel" : {
         "properties" : {
+          "articleId" : {
+            "type" : "string"
+          },
           "code" : {
             "type" : "string"
           },
@@ -5981,6 +6156,9 @@
           "modele" : {
             "type" : "string"
           },
+          "motifDesactivation" : {
+            "type" : "string"
+          },
           "nom" : {
             "type" : "string"
           },
@@ -6005,7 +6183,7 @@
             "type" : "string"
           },
           "statut" : {
-            "enum" : [ "EN_SERVICE", "EN_MAINTENANCE", "EN_PANNE", "HORS_SERVICE", "EN_TRANSIT" ],
+            "enum" : [ "EN_SERVICE", "EN_MAINTENANCE", "EN_PANNE", "HORS_SERVICE", "EN_TRANSIT", "REFORME" ],
             "type" : "string"
           },
           "type" : {
@@ -6023,6 +6201,9 @@
         "properties" : {
           "actif" : {
             "type" : "boolean"
+          },
+          "articleId" : {
+            "type" : "string"
           },
           "code" : {
             "type" : "string"
@@ -6052,6 +6233,9 @@
             "maximum" : 100.0,
             "type" : "number"
           },
+          "motifDesactivation" : {
+            "type" : "string"
+          },
           "nom" : {
             "type" : "string"
           },
@@ -6075,7 +6259,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "code", "nom", "seuilCritique", "unite" ],
+        "required" : [ "seuilCritique" ],
         "type" : "object"
       },
       "MatriceComparatifDto" : {
@@ -6507,6 +6691,23 @@
         },
         "type" : "object"
       },
+      "ObjetArticle" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "unite" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "ObjetRapproche" : {
         "properties" : {
           "agentId" : {
@@ -6909,6 +7110,21 @@
           "content" : {
             "items" : {
               "$ref" : "#/components/schemas/ApplicationPhyto"
+            },
+            "type" : "array"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PageResponseArticleReferenceDto" : {
+        "properties" : {
+          "content" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ArticleReferenceDto"
             },
             "type" : "array"
           },
@@ -8354,6 +8570,16 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "dureeVieMois" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "famille" : {
+            "type" : "string"
+          },
+          "familleLibelle" : {
+            "type" : "string"
+          },
           "ficheTechniqueMimeType" : {
             "type" : "string"
           },
@@ -8374,6 +8600,13 @@
           },
           "methodeValorisation" : {
             "enum" : [ "CUMP", "DERNIER_PRIX", "FIXE" ],
+            "type" : "string"
+          },
+          "motifDesactivation" : {
+            "type" : "string"
+          },
+          "nature" : {
+            "enum" : [ "CONSOMMABLE", "DURABLE" ],
             "type" : "string"
           },
           "photoNom" : {
@@ -8404,9 +8637,12 @@
           "sousCategorie" : {
             "type" : "string"
           },
-          "typeProduit" : {
-            "enum" : [ "PRODUIT_FINI", "MATIERE_PREMIERE", "CONSOMMABLE", "EPI", "MATERIEL" ],
-            "type" : "string"
+          "stockSecurite" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "suiviParLot" : {
+            "type" : "boolean"
           },
           "unite" : {
             "enum" : [ "KG", "G", "L", "ML", "PIECE", "M2", "M3", "METRE", "CARTON", "LOT" ],
@@ -8419,10 +8655,16 @@
         },
         "type" : "object"
       },
-      "ProduitPhytosanitaire" : {
+      "ProduitPhytoDto" : {
         "properties" : {
           "actif" : {
             "type" : "boolean"
+          },
+          "articleCode" : {
+            "type" : "string"
+          },
+          "articleId" : {
+            "type" : "string"
           },
           "categorie" : {
             "enum" : [ "HERBICIDE", "INSECTICIDE", "FONGICIDE", "RODENTICIDE", "DESINFECTANT", "AUTRE" ],
@@ -8453,6 +8695,9 @@
             "type" : "string"
           },
           "matiereActive" : {
+            "type" : "string"
+          },
+          "motifDesactivation" : {
             "type" : "string"
           },
           "nomCommercial" : {
@@ -8784,6 +9029,63 @@
         },
         "type" : "object"
       },
+      "RapprochementArticleDto" : {
+        "properties" : {
+          "articles" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ArticleCandidat"
+            },
+            "type" : "array"
+          },
+          "collectionObjet" : {
+            "type" : "string"
+          },
+          "creeLe" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "decision" : {
+            "$ref" : "#/components/schemas/Decision"
+          },
+          "familles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "nature" : {
+            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE", "ARTICLE_FAMILLE", "ARTICLE_LEGACY", "ARTICLE_MP", "ARTICLE_PHYTO", "ARTICLE_MATERIEL" ],
+            "type" : "string"
+          },
+          "objet" : {
+            "$ref" : "#/components/schemas/ObjetArticle"
+          },
+          "objetId" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "enum" : [ "A_TRAITER", "TRAITE" ],
+            "type" : "string"
+          },
+          "unites" : {
+            "items" : {
+              "$ref" : "#/components/schemas/UniteMateriel"
+            },
+            "type" : "array"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "RapprochementCompteDto" : {
         "properties" : {
           "candidats" : {
@@ -8860,7 +9162,7 @@
             "type" : "string"
           },
           "nature" : {
-            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE" ],
+            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE", "ARTICLE_FAMILLE", "ARTICLE_LEGACY", "ARTICLE_MP", "ARTICLE_PHYTO", "ARTICLE_MATERIEL" ],
             "type" : "string"
           },
           "objet" : {
@@ -10242,6 +10544,23 @@
           "taux" : {
             "format" : "double",
             "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "UniteMateriel" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "numeroSerie" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -13168,7 +13487,7 @@
     },
     "/api/gestion-personnel/contrats" : {
       "get" : {
-        "operationId" : "list_19",
+        "operationId" : "list_15",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -13243,7 +13562,7 @@
         "tags" : [ "contrat-controller" ]
       },
       "post" : {
-        "operationId" : "create_14",
+        "operationId" : "create_9",
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -13408,7 +13727,7 @@
     },
     "/api/gestion-personnel/contrats/{id}" : {
       "delete" : {
-        "operationId" : "delete_12",
+        "operationId" : "delete_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -13451,7 +13770,7 @@
         "tags" : [ "contrat-controller" ]
       },
       "get" : {
-        "operationId" : "getById_23",
+        "operationId" : "getById_18",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -13501,7 +13820,7 @@
         "tags" : [ "contrat-controller" ]
       },
       "put" : {
-        "operationId" : "update_15",
+        "operationId" : "update_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -13955,7 +14274,7 @@
     },
     "/api/gestion-personnel/documents" : {
       "get" : {
-        "operationId" : "list_18",
+        "operationId" : "list_14",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -14183,7 +14502,7 @@
     },
     "/api/gestion-personnel/documents/{id}" : {
       "delete" : {
-        "operationId" : "delete_11",
+        "operationId" : "delete_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -14226,7 +14545,7 @@
         "tags" : [ "document-employe-controller" ]
       },
       "get" : {
-        "operationId" : "getById_22",
+        "operationId" : "getById_17",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -15068,7 +15387,7 @@
           "name" : "nature",
           "required" : false,
           "schema" : {
-            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE" ],
+            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE", "ARTICLE_FAMILLE", "ARTICLE_LEGACY", "ARTICLE_MP", "ARTICLE_PHYTO", "ARTICLE_MATERIEL" ],
             "type" : "string"
           }
         } ],
@@ -15410,7 +15729,7 @@
     },
     "/api/listes-choix/{liste}" : {
       "get" : {
-        "operationId" : "liste_1",
+        "operationId" : "liste",
         "parameters" : [ {
           "in" : "path",
           "name" : "liste",
@@ -16790,7 +17109,7 @@
         "tags" : [ "declaration-sociale-controller" ]
       },
       "get" : {
-        "operationId" : "getById_21",
+        "operationId" : "getById_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -16962,7 +17281,7 @@
         "tags" : [ "grille-salariale-controller" ]
       },
       "post" : {
-        "operationId" : "create_13",
+        "operationId" : "create_8",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -17016,7 +17335,7 @@
     },
     "/api/paie/grille-salariale/{id}" : {
       "delete" : {
-        "operationId" : "delete_10",
+        "operationId" : "delete_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -17059,7 +17378,7 @@
         "tags" : [ "grille-salariale-controller" ]
       },
       "get" : {
-        "operationId" : "getById_20",
+        "operationId" : "getById_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -17109,7 +17428,7 @@
         "tags" : [ "grille-salariale-controller" ]
       },
       "put" : {
-        "operationId" : "update_14",
+        "operationId" : "update_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -19349,7 +19668,7 @@
     },
     "/api/production-chimie/controle-qualite/grilles" : {
       "get" : {
-        "operationId" : "list_17",
+        "operationId" : "list_13",
         "responses" : {
           "200" : {
             "content" : {
@@ -19394,7 +19713,7 @@
         "tags" : [ "grilles-controle-controller" ]
       },
       "post" : {
-        "operationId" : "create_12",
+        "operationId" : "create_7",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -19500,7 +19819,7 @@
     },
     "/api/production-chimie/controle-qualite/grilles/{id}" : {
       "delete" : {
-        "operationId" : "delete_9",
+        "operationId" : "delete_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -19543,7 +19862,7 @@
         "tags" : [ "grilles-controle-controller" ]
       },
       "get" : {
-        "operationId" : "getById_19",
+        "operationId" : "getById_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -19593,7 +19912,7 @@
         "tags" : [ "grilles-controle-controller" ]
       },
       "put" : {
-        "operationId" : "update_13",
+        "operationId" : "update_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -19718,7 +20037,7 @@
     },
     "/api/production-chimie/formats-conditionnement" : {
       "get" : {
-        "operationId" : "list_16",
+        "operationId" : "listerFormatsConditionnement",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -19798,10 +20117,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formats-conditionnement-controller" ]
+        "tags" : [ "production-chimie" ]
       },
       "post" : {
-        "operationId" : "create_11",
+        "operationId" : "creerFormatConditionnement",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -19850,12 +20169,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formats-conditionnement-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/formats-conditionnement/actifs" : {
       "get" : {
-        "operationId" : "listActifs_1",
+        "operationId" : "listerFormatsConditionnementActifs",
         "responses" : {
           "200" : {
             "content" : {
@@ -19897,55 +20216,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formats-conditionnement-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/formats-conditionnement/{id}" : {
-      "delete" : {
-        "operationId" : "delete_8",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          },
-          "401" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "additionalProperties" : {
-                    "type" : "string"
-                  },
-                  "type" : "object"
-                }
-              }
-            },
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "additionalProperties" : {
-                    "type" : "string"
-                  },
-                  "type" : "object"
-                }
-              }
-            },
-            "description" : "Forbidden"
-          }
-        },
-        "tags" : [ "formats-conditionnement-controller" ]
-      },
       "get" : {
-        "operationId" : "getById_18",
+        "operationId" : "lireFormatConditionnement",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -19992,10 +20268,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formats-conditionnement-controller" ]
+        "tags" : [ "production-chimie" ]
       },
       "put" : {
-        "operationId" : "update_12",
+        "operationId" : "modifierFormatConditionnement",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -20052,12 +20328,125 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formats-conditionnement-controller" ]
+        "tags" : [ "production-chimie" ]
+      }
+    },
+    "/api/production-chimie/formats-conditionnement/{id}/desactiver" : {
+      "post" : {
+        "operationId" : "desactiverFormatConditionnement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifPayload"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FormatConditionnementDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "production-chimie" ]
+      }
+    },
+    "/api/production-chimie/formats-conditionnement/{id}/reactiver" : {
+      "post" : {
+        "operationId" : "reactiverFormatConditionnement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FormatConditionnementDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/formulations" : {
       "get" : {
-        "operationId" : "list_15",
+        "operationId" : "listerFormulations",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -20130,10 +20519,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formulations-controller" ]
+        "tags" : [ "production-chimie" ]
       },
       "post" : {
-        "operationId" : "create_10",
+        "operationId" : "creerFormulation",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -20182,12 +20571,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formulations-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/formulations/validees" : {
       "get" : {
-        "operationId" : "listValidees",
+        "operationId" : "listerFormulationsValidees",
         "responses" : {
           "200" : {
             "content" : {
@@ -20229,12 +20618,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formulations-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/formulations/{id}" : {
       "delete" : {
-        "operationId" : "delete_7",
+        "operationId" : "supprimerFormulation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -20274,10 +20663,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formulations-controller" ]
+        "tags" : [ "production-chimie" ]
       },
       "get" : {
-        "operationId" : "getById_17",
+        "operationId" : "lireFormulation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -20324,10 +20713,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formulations-controller" ]
+        "tags" : [ "production-chimie" ]
       },
       "put" : {
-        "operationId" : "update_11",
+        "operationId" : "modifierFormulation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -20384,12 +20773,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formulations-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/formulations/{id}/versions/comparer" : {
       "get" : {
-        "operationId" : "comparer",
+        "operationId" : "comparerVersionsFormulation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -20452,12 +20841,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formulations-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/formulations/{id}/versions/{numero}/restaurer" : {
       "post" : {
-        "operationId" : "restaurer",
+        "operationId" : "restaurerVersionFormulation",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -20521,12 +20910,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "formulations-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/lots" : {
       "get" : {
-        "operationId" : "list_14",
+        "operationId" : "list_12",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -20642,7 +21031,7 @@
     },
     "/api/production-chimie/lots/{id}" : {
       "get" : {
-        "operationId" : "getById_16",
+        "operationId" : "getById_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -21412,7 +21801,7 @@
         "tags" : [ "parametres-production-chimie-controller" ]
       },
       "put" : {
-        "operationId" : "update_10",
+        "operationId" : "update_7",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -21466,7 +21855,7 @@
     },
     "/api/production-chimie/stock-chimie/matieres-premieres" : {
       "get" : {
-        "operationId" : "list_13",
+        "operationId" : "listerMatieresPremieres",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -21545,10 +21934,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "matieres-premieres-controller" ]
+        "tags" : [ "production-chimie" ]
       },
       "post" : {
-        "operationId" : "create_9",
+        "operationId" : "creerMatierePremiere",
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -21606,12 +21995,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "matieres-premieres-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/stock-chimie/matieres-premieres/actives" : {
       "get" : {
-        "operationId" : "listActives",
+        "operationId" : "listerMatieresPremieresActives",
         "responses" : {
           "200" : {
             "content" : {
@@ -21653,12 +22042,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "matieres-premieres-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/stock-chimie/matieres-premieres/sous-seuil" : {
       "get" : {
-        "operationId" : "listSousSeuil",
+        "operationId" : "listerMatieresPremieresSousSeuil",
         "responses" : {
           "200" : {
             "content" : {
@@ -21700,55 +22089,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "matieres-premieres-controller" ]
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/stock-chimie/matieres-premieres/{id}" : {
-      "delete" : {
-        "operationId" : "delete_6",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          },
-          "401" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "additionalProperties" : {
-                    "type" : "string"
-                  },
-                  "type" : "object"
-                }
-              }
-            },
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "additionalProperties" : {
-                    "type" : "string"
-                  },
-                  "type" : "object"
-                }
-              }
-            },
-            "description" : "Forbidden"
-          }
-        },
-        "tags" : [ "matieres-premieres-controller" ]
-      },
       "get" : {
-        "operationId" : "getById_15",
+        "operationId" : "lireMatierePremiere",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -21795,10 +22141,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "matieres-premieres-controller" ]
+        "tags" : [ "production-chimie" ]
       },
       "put" : {
-        "operationId" : "update_9",
+        "operationId" : "modifierMatierePremiere",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -21872,12 +22218,73 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "matieres-premieres-controller" ]
+        "tags" : [ "production-chimie" ]
+      }
+    },
+    "/api/production-chimie/stock-chimie/matieres-premieres/{id}/desactiver" : {
+      "post" : {
+        "operationId" : "desactiverMatierePremiere",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifPayload"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MatierePremiereDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/stock-chimie/matieres-premieres/{id}/fiche-securite" : {
       "delete" : {
-        "operationId" : "deleteFicheSecurite",
+        "operationId" : "supprimerFicheSecuriteMatierePremiere",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -21917,10 +22324,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "matieres-premieres-controller" ]
+        "tags" : [ "production-chimie" ]
       },
       "get" : {
-        "operationId" : "downloadFicheSecurite",
+        "operationId" : "ficheSecuriteMatierePremiere",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -21971,12 +22378,64 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "matieres-premieres-controller" ]
+        "tags" : [ "production-chimie" ]
+      }
+    },
+    "/api/production-chimie/stock-chimie/matieres-premieres/{id}/reactiver" : {
+      "post" : {
+        "operationId" : "reactiverMatierePremiere",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MatierePremiereDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "production-chimie" ]
       }
     },
     "/api/production-chimie/stock-chimie/mouvements" : {
       "get" : {
-        "operationId" : "list_12",
+        "operationId" : "list_11",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -22696,6 +23155,146 @@
         "tags" : [ "tableau-bord-production-controller" ]
       }
     },
+    "/api/referentiels/articles" : {
+      "get" : {
+        "operationId" : "rechercherArticlesReferentiel",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "famille",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "actif",
+          "required" : false,
+          "schema" : {
+            "default" : true,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseArticleReferenceDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "referentiels" ]
+      }
+    },
+    "/api/referentiels/articles/{id}" : {
+      "get" : {
+        "operationId" : "lireArticleReferentiel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ArticleReferenceDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "referentiels" ]
+      }
+    },
     "/api/referentiels/employes" : {
       "get" : {
         "operationId" : "rechercherEmployesReferentiel",
@@ -22804,6 +23403,121 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/IdentiteEmployeDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "referentiels" ]
+      }
+    },
+    "/api/referentiels/magasins" : {
+      "get" : {
+        "operationId" : "rechercherMagasinsReferentiel",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "actif",
+          "required" : false,
+          "schema" : {
+            "default" : true,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MagasinDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "referentiels" ]
+      }
+    },
+    "/api/referentiels/magasins/{id}" : {
+      "get" : {
+        "operationId" : "lireMagasinReferentiel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MagasinDto"
                 }
               }
             },
@@ -23415,7 +24129,7 @@
     },
     "/api/stock/bons-entree" : {
       "get" : {
-        "operationId" : "list_11",
+        "operationId" : "list_10",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -23576,7 +24290,7 @@
     },
     "/api/stock/bons-entree/{id}" : {
       "get" : {
-        "operationId" : "getById_14",
+        "operationId" : "getById_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -23975,7 +24689,7 @@
     },
     "/api/stock/bons-sortie" : {
       "get" : {
-        "operationId" : "list_10",
+        "operationId" : "list_9",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -24136,7 +24850,7 @@
     },
     "/api/stock/bons-sortie/{id}" : {
       "get" : {
-        "operationId" : "getById_13",
+        "operationId" : "getById_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -24585,9 +25299,187 @@
         "tags" : [ "bon-sortie-controller" ]
       }
     },
+    "/api/stock/catalogue/rapprochements" : {
+      "get" : {
+        "operationId" : "listerRapprochementsArticles",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "statut",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "A_TRAITER", "TRAITE" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "nature",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE", "ARTICLE_FAMILLE", "ARTICLE_LEGACY", "ARTICLE_MP", "ARTICLE_PHYTO", "ARTICLE_MATERIEL" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/RapprochementArticleDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "rapprochements" ]
+      }
+    },
+    "/api/stock/catalogue/rapprochements/{id}" : {
+      "get" : {
+        "operationId" : "lireRapprochementArticle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RapprochementArticleDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "rapprochements" ]
+      }
+    },
+    "/api/stock/catalogue/rapprochements/{id}/decider" : {
+      "post" : {
+        "operationId" : "deciderRapprochementArticle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecisionRapprochementArticleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RapprochementArticleDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "rapprochements" ]
+      }
+    },
     "/api/stock/categories" : {
       "get" : {
-        "operationId" : "liste",
+        "operationId" : "listerCategoriesArticles",
         "responses" : {
           "200" : {
             "content" : {
@@ -24629,10 +25521,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "categorie-stock-controller" ]
+        "tags" : [ "stock" ]
       },
       "post" : {
-        "operationId" : "create_8",
+        "operationId" : "creerCategorieArticle",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -24681,12 +25573,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "categorie-stock-controller" ]
+        "tags" : [ "stock" ]
       }
     },
     "/api/stock/categories/enfants" : {
       "get" : {
-        "operationId" : "enfants",
+        "operationId" : "listerCategoriesEnfants",
         "parameters" : [ {
           "in" : "query",
           "name" : "parentId",
@@ -24736,12 +25628,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "categorie-stock-controller" ]
+        "tags" : [ "stock" ]
       }
     },
     "/api/stock/categories/racines" : {
       "get" : {
-        "operationId" : "racines",
+        "operationId" : "listerCategoriesRacines",
         "responses" : {
           "200" : {
             "content" : {
@@ -24783,55 +25675,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "categorie-stock-controller" ]
+        "tags" : [ "stock" ]
       }
     },
     "/api/stock/categories/{id}" : {
-      "delete" : {
-        "operationId" : "delete_5",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          },
-          "401" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "additionalProperties" : {
-                    "type" : "string"
-                  },
-                  "type" : "object"
-                }
-              }
-            },
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "additionalProperties" : {
-                    "type" : "string"
-                  },
-                  "type" : "object"
-                }
-              }
-            },
-            "description" : "Forbidden"
-          }
-        },
-        "tags" : [ "categorie-stock-controller" ]
-      },
       "get" : {
-        "operationId" : "getById_12",
+        "operationId" : "lireCategorieArticle",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -24878,10 +25727,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "categorie-stock-controller" ]
+        "tags" : [ "stock" ]
       },
       "put" : {
-        "operationId" : "update_8",
+        "operationId" : "modifierCategorieArticle",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -24938,7 +25787,120 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "categorie-stock-controller" ]
+        "tags" : [ "stock" ]
+      }
+    },
+    "/api/stock/categories/{id}/desactiver" : {
+      "post" : {
+        "operationId" : "desactiverCategorieArticle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifPayload"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategorieStockDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "stock" ]
+      }
+    },
+    "/api/stock/categories/{id}/reactiver" : {
+      "post" : {
+        "operationId" : "reactiverCategorieArticle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategorieStockDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "stock" ]
       }
     },
     "/api/stock/categorisation/stats" : {
@@ -25015,7 +25977,7 @@
     },
     "/api/stock/chantiers" : {
       "get" : {
-        "operationId" : "list_9",
+        "operationId" : "list_8",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -25168,7 +26130,7 @@
     },
     "/api/stock/chantiers/actifs" : {
       "get" : {
-        "operationId" : "actifs_1",
+        "operationId" : "actifs",
         "responses" : {
           "200" : {
             "content" : {
@@ -25703,7 +26665,7 @@
     },
     "/api/stock/etat-stock" : {
       "get" : {
-        "operationId" : "list_8",
+        "operationId" : "list_7",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -25738,10 +26700,9 @@
           }
         }, {
           "in" : "query",
-          "name" : "typeProduit",
+          "name" : "famille",
           "required" : false,
           "schema" : {
-            "enum" : [ "PRODUIT_FINI", "MATIERE_PREMIERE", "CONSOMMABLE", "EPI", "MATERIEL" ],
             "type" : "string"
           }
         }, {
@@ -25923,7 +26884,7 @@
     },
     "/api/stock/inventaires" : {
       "get" : {
-        "operationId" : "list_7",
+        "operationId" : "list_6",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -26022,7 +26983,7 @@
         "tags" : [ "inventaire-controller" ]
       },
       "post" : {
-        "operationId" : "create_7",
+        "operationId" : "create_6",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -26076,7 +27037,7 @@
     },
     "/api/stock/inventaires/{id}" : {
       "get" : {
-        "operationId" : "getById_11",
+        "operationId" : "getById_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -26126,7 +27087,7 @@
         "tags" : [ "inventaire-controller" ]
       },
       "put" : {
-        "operationId" : "update_7",
+        "operationId" : "update_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -26515,9 +27476,348 @@
         "tags" : [ "inventaire-controller" ]
       }
     },
+    "/api/stock/magasins" : {
+      "get" : {
+        "operationId" : "listerMagasins",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "actif",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MagasinDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "stock" ]
+      },
+      "post" : {
+        "operationId" : "creerMagasin",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MagasinDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MagasinDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "stock" ]
+      }
+    },
+    "/api/stock/magasins/{id}" : {
+      "get" : {
+        "operationId" : "lireMagasin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MagasinDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "stock" ]
+      },
+      "put" : {
+        "operationId" : "modifierMagasin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MagasinDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MagasinDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "stock" ]
+      }
+    },
+    "/api/stock/magasins/{id}/desactiver" : {
+      "post" : {
+        "operationId" : "desactiverMagasin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifPayload"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MagasinDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "stock" ]
+      }
+    },
+    "/api/stock/magasins/{id}/reactiver" : {
+      "post" : {
+        "operationId" : "reactiverMagasin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MagasinDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "stock" ]
+      }
+    },
     "/api/stock/mouvements" : {
       "get" : {
-        "operationId" : "list_6",
+        "operationId" : "list_5",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -26633,7 +27933,7 @@
     },
     "/api/stock/mouvements/{id}" : {
       "get" : {
-        "operationId" : "getById_10",
+        "operationId" : "getById_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -26685,7 +27985,7 @@
     },
     "/api/stock/plafonds" : {
       "get" : {
-        "operationId" : "list_5",
+        "operationId" : "list_4",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -26934,7 +28234,7 @@
         "tags" : [ "plafond-controller" ]
       },
       "get" : {
-        "operationId" : "getById_9",
+        "operationId" : "getById_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -27046,7 +28346,7 @@
     },
     "/api/stock/produits" : {
       "get" : {
-        "operationId" : "list_4",
+        "operationId" : "listerArticles",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -27074,10 +28374,9 @@
           }
         }, {
           "in" : "query",
-          "name" : "typeProduit",
+          "name" : "famille",
           "required" : false,
           "schema" : {
-            "enum" : [ "PRODUIT_FINI", "MATIERE_PREMIERE", "CONSOMMABLE", "EPI", "MATERIEL" ],
             "type" : "string"
           }
         }, {
@@ -27147,10 +28446,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "produit-stock-controller" ]
+        "tags" : [ "stock" ]
       },
       "post" : {
-        "operationId" : "create_6",
+        "operationId" : "creerArticle",
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -27212,12 +28511,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "produit-stock-controller" ]
+        "tags" : [ "stock" ]
       }
     },
     "/api/stock/produits/actifs" : {
       "get" : {
-        "operationId" : "actifs",
+        "operationId" : "listerArticlesActifs",
         "responses" : {
           "200" : {
             "content" : {
@@ -27259,12 +28558,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "produit-stock-controller" ]
+        "tags" : [ "stock" ]
       }
     },
     "/api/stock/produits/bulk" : {
       "post" : {
-        "operationId" : "bulk",
+        "operationId" : "importerArticles",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -27313,55 +28612,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "produit-stock-controller" ]
+        "tags" : [ "stock" ]
       }
     },
     "/api/stock/produits/{id}" : {
-      "delete" : {
-        "operationId" : "delete_4",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          },
-          "401" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "additionalProperties" : {
-                    "type" : "string"
-                  },
-                  "type" : "object"
-                }
-              }
-            },
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "additionalProperties" : {
-                    "type" : "string"
-                  },
-                  "type" : "object"
-                }
-              }
-            },
-            "description" : "Forbidden"
-          }
-        },
-        "tags" : [ "produit-stock-controller" ]
-      },
       "get" : {
-        "operationId" : "getById_8",
+        "operationId" : "lireArticle",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -27408,10 +28664,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "produit-stock-controller" ]
+        "tags" : [ "stock" ]
       },
       "put" : {
-        "operationId" : "update_6",
+        "operationId" : "modifierArticle",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -27497,12 +28753,73 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "produit-stock-controller" ]
+        "tags" : [ "stock" ]
+      }
+    },
+    "/api/stock/produits/{id}/desactiver" : {
+      "post" : {
+        "operationId" : "desactiverArticle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifPayload"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProduitDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "stock" ]
       }
     },
     "/api/stock/produits/{id}/fiche-technique" : {
       "get" : {
-        "operationId" : "ficheTechnique",
+        "operationId" : "ficheTechniqueArticle",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -27553,12 +28870,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "produit-stock-controller" ]
+        "tags" : [ "stock" ]
       }
     },
     "/api/stock/produits/{id}/photo" : {
       "get" : {
-        "operationId" : "photo_1",
+        "operationId" : "photoArticle",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -27609,12 +28926,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "produit-stock-controller" ]
+        "tags" : [ "stock" ]
       }
     },
     "/api/stock/produits/{id}/prix-vente" : {
       "patch" : {
-        "operationId" : "definirPrixVente",
+        "operationId" : "definirPrixVenteArticle",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -27671,12 +28988,64 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "produit-stock-controller" ]
+        "tags" : [ "stock" ]
+      }
+    },
+    "/api/stock/produits/{id}/reactiver" : {
+      "post" : {
+        "operationId" : "reactiverArticle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProduitDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "stock" ]
       }
     },
     "/api/stock/produits/{id}/valorisation" : {
       "patch" : {
-        "operationId" : "definirMethodeValorisation",
+        "operationId" : "definirMethodeValorisationArticle",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -27733,7 +29102,7 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "produit-stock-controller" ]
+        "tags" : [ "stock" ]
       }
     },
     "/api/stock/synthese-mensuelle" : {
@@ -28136,10 +29505,9 @@
           }
         }, {
           "in" : "query",
-          "name" : "typeProduit",
+          "name" : "famille",
           "required" : false,
           "schema" : {
-            "enum" : [ "PRODUIT_FINI", "MATIERE_PREMIERE", "CONSOMMABLE", "EPI", "MATERIEL" ],
             "type" : "string"
           }
         }, {
@@ -33188,7 +34556,7 @@
           "name" : "statut",
           "required" : false,
           "schema" : {
-            "enum" : [ "EN_SERVICE", "EN_MAINTENANCE", "EN_PANNE", "HORS_SERVICE", "EN_TRANSIT" ],
+            "enum" : [ "EN_SERVICE", "EN_MAINTENANCE", "EN_PANNE", "HORS_SERVICE", "EN_TRANSIT", "REFORME" ],
             "type" : "string"
           }
         }, {
@@ -33456,49 +34824,6 @@
       }
     },
     "/api/terrain/materiel/{id}" : {
-      "delete" : {
-        "operationId" : "deleteMateriel",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          },
-          "401" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "additionalProperties" : {
-                    "type" : "string"
-                  },
-                  "type" : "object"
-                }
-              }
-            },
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "additionalProperties" : {
-                    "type" : "string"
-                  },
-                  "type" : "object"
-                }
-              }
-            },
-            "description" : "Forbidden"
-          }
-        },
-        "tags" : [ "terrain" ]
-      },
       "get" : {
         "operationId" : "getByIdMateriel",
         "parameters" : [ {
@@ -33569,6 +34894,119 @@
           },
           "required" : true
         },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Materiel"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "terrain" ]
+      }
+    },
+    "/api/terrain/materiel/{id}/desactiver" : {
+      "post" : {
+        "operationId" : "desactiverMateriel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifPayload"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Materiel"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "terrain" ]
+      }
+    },
+    "/api/terrain/materiel/{id}/reactiver" : {
+      "post" : {
+        "operationId" : "reactiverMateriel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "200" : {
             "content" : {
@@ -33859,7 +35297,7 @@
     },
     "/api/terrain/phytosanitaire/alertes-delais" : {
       "get" : {
-        "operationId" : "alertesDelais",
+        "operationId" : "alertesDelaisPhyto",
         "responses" : {
           "200" : {
             "content" : {
@@ -33901,12 +35339,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "phytosanitaire-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/phytosanitaire/applications" : {
       "get" : {
-        "operationId" : "listApplications",
+        "operationId" : "listerApplicationsPhyto",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -34017,10 +35455,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "phytosanitaire-controller" ]
+        "tags" : [ "terrain" ]
       },
       "post" : {
-        "operationId" : "createApplication",
+        "operationId" : "creerApplicationPhyto",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -34069,12 +35507,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "phytosanitaire-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/phytosanitaire/applications/periode" : {
       "get" : {
-        "operationId" : "applicationsPeriode",
+        "operationId" : "listerApplicationsPhytoPeriode",
         "parameters" : [ {
           "in" : "query",
           "name" : "dateDebut",
@@ -34133,12 +35571,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "phytosanitaire-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/phytosanitaire/applications/{id}" : {
       "delete" : {
-        "operationId" : "deleteApplication",
+        "operationId" : "supprimerApplicationPhyto",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -34178,10 +35616,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "phytosanitaire-controller" ]
+        "tags" : [ "terrain" ]
       },
       "get" : {
-        "operationId" : "getApplication",
+        "operationId" : "lireApplicationPhyto",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -34228,10 +35666,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "phytosanitaire-controller" ]
+        "tags" : [ "terrain" ]
       },
       "put" : {
-        "operationId" : "updateApplication",
+        "operationId" : "modifierApplicationPhyto",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -34288,19 +35726,19 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "phytosanitaire-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/phytosanitaire/produits" : {
       "get" : {
-        "operationId" : "listProduits",
+        "operationId" : "listerProduitsPhyto",
         "responses" : {
           "200" : {
             "content" : {
               "application/json" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/ProduitPhytosanitaire"
+                    "$ref" : "#/components/schemas/ProduitPhytoDto"
                   },
                   "type" : "array"
                 }
@@ -34335,15 +35773,15 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "phytosanitaire-controller" ]
+        "tags" : [ "terrain" ]
       },
       "post" : {
-        "operationId" : "createProduit",
+        "operationId" : "creerProduitPhyto",
         "requestBody" : {
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/ProduitPhytosanitaire"
+                "$ref" : "#/components/schemas/ProduitPhytoDto"
               }
             }
           },
@@ -34354,7 +35792,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ProduitPhytosanitaire"
+                  "$ref" : "#/components/schemas/ProduitPhytoDto"
                 }
               }
             },
@@ -34387,55 +35825,12 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "phytosanitaire-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/phytosanitaire/produits/{id}" : {
-      "delete" : {
-        "operationId" : "deleteProduit",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          },
-          "401" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "additionalProperties" : {
-                    "type" : "string"
-                  },
-                  "type" : "object"
-                }
-              }
-            },
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "additionalProperties" : {
-                    "type" : "string"
-                  },
-                  "type" : "object"
-                }
-              }
-            },
-            "description" : "Forbidden"
-          }
-        },
-        "tags" : [ "phytosanitaire-controller" ]
-      },
       "get" : {
-        "operationId" : "getProduit",
+        "operationId" : "lireProduitPhyto",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -34449,7 +35844,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ProduitPhytosanitaire"
+                  "$ref" : "#/components/schemas/ProduitPhytoDto"
                 }
               }
             },
@@ -34482,10 +35877,10 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "phytosanitaire-controller" ]
+        "tags" : [ "terrain" ]
       },
       "put" : {
-        "operationId" : "updateProduit",
+        "operationId" : "modifierProduitPhyto",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -34498,7 +35893,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/ProduitPhytosanitaire"
+                "$ref" : "#/components/schemas/ProduitPhytoDto"
               }
             }
           },
@@ -34509,7 +35904,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ProduitPhytosanitaire"
+                  "$ref" : "#/components/schemas/ProduitPhytoDto"
                 }
               }
             },
@@ -34542,12 +35937,125 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "phytosanitaire-controller" ]
+        "tags" : [ "terrain" ]
+      }
+    },
+    "/api/terrain/phytosanitaire/produits/{id}/desactiver" : {
+      "post" : {
+        "operationId" : "desactiverProduitPhyto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifPayload"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProduitPhytoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "terrain" ]
+      }
+    },
+    "/api/terrain/phytosanitaire/produits/{id}/reactiver" : {
+      "post" : {
+        "operationId" : "reactiverProduitPhyto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProduitPhytoDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/phytosanitaire/registre/pdf" : {
       "get" : {
-        "operationId" : "registrePdf",
+        "operationId" : "registrePhytoPdf",
         "parameters" : [ {
           "in" : "query",
           "name" : "dateDebut",
@@ -34607,7 +36115,7 @@
             "description" : "Forbidden"
           }
         },
-        "tags" : [ "phytosanitaire-controller" ]
+        "tags" : [ "terrain" ]
       }
     },
     "/api/terrain/planning/affectations" : {

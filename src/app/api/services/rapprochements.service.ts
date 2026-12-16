@@ -11,18 +11,25 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { deciderRapprochementArticle } from '../fn/rapprochements/decider-rapprochement-article';
+import { DeciderRapprochementArticle$Params } from '../fn/rapprochements/decider-rapprochement-article';
 import { deciderRapprochementCompte } from '../fn/rapprochements/decider-rapprochement-compte';
 import { DeciderRapprochementCompte$Params } from '../fn/rapprochements/decider-rapprochement-compte';
 import { deciderRapprochementFiche } from '../fn/rapprochements/decider-rapprochement-fiche';
 import { DeciderRapprochementFiche$Params } from '../fn/rapprochements/decider-rapprochement-fiche';
+import { lireRapprochementArticle } from '../fn/rapprochements/lire-rapprochement-article';
+import { LireRapprochementArticle$Params } from '../fn/rapprochements/lire-rapprochement-article';
 import { lireRapprochementCompte } from '../fn/rapprochements/lire-rapprochement-compte';
 import { LireRapprochementCompte$Params } from '../fn/rapprochements/lire-rapprochement-compte';
 import { lireRapprochementFiche } from '../fn/rapprochements/lire-rapprochement-fiche';
 import { LireRapprochementFiche$Params } from '../fn/rapprochements/lire-rapprochement-fiche';
+import { listerRapprochementsArticles } from '../fn/rapprochements/lister-rapprochements-articles';
+import { ListerRapprochementsArticles$Params } from '../fn/rapprochements/lister-rapprochements-articles';
 import { listerRapprochementsComptes } from '../fn/rapprochements/lister-rapprochements-comptes';
 import { ListerRapprochementsComptes$Params } from '../fn/rapprochements/lister-rapprochements-comptes';
 import { listerRapprochementsFiches } from '../fn/rapprochements/lister-rapprochements-fiches';
 import { ListerRapprochementsFiches$Params } from '../fn/rapprochements/lister-rapprochements-fiches';
+import { RapprochementArticleDto } from '../models/rapprochement-article-dto';
 import { RapprochementCompteDto } from '../models/rapprochement-compte-dto';
 import { RapprochementFicheDto } from '../models/rapprochement-fiche-dto';
 
@@ -179,6 +186,81 @@ export class RapprochementsService extends BaseService {
   deciderRapprochementCompte(params: DeciderRapprochementCompte$Params, context?: HttpContext): Observable<RapprochementCompteDto> {
     return this.deciderRapprochementCompte$Response(params, context).pipe(
       map((r: StrictHttpResponse<RapprochementCompteDto>): RapprochementCompteDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerRapprochementsArticles()` */
+  static readonly ListerRapprochementsArticlesPath = '/api/stock/catalogue/rapprochements';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerRapprochementsArticles()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerRapprochementsArticles$Response(params?: ListerRapprochementsArticles$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<RapprochementArticleDto>>> {
+    return listerRapprochementsArticles(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerRapprochementsArticles$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerRapprochementsArticles(params?: ListerRapprochementsArticles$Params, context?: HttpContext): Observable<Array<RapprochementArticleDto>> {
+    return this.listerRapprochementsArticles$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<RapprochementArticleDto>>): Array<RapprochementArticleDto> => r.body)
+    );
+  }
+
+  /** Path part for operation `lireRapprochementArticle()` */
+  static readonly LireRapprochementArticlePath = '/api/stock/catalogue/rapprochements/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireRapprochementArticle()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireRapprochementArticle$Response(params: LireRapprochementArticle$Params, context?: HttpContext): Observable<StrictHttpResponse<RapprochementArticleDto>> {
+    return lireRapprochementArticle(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireRapprochementArticle$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireRapprochementArticle(params: LireRapprochementArticle$Params, context?: HttpContext): Observable<RapprochementArticleDto> {
+    return this.lireRapprochementArticle$Response(params, context).pipe(
+      map((r: StrictHttpResponse<RapprochementArticleDto>): RapprochementArticleDto => r.body)
+    );
+  }
+
+  /** Path part for operation `deciderRapprochementArticle()` */
+  static readonly DeciderRapprochementArticlePath = '/api/stock/catalogue/rapprochements/{id}/decider';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `deciderRapprochementArticle()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  deciderRapprochementArticle$Response(params: DeciderRapprochementArticle$Params, context?: HttpContext): Observable<StrictHttpResponse<RapprochementArticleDto>> {
+    return deciderRapprochementArticle(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `deciderRapprochementArticle$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  deciderRapprochementArticle(params: DeciderRapprochementArticle$Params, context?: HttpContext): Observable<RapprochementArticleDto> {
+    return this.deciderRapprochementArticle$Response(params, context).pipe(
+      map((r: StrictHttpResponse<RapprochementArticleDto>): RapprochementArticleDto => r.body)
     );
   }
 

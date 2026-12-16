@@ -13,9 +13,13 @@ import { StrictHttpResponse } from '../strict-http-response';
 
 import { affecterMateriel } from '../fn/terrain/affecter-materiel';
 import { AffecterMateriel$Params } from '../fn/terrain/affecter-materiel';
+import { AlerteDelaiPhyto } from '../models/alerte-delai-phyto';
 import { AlerteMaintenance } from '../models/alerte-maintenance';
+import { alertesDelaisPhyto } from '../fn/terrain/alertes-delais-phyto';
+import { AlertesDelaisPhyto$Params } from '../fn/terrain/alertes-delais-phyto';
 import { alertesMateriel } from '../fn/terrain/alertes-materiel';
 import { AlertesMateriel$Params } from '../fn/terrain/alertes-materiel';
+import { ApplicationPhyto } from '../models/application-phyto';
 import { ControleQualiteTerrainDto } from '../models/controle-qualite-terrain-dto';
 import { createControleTerrain } from '../fn/terrain/create-controle-terrain';
 import { CreateControleTerrain$Params } from '../fn/terrain/create-controle-terrain';
@@ -23,12 +27,18 @@ import { createGrilleControleTerrain } from '../fn/terrain/create-grille-control
 import { CreateGrilleControleTerrain$Params } from '../fn/terrain/create-grille-controle-terrain';
 import { createMateriel } from '../fn/terrain/create-materiel';
 import { CreateMateriel$Params } from '../fn/terrain/create-materiel';
+import { creerApplicationPhyto } from '../fn/terrain/creer-application-phyto';
+import { CreerApplicationPhyto$Params } from '../fn/terrain/creer-application-phyto';
 import { creerMaintenanceMateriel } from '../fn/terrain/creer-maintenance-materiel';
 import { CreerMaintenanceMateriel$Params } from '../fn/terrain/creer-maintenance-materiel';
+import { creerProduitPhyto } from '../fn/terrain/creer-produit-phyto';
+import { CreerProduitPhyto$Params } from '../fn/terrain/creer-produit-phyto';
 import { deleteGrilleControleTerrain } from '../fn/terrain/delete-grille-controle-terrain';
 import { DeleteGrilleControleTerrain$Params } from '../fn/terrain/delete-grille-controle-terrain';
-import { deleteMateriel } from '../fn/terrain/delete-materiel';
-import { DeleteMateriel$Params } from '../fn/terrain/delete-materiel';
+import { desactiverMateriel } from '../fn/terrain/desactiver-materiel';
+import { DesactiverMateriel$Params } from '../fn/terrain/desactiver-materiel';
+import { desactiverProduitPhyto } from '../fn/terrain/desactiver-produit-phyto';
+import { DesactiverProduitPhyto$Params } from '../fn/terrain/desactiver-produit-phyto';
 import { EvenementMateriel } from '../models/evenement-materiel';
 import { EvolutionNotePoint } from '../models/evolution-note-point';
 import { getByIdMateriel } from '../fn/terrain/get-by-id-materiel';
@@ -42,8 +52,18 @@ import { historiqueControleTerrain } from '../fn/terrain/historique-controle-ter
 import { HistoriqueControleTerrain$Params } from '../fn/terrain/historique-controle-terrain';
 import { historiqueMateriel } from '../fn/terrain/historique-materiel';
 import { HistoriqueMateriel$Params } from '../fn/terrain/historique-materiel';
+import { lireApplicationPhyto } from '../fn/terrain/lire-application-phyto';
+import { LireApplicationPhyto$Params } from '../fn/terrain/lire-application-phyto';
+import { lireProduitPhyto } from '../fn/terrain/lire-produit-phyto';
+import { LireProduitPhyto$Params } from '../fn/terrain/lire-produit-phyto';
 import { listControleTerrain } from '../fn/terrain/list-controle-terrain';
 import { ListControleTerrain$Params } from '../fn/terrain/list-controle-terrain';
+import { listerApplicationsPhyto } from '../fn/terrain/lister-applications-phyto';
+import { ListerApplicationsPhyto$Params } from '../fn/terrain/lister-applications-phyto';
+import { listerApplicationsPhytoPeriode } from '../fn/terrain/lister-applications-phyto-periode';
+import { ListerApplicationsPhytoPeriode$Params } from '../fn/terrain/lister-applications-phyto-periode';
+import { listerProduitsPhyto } from '../fn/terrain/lister-produits-phyto';
+import { ListerProduitsPhyto$Params } from '../fn/terrain/lister-produits-phyto';
 import { listGrillesControleTerrain } from '../fn/terrain/list-grilles-controle-terrain';
 import { ListGrillesControleTerrain$Params } from '../fn/terrain/list-grilles-controle-terrain';
 import { listMaintenancesMateriel } from '../fn/terrain/list-maintenances-materiel';
@@ -54,6 +74,11 @@ import { maintenanceMateriel } from '../fn/terrain/maintenance-materiel';
 import { MaintenanceMateriel$Params } from '../fn/terrain/maintenance-materiel';
 import { MaintenanceProgrammee } from '../models/maintenance-programmee';
 import { Materiel } from '../models/materiel';
+import { modifierApplicationPhyto } from '../fn/terrain/modifier-application-phyto';
+import { ModifierApplicationPhyto$Params } from '../fn/terrain/modifier-application-phyto';
+import { modifierProduitPhyto } from '../fn/terrain/modifier-produit-phyto';
+import { ModifierProduitPhyto$Params } from '../fn/terrain/modifier-produit-phyto';
+import { PageResponseApplicationPhyto } from '../models/page-response-application-phyto';
 import { PageResponseControleQualiteTerrainDto } from '../models/page-response-controle-qualite-terrain-dto';
 import { PageResponseMateriel } from '../models/page-response-materiel';
 import { panneMateriel } from '../fn/terrain/panne-materiel';
@@ -62,6 +87,15 @@ import { photoControleTerrain } from '../fn/terrain/photo-controle-terrain';
 import { PhotoControleTerrain$Params } from '../fn/terrain/photo-controle-terrain';
 import { pourSiteControleTerrain } from '../fn/terrain/pour-site-controle-terrain';
 import { PourSiteControleTerrain$Params } from '../fn/terrain/pour-site-controle-terrain';
+import { ProduitPhytoDto } from '../models/produit-phyto-dto';
+import { reactiverMateriel } from '../fn/terrain/reactiver-materiel';
+import { ReactiverMateriel$Params } from '../fn/terrain/reactiver-materiel';
+import { reactiverProduitPhyto } from '../fn/terrain/reactiver-produit-phyto';
+import { ReactiverProduitPhyto$Params } from '../fn/terrain/reactiver-produit-phyto';
+import { registrePhytoPdf } from '../fn/terrain/registre-phyto-pdf';
+import { RegistrePhytoPdf$Params } from '../fn/terrain/registre-phyto-pdf';
+import { supprimerApplicationPhyto } from '../fn/terrain/supprimer-application-phyto';
+import { SupprimerApplicationPhyto$Params } from '../fn/terrain/supprimer-application-phyto';
 import { updateGrilleControleTerrain } from '../fn/terrain/update-grille-controle-terrain';
 import { UpdateGrilleControleTerrain$Params } from '../fn/terrain/update-grille-controle-terrain';
 import { updateMateriel } from '../fn/terrain/update-materiel';
@@ -523,28 +557,53 @@ export class TerrainService extends BaseService {
     );
   }
 
-  /** Path part for operation `deleteMateriel()` */
-  static readonly DeleteMaterielPath = '/api/terrain/materiel/{id}';
+  /** Path part for operation `desactiverMateriel()` */
+  static readonly DesactiverMaterielPath = '/api/terrain/materiel/{id}/desactiver';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `deleteMateriel()` instead.
+   * To access only the response body, use `desactiverMateriel()` instead.
    *
-   * This method doesn't expect any request body.
+   * This method sends `application/json` and handles request body of type `application/json`.
    */
-  deleteMateriel$Response(params: DeleteMateriel$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
-    return deleteMateriel(this.http, this.rootUrl, params, context);
+  desactiverMateriel$Response(params: DesactiverMateriel$Params, context?: HttpContext): Observable<StrictHttpResponse<Materiel>> {
+    return desactiverMateriel(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `deleteMateriel$Response()` instead.
+   * To access the full response (for headers, for example), `desactiverMateriel$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  desactiverMateriel(params: DesactiverMateriel$Params, context?: HttpContext): Observable<Materiel> {
+    return this.desactiverMateriel$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Materiel>): Materiel => r.body)
+    );
+  }
+
+  /** Path part for operation `reactiverMateriel()` */
+  static readonly ReactiverMaterielPath = '/api/terrain/materiel/{id}/reactiver';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `reactiverMateriel()` instead.
    *
    * This method doesn't expect any request body.
    */
-  deleteMateriel(params: DeleteMateriel$Params, context?: HttpContext): Observable<void> {
-    return this.deleteMateriel$Response(params, context).pipe(
-      map((r: StrictHttpResponse<void>): void => r.body)
+  reactiverMateriel$Response(params: ReactiverMateriel$Params, context?: HttpContext): Observable<StrictHttpResponse<Materiel>> {
+    return reactiverMateriel(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `reactiverMateriel$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactiverMateriel(params: ReactiverMateriel$Params, context?: HttpContext): Observable<Materiel> {
+    return this.reactiverMateriel$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Materiel>): Materiel => r.body)
     );
   }
 
@@ -645,6 +704,356 @@ export class TerrainService extends BaseService {
   panneMateriel(params: PanneMateriel$Params, context?: HttpContext): Observable<EvenementMateriel> {
     return this.panneMateriel$Response(params, context).pipe(
       map((r: StrictHttpResponse<EvenementMateriel>): EvenementMateriel => r.body)
+    );
+  }
+
+  /** Path part for operation `alertesDelaisPhyto()` */
+  static readonly AlertesDelaisPhytoPath = '/api/terrain/phytosanitaire/alertes-delais';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `alertesDelaisPhyto()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  alertesDelaisPhyto$Response(params?: AlertesDelaisPhyto$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<AlerteDelaiPhyto>>> {
+    return alertesDelaisPhyto(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `alertesDelaisPhyto$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  alertesDelaisPhyto(params?: AlertesDelaisPhyto$Params, context?: HttpContext): Observable<Array<AlerteDelaiPhyto>> {
+    return this.alertesDelaisPhyto$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<AlerteDelaiPhyto>>): Array<AlerteDelaiPhyto> => r.body)
+    );
+  }
+
+  /** Path part for operation `listerApplicationsPhyto()` */
+  static readonly ListerApplicationsPhytoPath = '/api/terrain/phytosanitaire/applications';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerApplicationsPhyto()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerApplicationsPhyto$Response(params?: ListerApplicationsPhyto$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponseApplicationPhyto>> {
+    return listerApplicationsPhyto(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerApplicationsPhyto$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerApplicationsPhyto(params?: ListerApplicationsPhyto$Params, context?: HttpContext): Observable<PageResponseApplicationPhyto> {
+    return this.listerApplicationsPhyto$Response(params, context).pipe(
+      map((r: StrictHttpResponse<PageResponseApplicationPhyto>): PageResponseApplicationPhyto => r.body)
+    );
+  }
+
+  /** Path part for operation `creerApplicationPhyto()` */
+  static readonly CreerApplicationPhytoPath = '/api/terrain/phytosanitaire/applications';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `creerApplicationPhyto()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerApplicationPhyto$Response(params: CreerApplicationPhyto$Params, context?: HttpContext): Observable<StrictHttpResponse<ApplicationPhyto>> {
+    return creerApplicationPhyto(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `creerApplicationPhyto$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerApplicationPhyto(params: CreerApplicationPhyto$Params, context?: HttpContext): Observable<ApplicationPhyto> {
+    return this.creerApplicationPhyto$Response(params, context).pipe(
+      map((r: StrictHttpResponse<ApplicationPhyto>): ApplicationPhyto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerApplicationsPhytoPeriode()` */
+  static readonly ListerApplicationsPhytoPeriodePath = '/api/terrain/phytosanitaire/applications/periode';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerApplicationsPhytoPeriode()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerApplicationsPhytoPeriode$Response(params: ListerApplicationsPhytoPeriode$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<ApplicationPhyto>>> {
+    return listerApplicationsPhytoPeriode(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerApplicationsPhytoPeriode$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerApplicationsPhytoPeriode(params: ListerApplicationsPhytoPeriode$Params, context?: HttpContext): Observable<Array<ApplicationPhyto>> {
+    return this.listerApplicationsPhytoPeriode$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<ApplicationPhyto>>): Array<ApplicationPhyto> => r.body)
+    );
+  }
+
+  /** Path part for operation `lireApplicationPhyto()` */
+  static readonly LireApplicationPhytoPath = '/api/terrain/phytosanitaire/applications/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireApplicationPhyto()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireApplicationPhyto$Response(params: LireApplicationPhyto$Params, context?: HttpContext): Observable<StrictHttpResponse<ApplicationPhyto>> {
+    return lireApplicationPhyto(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireApplicationPhyto$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireApplicationPhyto(params: LireApplicationPhyto$Params, context?: HttpContext): Observable<ApplicationPhyto> {
+    return this.lireApplicationPhyto$Response(params, context).pipe(
+      map((r: StrictHttpResponse<ApplicationPhyto>): ApplicationPhyto => r.body)
+    );
+  }
+
+  /** Path part for operation `modifierApplicationPhyto()` */
+  static readonly ModifierApplicationPhytoPath = '/api/terrain/phytosanitaire/applications/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `modifierApplicationPhyto()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierApplicationPhyto$Response(params: ModifierApplicationPhyto$Params, context?: HttpContext): Observable<StrictHttpResponse<ApplicationPhyto>> {
+    return modifierApplicationPhyto(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `modifierApplicationPhyto$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierApplicationPhyto(params: ModifierApplicationPhyto$Params, context?: HttpContext): Observable<ApplicationPhyto> {
+    return this.modifierApplicationPhyto$Response(params, context).pipe(
+      map((r: StrictHttpResponse<ApplicationPhyto>): ApplicationPhyto => r.body)
+    );
+  }
+
+  /** Path part for operation `supprimerApplicationPhyto()` */
+  static readonly SupprimerApplicationPhytoPath = '/api/terrain/phytosanitaire/applications/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `supprimerApplicationPhyto()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  supprimerApplicationPhyto$Response(params: SupprimerApplicationPhyto$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+    return supprimerApplicationPhyto(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `supprimerApplicationPhyto$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  supprimerApplicationPhyto(params: SupprimerApplicationPhyto$Params, context?: HttpContext): Observable<void> {
+    return this.supprimerApplicationPhyto$Response(params, context).pipe(
+      map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `listerProduitsPhyto()` */
+  static readonly ListerProduitsPhytoPath = '/api/terrain/phytosanitaire/produits';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerProduitsPhyto()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerProduitsPhyto$Response(params?: ListerProduitsPhyto$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<ProduitPhytoDto>>> {
+    return listerProduitsPhyto(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerProduitsPhyto$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerProduitsPhyto(params?: ListerProduitsPhyto$Params, context?: HttpContext): Observable<Array<ProduitPhytoDto>> {
+    return this.listerProduitsPhyto$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<ProduitPhytoDto>>): Array<ProduitPhytoDto> => r.body)
+    );
+  }
+
+  /** Path part for operation `creerProduitPhyto()` */
+  static readonly CreerProduitPhytoPath = '/api/terrain/phytosanitaire/produits';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `creerProduitPhyto()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerProduitPhyto$Response(params: CreerProduitPhyto$Params, context?: HttpContext): Observable<StrictHttpResponse<ProduitPhytoDto>> {
+    return creerProduitPhyto(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `creerProduitPhyto$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerProduitPhyto(params: CreerProduitPhyto$Params, context?: HttpContext): Observable<ProduitPhytoDto> {
+    return this.creerProduitPhyto$Response(params, context).pipe(
+      map((r: StrictHttpResponse<ProduitPhytoDto>): ProduitPhytoDto => r.body)
+    );
+  }
+
+  /** Path part for operation `lireProduitPhyto()` */
+  static readonly LireProduitPhytoPath = '/api/terrain/phytosanitaire/produits/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireProduitPhyto()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireProduitPhyto$Response(params: LireProduitPhyto$Params, context?: HttpContext): Observable<StrictHttpResponse<ProduitPhytoDto>> {
+    return lireProduitPhyto(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireProduitPhyto$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireProduitPhyto(params: LireProduitPhyto$Params, context?: HttpContext): Observable<ProduitPhytoDto> {
+    return this.lireProduitPhyto$Response(params, context).pipe(
+      map((r: StrictHttpResponse<ProduitPhytoDto>): ProduitPhytoDto => r.body)
+    );
+  }
+
+  /** Path part for operation `modifierProduitPhyto()` */
+  static readonly ModifierProduitPhytoPath = '/api/terrain/phytosanitaire/produits/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `modifierProduitPhyto()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierProduitPhyto$Response(params: ModifierProduitPhyto$Params, context?: HttpContext): Observable<StrictHttpResponse<ProduitPhytoDto>> {
+    return modifierProduitPhyto(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `modifierProduitPhyto$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierProduitPhyto(params: ModifierProduitPhyto$Params, context?: HttpContext): Observable<ProduitPhytoDto> {
+    return this.modifierProduitPhyto$Response(params, context).pipe(
+      map((r: StrictHttpResponse<ProduitPhytoDto>): ProduitPhytoDto => r.body)
+    );
+  }
+
+  /** Path part for operation `desactiverProduitPhyto()` */
+  static readonly DesactiverProduitPhytoPath = '/api/terrain/phytosanitaire/produits/{id}/desactiver';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `desactiverProduitPhyto()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  desactiverProduitPhyto$Response(params: DesactiverProduitPhyto$Params, context?: HttpContext): Observable<StrictHttpResponse<ProduitPhytoDto>> {
+    return desactiverProduitPhyto(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `desactiverProduitPhyto$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  desactiverProduitPhyto(params: DesactiverProduitPhyto$Params, context?: HttpContext): Observable<ProduitPhytoDto> {
+    return this.desactiverProduitPhyto$Response(params, context).pipe(
+      map((r: StrictHttpResponse<ProduitPhytoDto>): ProduitPhytoDto => r.body)
+    );
+  }
+
+  /** Path part for operation `reactiverProduitPhyto()` */
+  static readonly ReactiverProduitPhytoPath = '/api/terrain/phytosanitaire/produits/{id}/reactiver';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `reactiverProduitPhyto()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactiverProduitPhyto$Response(params: ReactiverProduitPhyto$Params, context?: HttpContext): Observable<StrictHttpResponse<ProduitPhytoDto>> {
+    return reactiverProduitPhyto(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `reactiverProduitPhyto$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactiverProduitPhyto(params: ReactiverProduitPhyto$Params, context?: HttpContext): Observable<ProduitPhytoDto> {
+    return this.reactiverProduitPhyto$Response(params, context).pipe(
+      map((r: StrictHttpResponse<ProduitPhytoDto>): ProduitPhytoDto => r.body)
+    );
+  }
+
+  /** Path part for operation `registrePhytoPdf()` */
+  static readonly RegistrePhytoPdfPath = '/api/terrain/phytosanitaire/registre/pdf';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `registrePhytoPdf()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  registrePhytoPdf$Response(params: RegistrePhytoPdf$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<string>>> {
+    return registrePhytoPdf(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `registrePhytoPdf$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  registrePhytoPdf(params: RegistrePhytoPdf$Params, context?: HttpContext): Observable<Array<string>> {
+    return this.registrePhytoPdf$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<string>>): Array<string> => r.body)
     );
   }
 

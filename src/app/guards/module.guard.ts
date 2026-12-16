@@ -77,6 +77,8 @@ export const DROITS_PAR_ROUTE: readonly [string, string[]][] = [
   // Stock v2
   ['stock-v2/stocks-approvisionnement/tableau-bord', ['stock.tableauBord']],
   ['stock-v2/stocks-approvisionnement/produits', ['stock.catalogue']],
+  ['stock-v2/stocks-approvisionnement/magasins', ['stock.catalogue']],
+  ['stock-v2/stocks-approvisionnement/cas-a-trancher', ['stock.catalogue']],
   ['stock-v2/stocks-approvisionnement/inventaires', ['stock.inventaires']],
   ['stock-v2/stocks-approvisionnement/synthese', ['stock.synthese']],
   ['stock-v2/stocks-approvisionnement/approvisionnement', ['stock.approvisionnement']],

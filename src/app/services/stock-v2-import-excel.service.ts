@@ -10,8 +10,8 @@ import {
   ProduitImportPayload,
   ResultatValidation,
 } from '../models/stock-v2-import.model';
-import { TypeProduit, UniteStock } from '../models/stock-v2-produit.model';
-import { LIBELLES_TYPE_PRODUIT, LIBELLES_UNITE } from '../constants/stock.constants';
+import { UniteStock } from '../models/stock-v2-produit.model';
+import { LIBELLES_FAMILLE, LIBELLES_UNITE } from '../constants/stock.constants';
 
 const CODE_EXEMPLE = 'EXEMPLE';
 
@@ -39,7 +39,7 @@ export class StockV2ImportExcelService {
       [
         CODE_EXEMPLE,
         'Détergent multi-surfaces 5L',
-        'Consommable',
+        'Consommables',
         'Produits d\'entretien',
         'Détergents',
         'L',
@@ -61,7 +61,7 @@ export class StockV2ImportExcelService {
       ['2. La ligne d\'exemple (code « EXEMPLE ») est ignorée à l\'import — vous pouvez la supprimer ou la conserver.'],
       [''],
       ['3. Valeurs acceptées (énumérations) :'],
-      ['   • Type : ' + Object.values(LIBELLES_TYPE_PRODUIT).join(', ')],
+      ['   • Famille : ' + Object.values(LIBELLES_FAMILLE).join(', ')],
       ['   • Unité : ' + Object.values(LIBELLES_UNITE).join(', ')],
       ['   • Actif : Oui / Non (vide = Oui)'],
       [''],
@@ -182,7 +182,7 @@ export class StockV2ImportExcelService {
     const libelle = this.lireTexte(row, 'Libellé *');
     if (!libelle) pousser('Libellé *', row['Libellé *'], 'Libellé obligatoire.');
 
-    const typeProduit = this.lireType(row, 'Type *', pousser);
+    const famille = this.lireFamille(row, 'Famille *', pousser);
     const unite = this.lireUnite(row, 'Unité *', pousser);
 
     const categorieLibelle = this.lireTexte(row, 'Catégorie') || undefined;
@@ -201,7 +201,7 @@ export class StockV2ImportExcelService {
         numeroLigne,
         code,
         libelle,
-        typeProduit: typeProduit!,
+        famille: famille!,
         categorieLibelle,
         sousCategorie,
         unite: unite!,
@@ -226,27 +226,35 @@ export class StockV2ImportExcelService {
     return String(v).trim();
   }
 
-  private lireType(
+  /**
+   * Famille (1e) : libellé ou code d'une des familles du catalogue. Les anciens types
+   * (« Produit fini », « EPI »…) sont encore reconnus, comme le fait la migration 0040.
+   */
+  private lireFamille(
     row: Record<string, unknown>,
     colonne: string,
     pousser: (colonne: string, valeur: unknown, msg: string) => void,
-  ): TypeProduit | undefined {
+  ): string | undefined {
     const v = this.lireTexte(row, colonne);
     if (!v) {
-      pousser(colonne, row[colonne], 'Type obligatoire.');
+      pousser(colonne, row[colonne], 'Famille obligatoire.');
       return undefined;
     }
     const norm = this.normaliserEnum(v);
-    const correspondance: Record<string, TypeProduit> = {
-      produitfini: 'PRODUIT_FINI',
-      matierepremiere: 'MATIERE_PREMIERE',
-      consommable: 'CONSOMMABLE',
-      epi: 'EPI',
+    const correspondance: Record<string, string> = {
+      produitfini: 'PRODUITS_FINIS',
+      matierepremiere: 'MATIERES_PREMIERES',
+      consommable: 'CONSOMMABLES',
+      epi: 'EPI_TENUES',
       materiel: 'MATERIEL',
     };
+    for (const [code, libelle] of Object.entries(LIBELLES_FAMILLE)) {
+      correspondance[this.normaliserEnum(code)] = code;
+      correspondance[this.normaliserEnum(libelle)] = code;
+    }
     const found = correspondance[norm];
     if (found) return found;
-    pousser(colonne, v, 'Type invalide — valeurs : ' + Object.values(LIBELLES_TYPE_PRODUIT).join(', ') + '.');
+    pousser(colonne, v, 'Famille invalide — valeurs : ' + Object.values(LIBELLES_FAMILLE).join(', ') + '.');
     return undefined;
   }
 
@@ -309,7 +317,7 @@ export class StockV2ImportExcelService {
 
   private normaliserEntete(s: string): string {
     return String(s ?? '')
-      .replace(/ /g, ' ')
+      .replace(/\u00a0/g, ' ')
       .replace(/[‘’‛′]/g, "'")
       .normalize('NFD')
       .replace(/[̀-ͯ]/g, '')

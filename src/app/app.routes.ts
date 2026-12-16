@@ -222,6 +222,8 @@ export const routes: Routes = [
             // ─── Stock v2 — 7.3 Stocks & Approvisionnement ───────────────────────
             // Catalogue produits (ordre important : /categories, /nouveau, /:id/modifier AVANT /:id)
             { path: 'stock-v2/stocks-approvisionnement/produits', loadComponent: () => import('./adminPage/stock-v2/stocks-approvisionnement/catalogue-produits/liste-produits/liste-produits.component').then(m => m.ListeProduitsComponent) },
+            { path: 'stock-v2/stocks-approvisionnement/magasins', loadComponent: () => import('./adminPage/stock-v2/stocks-approvisionnement/magasins/magasins.component').then(m => m.MagasinsComponent) },
+            { path: 'stock-v2/stocks-approvisionnement/cas-a-trancher', loadComponent: () => import('./adminPage/stock-v2/stocks-approvisionnement/cas-a-trancher-articles/cas-a-trancher-articles.component').then(m => m.CasATrancherArticlesComponent) },
             { path: 'stock-v2/stocks-approvisionnement/produits/categories', loadComponent: () => import('./adminPage/stock-v2/stocks-approvisionnement/catalogue-produits/arborescence-categories/arborescence-categories.component').then(m => m.ArborescenceCategoriesComponent) },
             { path: 'stock-v2/stocks-approvisionnement/produits/nouveau', loadComponent: () => import('./adminPage/stock-v2/stocks-approvisionnement/catalogue-produits/formulaire-produit/formulaire-produit.component').then(m => m.FormulaireProduitComponent) },
             { path: 'stock-v2/stocks-approvisionnement/produits/:id/modifier', loadComponent: () => import('./adminPage/stock-v2/stocks-approvisionnement/catalogue-produits/formulaire-produit/formulaire-produit.component').then(m => m.FormulaireProduitComponent) },

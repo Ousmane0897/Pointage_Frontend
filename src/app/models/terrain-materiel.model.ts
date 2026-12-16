@@ -22,10 +22,14 @@ export type StatutMateriel =
   | 'EN_MAINTENANCE'
   | 'EN_PANNE'
   | 'HORS_SERVICE'
-  | 'EN_TRANSIT';
+  | 'EN_TRANSIT'
+  /** Retiré du parc (1e) : posé par /desactiver avec un motif, levé par /reactiver. ≠ HORS_SERVICE (en panne). */
+  | 'REFORME';
 
 export interface Materiel {
   id?: string;
+  /** Article du catalogue (1e, famille matériel) : obligatoire à la création et pour modifier la fiche. */
+  articleId?: string;
   code: string;               // référence interne, ex: MAT-AUTOLAV-001
   nom: string;
   type: TypeMateriel;
@@ -46,6 +50,7 @@ export interface Materiel {
   prochaineMaintenance?: string;
 
   observations?: string;
+  motifDesactivation?: string; // lecture seule : motif de la réforme
   createdAt?: string;
   updatedAt?: string;
 }
@@ -56,7 +61,9 @@ export type TypeEvenementMateriel =
   | 'PANNE'
   | 'REPARATION'
   | 'REMPLACEMENT'
-  | 'MISE_HORS_SERVICE';
+  | 'MISE_HORS_SERVICE'
+  | 'REFORME'
+  | 'RETOUR_AU_PARC';
 
 export interface EvenementMateriel {
   id?: string;
