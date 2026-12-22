@@ -59,7 +59,7 @@ Un passage ne compte que si **son résumé atteint ce total** : « N passed », 
 
 **Écart avec la demande initiale** : le front n'est pas servi par `ng serve` mais par un build statique, faute de mémoire (voir ci-dessus) ; `ng serve` reste possible (`npm run e2e:serve`) et il est réutilisé s'il tourne. Le backend, lui, est toujours démarré neuf, pour que son jeu de départ corresponde à la base remise à zéro.
 
-Le profil `e2e` crée le jeu de départ par Mongock (ChangeUnits `9101`, `9102`, `9103` (1d), `9104` (1d-2) et `9105` (1e), `@Profile("e2e")`, sur le modèle du profil `demo`) :
+Le profil `e2e` crée le jeu de départ par Mongock (ChangeUnits `9101`, `9102`, `9103` (1d), `9104` (1d-2), `9105` (1e) et `9106` (1f), `@Profile("e2e")`, sur le modèle du profil `demo`) :
 
 | Donnée | Valeur |
 |---|---|
@@ -80,6 +80,10 @@ Le profil `e2e` crée le jeu de départ par Mongock (ChangeUnits `9101`, `9102`,
 | Articles (un par parcours) et stock initial | `E2E-ENTREE` 0, `E2E-SORTIE` 50, `E2E-ABANDON` 0, `E2E-ANNULATION` 30, `E2E-INVENTAIRE` 20 |
 | Prestataire catalogue (1e) | `articles@e2e.pointic.test` / `E2E_STOCK_PASSWORD` : compte **EXTERNE** (date de fin dans un an), profil `E2E-ARTICLES-CHIMIE-PHYTO` (SAISIE sur `productionChimie.matieresPremieres` et `terrain.phytosanitaire`) |
 | Référentiel article (1e) | articles libres `E2E-ART-MAT` « Autolaveuse 50 L » (MATERIEL), `E2E-ART-MP` « Tensioactif essai » (MP, KG), `E2E-ART-PHY` « Désherbant essai » (consommable, L) ; magasins `MAG-CENTRAL` et `MAG-ATELIER` (0046) |
+| Commercial et Finances (1f) | `commercial@e2e.pointic.test` (RESPONSABLE_COMMERCIAL, **sans CA_SITES**) et `finances@e2e.pointic.test` (RESPONSABLE_FINANCES) / `E2E_STOCK_PASSWORD`, comptes **EXTERNES** |
+| Tiers (1f) | clients « Client essai Alpha » (CLIENT, NINEA `E2E000000001`) et « Prospect essai Bêta » ; fournisseurs « Fournisseur essai Chimie » (NINEA `E2E000000101`, choisi par les bons d'entrée d'achat) et « Fournisseur essai Matériel » ; les bons de sortie CLIENT désignent « Client essai Alpha » |
+| Contrat et grilles (1f) | contrat en brouillon de « Client essai Alpha » sur `E2E-S1` ; grille `E2E-GRILLE` (version en vigueur, revalorisation programmée au mois suivant) ; grille `E2E-GRILLE-REPRISE` (n° IPRES, RIB et banque à trancher, employé actif `E2E-P01`) |
+| Cas des tiers (1f) | ouverts par les migrations rejouées : chantiers « Hôtel Essai Teranga » / « Hotel Essai Terenga » (clients proches) ; articles « Nettoyage Pro Dakar » / « Nettoyage Pro Dakar SA » (fournisseurs proches) |
 | Cas du catalogue (1e) | ouverts par les migrations rejouées : reclassement proposé de `E2E-BIDON` « Bidon 20 L vide » (consommables → emballages) ; unités `E2E-MONO-1`/`E2E-MONO-2` « Monobrosse essai » sans article (un groupe ; `E2E-MAT-1` en forme un second) ; produit phyto « Herbicide repris » (`E2E-HOM-1`) → article `PHY-E2E-HOM-1` en L, unité à confirmer |
 
 Le front d'essai est servi sur `127.0.0.1:4300`, déjà autorisé par le CORS du backend (motif `http://127.0.0.1:*`) : aucune origine n'a été ajoutée. Il appelle l'API sur **`127.0.0.1:8089`** (et non `localhost`) : depuis 1g, le cookie de rafraîchissement est `SameSite=Strict` et n'est envoyé qu'entre front et API du même site ; avec `localhost`, chaque rechargement perdait la session.
@@ -91,8 +95,8 @@ Le dev (backend 8080, front 4200, base `cleanic`) peut tourner en même temps, s
 | Fichier | Vérifie |
 |---|---|
 | `connexion.spec.ts` | connexion de la Directrice, puis tableau de bord, aucun jeton dans `localStorage` (1g) ; déconnexion, espace admin refusé |
-| `bon-entree.spec.ts` | création (`BROUILLON-…`), soumission, validation, puis numéro `BE-<année>-0001` ; stock 0 → 25 |
-| `bon-sortie-annulation.spec.ts` | création, validation (`BS-<année>-…`), stock 50 → 40 ; annulation motivée, puis bandeau « annulé » avec le motif, stock rétabli à 50 |
+| `bon-entree.spec.ts` | création (`BROUILLON-…`, achat chez « Fournisseur essai Chimie » choisi par sa fiche depuis 1f), soumission, validation, puis numéro `BE-<année>-0001` ; stock 0 → 25 |
+| `bon-sortie-annulation.spec.ts` | création (destinataire « Client essai Alpha » choisi par sa fiche depuis 1f), validation (`BS-<année>-…`), stock 50 → 40 ; annulation motivée, puis bandeau « annulé » avec le motif, stock rétabli à 50 |
 | `abandon-brouillon.spec.ts` | brouillon abandonné, puis bandeau « abandonné », toujours `BROUILLON-…`, compteur `compteurs_pieces` inchangé |
 | `motif-trop-court.spec.ts` | motif de 4 puis 9 caractères : message d'erreur, bouton désactivé, pièce restée effective |
 | `inventaire.spec.ts` | planification (sélection d'un article), comptage 17 pour 20 avec justification, validation, clôture (`INV-<année>-…`) ; stock 20 → 17 |
@@ -117,6 +121,12 @@ Le dev (backend 8080, front 4200, base `cleanic`) peut tourner en même temps, s
 | `magasins.spec.ts` | magasins de départ listés ; stock déporté : enregistrement impossible sans site, puis créé ; code déjà pris refusé (409, message) ; désactivation motivée, visible avec « magasins désactivés », réactivation (1e) |
 | `materiel-article.spec.ts` | technicienne qualité : unité refusée sans article, puis créée depuis `E2E-ART-MAT` ; réformée (motif) : hors de la liste par défaut, retrouvée par le filtre « Réformé », remise au parc ; unité reprise sans article (`E2E-MAT-1`) signalée à la modification (1e) |
 | `cas-a-trancher-articles.spec.ts` | Stock : reclassement du bidon appliqué (famille Emballages dans le catalogue) ; unité du phyto repris corrigée en KG (IGNORER absent), listée dans « Traités » ; groupe « Monobrosse essai » : article créé (CREER, IGNORER absent) (1e) |
+
+| `cas-a-trancher-tiers.spec.ts` | Commercial : les deux hôtels proches fusionnés dans la fiche gardée (la fiche en cause n'est pas proposée), listés dans « Traités » ; Finances : « Nettoyage Pro Dakar » et « … SA » restent distincts ; RH : n° IPRES de la grille reprise → employeur (« employé » absent), RIB → le seul employé rattaché (1f) |
+| `contrat-client.spec.ts` | Responsable Commercial : montant masqué (sans CA_SITES), brouillon validé, statut « En cours » et numéro `CTR-<année>-NNNN` ; Directrice : nouveau contrat de « Prospect essai Bêta » avec montant, enregistré puis abandonné (1f) |
+| `grille-salariale.spec.ts` | RH : revalorisation programmée annulée avec un motif (version en vigueur sans « Annuler ») ; nouvelle version au 1er d'un mois futur (salaire en lecture hors préparation) ; grille reprise non désactivable (409 `GRILLE_UTILISEE`, message affiché) (1f) |
+| `referentiel-client.spec.ts` | Responsable Commercial : client créé avec un code `CLI-` du serveur, retrouvé par la recherche ; raison sociale déjà prise (casse et espaces ignorés) refusée ; prospect désactivé (motif) puis réactivé (1f) |
+| `referentiel-fournisseur.spec.ts` | Responsable Finances : fournisseur créé (`FRS-`), NINEA déjà pris refusé ; fournisseur désactivé (motif), visible avec les inactifs, puis réactivé (1f) |
 
 Chaque écran parcouru est aussi capturé en **360 px de large** (Android d'entrée de gamme, CDC §14) dans `e2e-resultats/captures-360/`.
 

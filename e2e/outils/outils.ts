@@ -35,6 +35,10 @@ export const COMPTES = {
    * chimie et le phyto Terrain (fiche MP et produit phyto créés depuis un article).
    */
   articles: { email: 'articles@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
+  /** Responsable Commercial (1f, `E2eTiersSeed`) : clients et contrats clients en entier, **sans CA_SITES**. */
+  commercial: { email: 'commercial@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
+  /** Responsable Finances (1f, `E2eTiersSeed`) : fournisseurs en entier. */
+  finances: { email: 'finances@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
 } as const;
 
 /** URL du backend d'essai (profil e2e), pour les appels d'API directs d'un parcours. */
@@ -77,6 +81,13 @@ export const ROUTES = {
   nouveauProduit: '/admin/stock-v2/stocks-approvisionnement/produits/nouveau',
   magasins: '/admin/stock-v2/stocks-approvisionnement/magasins',
   casATrancherArticles: '/admin/stock-v2/stocks-approvisionnement/cas-a-trancher',
+  clients: '/admin/commercial/clients',
+  contratsClients: '/admin/commercial/contrats',
+  fournisseurs: '/admin/finances/fournisseurs',
+  casATrancherClients: '/admin/commercial/cas-a-trancher',
+  casATrancherFournisseurs: '/admin/finances/cas-a-trancher',
+  grilleSalariale: '/admin/rh/paie/grille-salariale',
+  casATrancherGrille: '/admin/rh/paie/grille-salariale/cas-a-trancher',
 };
 
 /**
