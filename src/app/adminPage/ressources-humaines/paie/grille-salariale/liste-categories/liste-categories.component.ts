@@ -23,6 +23,13 @@ import {
   RegimeIpres,
 } from '../../../../../models/grille-salariale.model';
 import { ChampMasqueComponent } from '../../../../../shared/champ-masque/champ-masque.component';
+import { MatDialog } from '@angular/material/dialog';
+import { DroitsService } from '../../../../../services/droits.service';
+import {
+  DesactivationDialogComponent,
+  DesactivationDialogResult,
+  messageRefusDesactivation,
+} from '../../../../../shared/desactivation-dialog/desactivation-dialog.component';
 
 @Component({
   selector: 'app-liste-categories',
@@ -38,6 +45,9 @@ export class ListeCategoriesComponent implements OnInit, OnDestroy {
   errorMessage = '';
 
   filtresForm: FormGroup;
+  readonly peutSaisir: boolean;
+  readonly peutDesactiver: boolean;
+  readonly peutTrancher: boolean;
   private refresh$ = new BehaviorSubject<void>(undefined);
   private destroy$ = new Subject<void>();
 
@@ -46,7 +56,12 @@ export class ListeCategoriesComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private router: Router,
     private toastr: ToastrService,
+    private dialog: MatDialog,
+    droits: DroitsService,
   ) {
+    this.peutSaisir = droits.peut('rh.grilleSalariale', 'SAISIE');
+    this.peutDesactiver = droits.peut('rh.grilleSalariale', 'TOUT');
+    this.peutTrancher = droits.peut('rh.grilleSalariale', 'VALIDATION');
     this.filtresForm = this.fb.group({
       q: [''],
       regimeIpres: [''],
@@ -101,31 +116,41 @@ export class ListeCategoriesComponent implements OnInit, OnDestroy {
     this.router.navigate(['/admin/rh/paie/grille-salariale', cat.id, 'modifier']);
   }
 
-  supprimer(cat: CategorieProfessionnelle): void {
+  /** Désactivation motivée (TOUT) ; refusée (409 `GRILLE_UTILISEE`) tant que des employés actifs y sont rattachés. */
+  desactiver(cat: CategorieProfessionnelle): void {
     if (!cat.id) return;
-    if (!confirm(`Supprimer la catégorie « ${cat.libelle} » ?`)) return;
-    this.grilleService.supprimer(cat.id)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.toastr.success('Catégorie supprimée.');
-          this.refresh$.next();
+    const id = cat.id;
+    this.dialog
+      .open<DesactivationDialogComponent, unknown, DesactivationDialogResult | null>(DesactivationDialogComponent, {
+        width: '480px',
+        data: {
+          titre: 'Désactiver la grille',
+          libelle: `${cat.code} — ${cat.libelle}`,
+          consequences: ["Elle n'est plus proposée au calcul des bulletins ; ses versions et son historique sont conservés."],
         },
-        error: () => this.toastr.error('Suppression impossible.'),
+      })
+      .afterClosed()
+      .subscribe(res => {
+        if (!res) return;
+        this.grilleService.desactiver(id, res.motif).pipe(takeUntil(this.destroy$)).subscribe({
+          next: () => {
+            this.toastr.success('Grille désactivée.');
+            this.refresh$.next();
+          },
+          error: err => this.toastr.error(messageRefusDesactivation(err, 'Désactivation impossible.')),
+        });
       });
   }
 
-  basculerActif(cat: CategorieProfessionnelle): void {
+  reactiver(cat: CategorieProfessionnelle): void {
     if (!cat.id) return;
-    this.grilleService.basculerActif(cat.id, !cat.actif)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.toastr.success(cat.actif ? 'Catégorie désactivée.' : 'Catégorie activée.');
-          this.refresh$.next();
-        },
-        error: () => this.toastr.error('Opération impossible.'),
-      });
+    this.grilleService.reactiver(cat.id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.toastr.success('Grille réactivée.');
+        this.refresh$.next();
+      },
+      error: err => this.toastr.error(messageRefusDesactivation(err, 'Réactivation impossible.')),
+    });
   }
 
   formaterFCFA(n: number): string {

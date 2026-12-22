@@ -108,19 +108,23 @@
         </tr>
       </thead>
       <tbody class="divide-y divide-gray-100">
-        <tr *ngFor="let cat of categories; trackBy: trackById" class="hover:bg-gray-50 transition-colors">
-          <td class="px-4 py-3 font-mono text-xs text-gray-700">{{ cat.code }}</td>
+        <tr *ngFor="let cat of categories; trackBy: trackById" class="hover:bg-gray-50 transition-colors"
+            data-testid="grille-ligne" [ngClass]="{ 'opacity-60': !cat.actif }">
+          <td class="px-4 py-3 font-mono text-xs text-gray-700" data-testid="grille-code">{{ cat.code }}</td>
           <td class="px-4 py-3">
             <div class="font-medium text-gray-800">{{ cat.libelle }}</div>
             <div class="text-xs text-gray-500" *ngIf="cat.description">{{ cat.description }}</div>
+            <div class="text-xs text-indigo-600" *ngIf="cat.prochaineDateEffet" data-testid="grille-prochaine-version">
+              Nouvelle version au {{ cat.prochaineDateEffet | date:'dd/MM/yyyy' }}
+            </div>
           </td>
           <td class="px-4 py-3 text-right font-medium text-gray-800"><app-champ-masque [objet]="cat" champ="salaireBase">{{ formaterFCFA(cat.salaireBase) }}</app-champ-masque></td>
           <td class="px-4 py-3 text-right text-gray-600">
-            <span class="text-xs text-gray-400 mr-1">({{ cat.primes.length }})</span>
+            <span class="text-xs text-gray-400 mr-1">({{ cat.primes?.length ?? 0 }})</span>
             {{ formaterFCFA(totalPrimes(cat)) }}
           </td>
           <td class="px-4 py-3 text-right text-gray-600">
-            <span class="text-xs text-gray-400 mr-1">({{ cat.indemnites.length }})</span>
+            <span class="text-xs text-gray-400 mr-1">({{ cat.indemnites?.length ?? 0 }})</span>
             {{ formaterFCFA(totalIndemnites(cat)) }}
           </td>
           <td class="px-4 py-3">
@@ -130,30 +134,36 @@
             </span>
           </td>
           <td class="px-4 py-3 text-center">
-            <button
-              type="button"
-              (click)="basculerActif(cat)"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors"
-              [ngClass]="cat.actif ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'">
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
+              [ngClass]="cat.actif ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'"
+              [title]="cat.motifDesactivation || ''" data-testid="grille-etat">
               <span class="w-1.5 h-1.5 rounded-full" [ngClass]="cat.actif ? 'bg-emerald-500' : 'bg-gray-400'"></span>
               {{ cat.actif ? 'Active' : 'Désactivée' }}
-            </button>
+            </span>
           </td>
           <td class="px-4 py-3 text-right">
             <div class="inline-flex items-center gap-1">
               <button
                 type="button"
                 (click)="modifier(cat)"
-                title="Modifier"
+                title="Ouvrir (versions de la rémunération)" data-testid="grille-modifier"
                 class="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded transition-colors">
                 <lucide-icon name="Pencil" class="w-4 h-4"></lucide-icon>
               </button>
-              <button
+              <button *ngIf="cat.actif && peutDesactiver"
                 type="button"
-                (click)="supprimer(cat)"
-                title="Supprimer"
-                class="p-1.5 text-gray-500 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors">
-                <lucide-icon name="Trash2" class="w-4 h-4"></lucide-icon>
+                (click)="desactiver(cat)"
+                title="Désactiver" data-testid="grille-desactiver"
+                class="p-1.5 text-gray-500 hover:text-amber-600 hover:bg-amber-50 rounded transition-colors">
+                <lucide-icon name="Archive" class="w-4 h-4"></lucide-icon>
+              </button>
+              <button *ngIf="!cat.actif && peutDesactiver"
+                type="button"
+                (click)="reactiver(cat)"
+                title="Réactiver" data-testid="grille-reactiver"
+                class="p-1.5 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 rounded transition-colors">
+                <lucide-icon name="RotateCcw" class="w-4 h-4"></lucide-icon>
               </button>
             </div>
           </td>
