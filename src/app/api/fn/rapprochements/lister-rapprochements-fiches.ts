@@ -12,7 +12,7 @@ import { RapprochementFicheDto } from '../../models/rapprochement-fiche-dto';
 
 export interface ListerRapprochementsFiches$Params {
   statut?: 'A_TRAITER' | 'TRAITE';
-  nature?: 'COMPTE' | 'FICHE_LEGACY' | 'DOUBLON_FICHE' | 'SITE_LIBELLE' | 'ARTICLE_FAMILLE' | 'ARTICLE_LEGACY' | 'ARTICLE_MP' | 'ARTICLE_PHYTO' | 'ARTICLE_MATERIEL';
+  nature?: 'COMPTE' | 'FICHE_LEGACY' | 'DOUBLON_FICHE' | 'SITE_LIBELLE' | 'ARTICLE_FAMILLE' | 'ARTICLE_LEGACY' | 'ARTICLE_MP' | 'ARTICLE_PHYTO' | 'ARTICLE_MATERIEL' | 'CLIENT_TEXTE' | 'FOURNISSEUR_TEXTE' | 'GRILLE_CHAMP_PAIE';
 }
 
 export function listerRapprochementsFiches(http: HttpClient, rootUrl: string, params?: ListerRapprochementsFiches$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<RapprochementFicheDto>>> {

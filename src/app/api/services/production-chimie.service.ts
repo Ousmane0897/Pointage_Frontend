@@ -11,6 +11,8 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { ajustementMatierePremiere } from '../fn/production-chimie/ajustement-matiere-premiere';
+import { AjustementMatierePremiere$Params } from '../fn/production-chimie/ajustement-matiere-premiere';
 import { annulerOrdreFabrication } from '../fn/production-chimie/annuler-ordre-fabrication';
 import { AnnulerOrdreFabrication$Params } from '../fn/production-chimie/annuler-ordre-fabrication';
 import { ComparaisonVersions } from '../models/comparaison-versions';
@@ -72,6 +74,8 @@ import { listerMatieresPremieresActives } from '../fn/production-chimie/lister-m
 import { ListerMatieresPremieresActives$Params } from '../fn/production-chimie/lister-matieres-premieres-actives';
 import { listerMatieresPremieresSousSeuil } from '../fn/production-chimie/lister-matieres-premieres-sous-seuil';
 import { ListerMatieresPremieresSousSeuil$Params } from '../fn/production-chimie/lister-matieres-premieres-sous-seuil';
+import { listerMouvementsChimie } from '../fn/production-chimie/lister-mouvements-chimie';
+import { ListerMouvementsChimie$Params } from '../fn/production-chimie/lister-mouvements-chimie';
 import { listOrdreFabrication } from '../fn/production-chimie/list-ordre-fabrication';
 import { ListOrdreFabrication$Params } from '../fn/production-chimie/list-ordre-fabrication';
 import { MatierePremiereDto } from '../models/matiere-premiere-dto';
@@ -81,16 +85,20 @@ import { modifierFormulation } from '../fn/production-chimie/modifier-formulatio
 import { ModifierFormulation$Params } from '../fn/production-chimie/modifier-formulation';
 import { modifierMatierePremiere } from '../fn/production-chimie/modifier-matiere-premiere';
 import { ModifierMatierePremiere$Params } from '../fn/production-chimie/modifier-matiere-premiere';
+import { MouvementStockChimieDto } from '../models/mouvement-stock-chimie-dto';
 import { OrdreFabricationDto } from '../models/ordre-fabrication-dto';
 import { PageResponseControleQualiteDto } from '../models/page-response-controle-qualite-dto';
 import { PageResponseFicheFormulationDto } from '../models/page-response-fiche-formulation-dto';
 import { PageResponseFormatConditionnementDto } from '../models/page-response-format-conditionnement-dto';
 import { PageResponseMatierePremiereDto } from '../models/page-response-matiere-premiere-dto';
+import { PageResponseMouvementStockChimieDto } from '../models/page-response-mouvement-stock-chimie-dto';
 import { PageResponseOrdreFabricationDto } from '../models/page-response-ordre-fabrication-dto';
 import { reactiverFormatConditionnement } from '../fn/production-chimie/reactiver-format-conditionnement';
 import { ReactiverFormatConditionnement$Params } from '../fn/production-chimie/reactiver-format-conditionnement';
 import { reactiverMatierePremiere } from '../fn/production-chimie/reactiver-matiere-premiere';
 import { ReactiverMatierePremiere$Params } from '../fn/production-chimie/reactiver-matiere-premiere';
+import { receptionMatierePremiere } from '../fn/production-chimie/reception-matiere-premiere';
+import { ReceptionMatierePremiere$Params } from '../fn/production-chimie/reception-matiere-premiere';
 import { restaurerVersionFormulation } from '../fn/production-chimie/restaurer-version-formulation';
 import { RestaurerVersionFormulation$Params } from '../fn/production-chimie/restaurer-version-formulation';
 import { supprimerFicheSecuriteMatierePremiere } from '../fn/production-chimie/supprimer-fiche-securite-matiere-premiere';
@@ -1108,6 +1116,81 @@ export class ProductionChimieService extends BaseService {
   reactiverMatierePremiere(params: ReactiverMatierePremiere$Params, context?: HttpContext): Observable<MatierePremiereDto> {
     return this.reactiverMatierePremiere$Response(params, context).pipe(
       map((r: StrictHttpResponse<MatierePremiereDto>): MatierePremiereDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerMouvementsChimie()` */
+  static readonly ListerMouvementsChimiePath = '/api/production-chimie/stock-chimie/mouvements';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerMouvementsChimie()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerMouvementsChimie$Response(params?: ListerMouvementsChimie$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponseMouvementStockChimieDto>> {
+    return listerMouvementsChimie(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerMouvementsChimie$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerMouvementsChimie(params?: ListerMouvementsChimie$Params, context?: HttpContext): Observable<PageResponseMouvementStockChimieDto> {
+    return this.listerMouvementsChimie$Response(params, context).pipe(
+      map((r: StrictHttpResponse<PageResponseMouvementStockChimieDto>): PageResponseMouvementStockChimieDto => r.body)
+    );
+  }
+
+  /** Path part for operation `ajustementMatierePremiere()` */
+  static readonly AjustementMatierePremierePath = '/api/production-chimie/stock-chimie/mouvements/ajustement';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `ajustementMatierePremiere()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  ajustementMatierePremiere$Response(params: AjustementMatierePremiere$Params, context?: HttpContext): Observable<StrictHttpResponse<MouvementStockChimieDto>> {
+    return ajustementMatierePremiere(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `ajustementMatierePremiere$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  ajustementMatierePremiere(params: AjustementMatierePremiere$Params, context?: HttpContext): Observable<MouvementStockChimieDto> {
+    return this.ajustementMatierePremiere$Response(params, context).pipe(
+      map((r: StrictHttpResponse<MouvementStockChimieDto>): MouvementStockChimieDto => r.body)
+    );
+  }
+
+  /** Path part for operation `receptionMatierePremiere()` */
+  static readonly ReceptionMatierePremierePath = '/api/production-chimie/stock-chimie/mouvements/reception';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `receptionMatierePremiere()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  receptionMatierePremiere$Response(params: ReceptionMatierePremiere$Params, context?: HttpContext): Observable<StrictHttpResponse<MouvementStockChimieDto>> {
+    return receptionMatierePremiere(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `receptionMatierePremiere$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  receptionMatierePremiere(params: ReceptionMatierePremiere$Params, context?: HttpContext): Observable<MouvementStockChimieDto> {
+    return this.receptionMatierePremiere$Response(params, context).pipe(
+      map((r: StrictHttpResponse<MouvementStockChimieDto>): MouvementStockChimieDto => r.body)
     );
   }
 

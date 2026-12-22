@@ -89,9 +89,9 @@ export class ComptesComponent implements OnInit {
     this.chargement = true;
     this.erreur = null;
     forkJoin({
-      comptes: this.comptesApi.lister2(),
-      profils: this.profilsApi.lister1(),
-      sites: this.comptesApi.sites(),
+      comptes: this.comptesApi.listerComptes(),
+      profils: this.profilsApi.listerProfils(),
+      sites: this.comptesApi.sitesDesComptes(),
     }).subscribe({
       next: r => {
         this.comptes = r.comptes;
@@ -165,7 +165,7 @@ export class ComptesComponent implements OnInit {
     const c = this.creation;
     this.envoi = true;
     this.erreur = null;
-    this.comptesApi.creer6({
+    this.comptesApi.creerCompte({
       body: {
         type: c.type,
         employeId: c.type === 'INTERNE' ? c.employeId : undefined,
@@ -208,7 +208,7 @@ export class ComptesComponent implements OnInit {
     if (!e?.compte.id || this.envoi) return;
     this.envoi = true;
     this.erreur = null;
-    this.comptesApi.modifier6({
+    this.comptesApi.modifierCompte({
       id: e.compte.id,
       body: {
         profilIds: [...e.profilIds],
@@ -241,7 +241,7 @@ export class ComptesComponent implements OnInit {
     const d = this.desactivation;
     if (!d?.compte.id || d.motif.trim().length < this.MOTIF_MIN || this.envoi) return;
     this.envoi = true;
-    this.comptesApi.desactiver1({ id: d.compte.id, body: { motif: d.motif.trim() } }).subscribe({
+    this.comptesApi.desactiverCompte({ id: d.compte.id, body: { motif: d.motif.trim() } }).subscribe({
       next: () => {
         this.envoi = false;
         this.desactivation = null;
@@ -259,7 +259,7 @@ export class ComptesComponent implements OnInit {
     if (!c.id || this.envoi) return;
     this.envoi = true;
     this.erreur = null;
-    this.comptesApi.reactiver1({ id: c.id }).subscribe({
+    this.comptesApi.reactiverCompte({ id: c.id }).subscribe({
       next: () => {
         this.envoi = false;
         this.toastr.success('Compte réactivé.', 'Comptes');

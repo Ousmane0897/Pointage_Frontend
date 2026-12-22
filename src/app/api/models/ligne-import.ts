@@ -9,6 +9,7 @@ export interface LigneImport {
   dureeVieMois?: number;
   famille?: string;
   fournisseurPrincipal?: string;
+  fournisseurPrincipalId?: string;
   libelle?: string;
   nature?: 'CONSOMMABLE' | 'DURABLE';
   numeroLigne?: number;

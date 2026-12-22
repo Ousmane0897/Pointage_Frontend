@@ -5,11 +5,11 @@
 import { AffectationSiteDto } from '../models/affectation-site-dto';
 import { ContactUrgenceDto } from '../models/contact-urgence-dto';
 import { EnfantEmployeDto } from '../models/enfant-employe-dto';
+import { ModePaiement } from '../models/mode-paiement';
 export interface DossierEmployeBulkLigneDto {
   adresse?: string;
   affectations?: Array<AffectationSiteDto>;
   agentId?: string;
-  banque?: string;
   categorieCode?: string;
   contactUrgence?: ContactUrgenceDto;
   dateCreationAgentId?: string;
@@ -25,6 +25,7 @@ export interface DossierEmployeBulkLigneDto {
   id?: string;
   joursTravail?: string;
   matricule?: string;
+  modePaiement?: ModePaiement;
   nationalite?: string;
   nom?: string;
   nombreEnfants?: number;
@@ -34,7 +35,6 @@ export interface DossierEmployeBulkLigneDto {
   photoUrl?: string;
   poste?: string;
   prenom?: string;
-  rib?: string;
   siteAffecte?: string;
   situationMatrimoniale?: 'CELIBATAIRE' | 'MARIE' | 'DIVORCE' | 'VEUF';
   statut?: 'ACTIF' | 'EN_PERIODE_ESSAI' | 'SUSPENDU' | 'SORTI';

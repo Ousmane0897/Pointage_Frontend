@@ -11,6 +11,8 @@ export interface MatierePremiereDto {
   ficheSecuriteNom?: string;
   ficheSecuriteUrl?: string;
   fournisseur?: string;
+  fournisseurId?: string;
+  fournisseurOrigine?: string;
   id?: string;
   matiereActivePct?: number;
   motifDesactivation?: string;

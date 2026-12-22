@@ -13,6 +13,8 @@ export interface ProduitPhytoDto {
   doseRecommandee?: string;
   fdsUrl?: string;
   fournisseur?: string;
+  fournisseurId?: string;
+  fournisseurOrigine?: string;
   id?: string;
   matiereActive?: string;
   motifDesactivation?: string;

@@ -15,6 +15,7 @@ export interface ProduitDto {
   ficheTechniqueNom?: string;
   ficheTechniqueUrl?: string;
   fournisseurPrincipal?: string;
+  fournisseurPrincipalId?: string;
   id?: string;
   libelle?: string;
   methodeValorisation?: 'CUMP' | 'DERNIER_PRIX' | 'FIXE';

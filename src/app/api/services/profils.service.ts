@@ -11,22 +11,22 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
-import { catalogue } from '../fn/profils/catalogue';
-import { Catalogue$Params } from '../fn/profils/catalogue';
+import { catalogueDroits } from '../fn/profils/catalogue-droits';
+import { CatalogueDroits$Params } from '../fn/profils/catalogue-droits';
 import { CatalogueDroitsDto } from '../models/catalogue-droits-dto';
-import { creer5 } from '../fn/profils/creer-5';
-import { Creer5$Params } from '../fn/profils/creer-5';
-import { desactiver } from '../fn/profils/desactiver';
-import { Desactiver$Params } from '../fn/profils/desactiver';
-import { lire } from '../fn/profils/lire';
-import { Lire$Params } from '../fn/profils/lire';
-import { lister1 } from '../fn/profils/lister-1';
-import { Lister1$Params } from '../fn/profils/lister-1';
-import { modifier5 } from '../fn/profils/modifier-5';
-import { Modifier5$Params } from '../fn/profils/modifier-5';
+import { creerProfil } from '../fn/profils/creer-profil';
+import { CreerProfil$Params } from '../fn/profils/creer-profil';
+import { desactiverProfil } from '../fn/profils/desactiver-profil';
+import { DesactiverProfil$Params } from '../fn/profils/desactiver-profil';
+import { lireProfil } from '../fn/profils/lire-profil';
+import { LireProfil$Params } from '../fn/profils/lire-profil';
+import { listerProfils } from '../fn/profils/lister-profils';
+import { ListerProfils$Params } from '../fn/profils/lister-profils';
+import { modifierProfil } from '../fn/profils/modifier-profil';
+import { ModifierProfil$Params } from '../fn/profils/modifier-profil';
 import { ProfilDto } from '../models/profil-dto';
-import { reactiver } from '../fn/profils/reactiver';
-import { Reactiver$Params } from '../fn/profils/reactiver';
+import { reactiverProfil } from '../fn/profils/reactiver-profil';
+import { ReactiverProfil$Params } from '../fn/profils/reactiver-profil';
 
 @Injectable({ providedIn: 'root' })
 export class ProfilsService extends BaseService {
@@ -34,177 +34,177 @@ export class ProfilsService extends BaseService {
     super(config, http);
   }
 
-  /** Path part for operation `lister1()` */
-  static readonly Lister1Path = '/api/parametres/profils';
+  /** Path part for operation `listerProfils()` */
+  static readonly ListerProfilsPath = '/api/parametres/profils';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `lister1()` instead.
+   * To access only the response body, use `listerProfils()` instead.
    *
    * This method doesn't expect any request body.
    */
-  lister1$Response(params?: Lister1$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<ProfilDto>>> {
-    return lister1(this.http, this.rootUrl, params, context);
+  listerProfils$Response(params?: ListerProfils$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<ProfilDto>>> {
+    return listerProfils(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `lister1$Response()` instead.
+   * To access the full response (for headers, for example), `listerProfils$Response()` instead.
    *
    * This method doesn't expect any request body.
    */
-  lister1(params?: Lister1$Params, context?: HttpContext): Observable<Array<ProfilDto>> {
-    return this.lister1$Response(params, context).pipe(
+  listerProfils(params?: ListerProfils$Params, context?: HttpContext): Observable<Array<ProfilDto>> {
+    return this.listerProfils$Response(params, context).pipe(
       map((r: StrictHttpResponse<Array<ProfilDto>>): Array<ProfilDto> => r.body)
     );
   }
 
-  /** Path part for operation `creer5()` */
-  static readonly Creer5Path = '/api/parametres/profils';
+  /** Path part for operation `creerProfil()` */
+  static readonly CreerProfilPath = '/api/parametres/profils';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `creer5()` instead.
+   * To access only the response body, use `creerProfil()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  creer5$Response(params: Creer5$Params, context?: HttpContext): Observable<StrictHttpResponse<ProfilDto>> {
-    return creer5(this.http, this.rootUrl, params, context);
+  creerProfil$Response(params: CreerProfil$Params, context?: HttpContext): Observable<StrictHttpResponse<ProfilDto>> {
+    return creerProfil(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `creer5$Response()` instead.
+   * To access the full response (for headers, for example), `creerProfil$Response()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  creer5(params: Creer5$Params, context?: HttpContext): Observable<ProfilDto> {
-    return this.creer5$Response(params, context).pipe(
+  creerProfil(params: CreerProfil$Params, context?: HttpContext): Observable<ProfilDto> {
+    return this.creerProfil$Response(params, context).pipe(
       map((r: StrictHttpResponse<ProfilDto>): ProfilDto => r.body)
     );
   }
 
-  /** Path part for operation `catalogue()` */
-  static readonly CataloguePath = '/api/parametres/profils/catalogue';
+  /** Path part for operation `catalogueDroits()` */
+  static readonly CatalogueDroitsPath = '/api/parametres/profils/catalogue';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `catalogue()` instead.
+   * To access only the response body, use `catalogueDroits()` instead.
    *
    * This method doesn't expect any request body.
    */
-  catalogue$Response(params?: Catalogue$Params, context?: HttpContext): Observable<StrictHttpResponse<CatalogueDroitsDto>> {
-    return catalogue(this.http, this.rootUrl, params, context);
+  catalogueDroits$Response(params?: CatalogueDroits$Params, context?: HttpContext): Observable<StrictHttpResponse<CatalogueDroitsDto>> {
+    return catalogueDroits(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `catalogue$Response()` instead.
+   * To access the full response (for headers, for example), `catalogueDroits$Response()` instead.
    *
    * This method doesn't expect any request body.
    */
-  catalogue(params?: Catalogue$Params, context?: HttpContext): Observable<CatalogueDroitsDto> {
-    return this.catalogue$Response(params, context).pipe(
+  catalogueDroits(params?: CatalogueDroits$Params, context?: HttpContext): Observable<CatalogueDroitsDto> {
+    return this.catalogueDroits$Response(params, context).pipe(
       map((r: StrictHttpResponse<CatalogueDroitsDto>): CatalogueDroitsDto => r.body)
     );
   }
 
-  /** Path part for operation `lire()` */
-  static readonly LirePath = '/api/parametres/profils/{id}';
+  /** Path part for operation `lireProfil()` */
+  static readonly LireProfilPath = '/api/parametres/profils/{id}';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `lire()` instead.
+   * To access only the response body, use `lireProfil()` instead.
    *
    * This method doesn't expect any request body.
    */
-  lire$Response(params: Lire$Params, context?: HttpContext): Observable<StrictHttpResponse<ProfilDto>> {
-    return lire(this.http, this.rootUrl, params, context);
+  lireProfil$Response(params: LireProfil$Params, context?: HttpContext): Observable<StrictHttpResponse<ProfilDto>> {
+    return lireProfil(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `lire$Response()` instead.
+   * To access the full response (for headers, for example), `lireProfil$Response()` instead.
    *
    * This method doesn't expect any request body.
    */
-  lire(params: Lire$Params, context?: HttpContext): Observable<ProfilDto> {
-    return this.lire$Response(params, context).pipe(
+  lireProfil(params: LireProfil$Params, context?: HttpContext): Observable<ProfilDto> {
+    return this.lireProfil$Response(params, context).pipe(
       map((r: StrictHttpResponse<ProfilDto>): ProfilDto => r.body)
     );
   }
 
-  /** Path part for operation `modifier5()` */
-  static readonly Modifier5Path = '/api/parametres/profils/{id}';
+  /** Path part for operation `modifierProfil()` */
+  static readonly ModifierProfilPath = '/api/parametres/profils/{id}';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `modifier5()` instead.
+   * To access only the response body, use `modifierProfil()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  modifier5$Response(params: Modifier5$Params, context?: HttpContext): Observable<StrictHttpResponse<ProfilDto>> {
-    return modifier5(this.http, this.rootUrl, params, context);
+  modifierProfil$Response(params: ModifierProfil$Params, context?: HttpContext): Observable<StrictHttpResponse<ProfilDto>> {
+    return modifierProfil(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `modifier5$Response()` instead.
+   * To access the full response (for headers, for example), `modifierProfil$Response()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  modifier5(params: Modifier5$Params, context?: HttpContext): Observable<ProfilDto> {
-    return this.modifier5$Response(params, context).pipe(
+  modifierProfil(params: ModifierProfil$Params, context?: HttpContext): Observable<ProfilDto> {
+    return this.modifierProfil$Response(params, context).pipe(
       map((r: StrictHttpResponse<ProfilDto>): ProfilDto => r.body)
     );
   }
 
-  /** Path part for operation `desactiver()` */
-  static readonly DesactiverPath = '/api/parametres/profils/{id}/desactiver';
+  /** Path part for operation `desactiverProfil()` */
+  static readonly DesactiverProfilPath = '/api/parametres/profils/{id}/desactiver';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `desactiver()` instead.
+   * To access only the response body, use `desactiverProfil()` instead.
    *
    * This method doesn't expect any request body.
    */
-  desactiver$Response(params: Desactiver$Params, context?: HttpContext): Observable<StrictHttpResponse<ProfilDto>> {
-    return desactiver(this.http, this.rootUrl, params, context);
+  desactiverProfil$Response(params: DesactiverProfil$Params, context?: HttpContext): Observable<StrictHttpResponse<ProfilDto>> {
+    return desactiverProfil(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `desactiver$Response()` instead.
+   * To access the full response (for headers, for example), `desactiverProfil$Response()` instead.
    *
    * This method doesn't expect any request body.
    */
-  desactiver(params: Desactiver$Params, context?: HttpContext): Observable<ProfilDto> {
-    return this.desactiver$Response(params, context).pipe(
+  desactiverProfil(params: DesactiverProfil$Params, context?: HttpContext): Observable<ProfilDto> {
+    return this.desactiverProfil$Response(params, context).pipe(
       map((r: StrictHttpResponse<ProfilDto>): ProfilDto => r.body)
     );
   }
 
-  /** Path part for operation `reactiver()` */
-  static readonly ReactiverPath = '/api/parametres/profils/{id}/reactiver';
+  /** Path part for operation `reactiverProfil()` */
+  static readonly ReactiverProfilPath = '/api/parametres/profils/{id}/reactiver';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `reactiver()` instead.
+   * To access only the response body, use `reactiverProfil()` instead.
    *
    * This method doesn't expect any request body.
    */
-  reactiver$Response(params: Reactiver$Params, context?: HttpContext): Observable<StrictHttpResponse<ProfilDto>> {
-    return reactiver(this.http, this.rootUrl, params, context);
+  reactiverProfil$Response(params: ReactiverProfil$Params, context?: HttpContext): Observable<StrictHttpResponse<ProfilDto>> {
+    return reactiverProfil(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `reactiver$Response()` instead.
+   * To access the full response (for headers, for example), `reactiverProfil$Response()` instead.
    *
    * This method doesn't expect any request body.
    */
-  reactiver(params: Reactiver$Params, context?: HttpContext): Observable<ProfilDto> {
-    return this.reactiver$Response(params, context).pipe(
+  reactiverProfil(params: ReactiverProfil$Params, context?: HttpContext): Observable<ProfilDto> {
+    return this.reactiverProfil$Response(params, context).pipe(
       map((r: StrictHttpResponse<ProfilDto>): ProfilDto => r.body)
     );
   }

@@ -13,11 +13,20 @@ import { StrictHttpResponse } from '../strict-http-response';
 
 import { annulerBulletin } from '../fn/paie/annuler-bulletin';
 import { AnnulerBulletin$Params } from '../fn/paie/annuler-bulletin';
+import { annulerVersionGrilleSalariale } from '../fn/paie/annuler-version-grille-salariale';
+import { AnnulerVersionGrilleSalariale$Params } from '../fn/paie/annuler-version-grille-salariale';
 import { BulletinPaieDto } from '../models/bulletin-paie-dto';
 import { calculerBulletin } from '../fn/paie/calculer-bulletin';
 import { CalculerBulletin$Params } from '../fn/paie/calculer-bulletin';
+import { CategorieProfessionnelleDto } from '../models/categorie-professionnelle-dto';
+import { creerGrilleSalariale } from '../fn/paie/creer-grille-salariale';
+import { CreerGrilleSalariale$Params } from '../fn/paie/creer-grille-salariale';
+import { deciderRapprochementGrille } from '../fn/paie/decider-rapprochement-grille';
+import { DeciderRapprochementGrille$Params } from '../fn/paie/decider-rapprochement-grille';
 import { deleteBulletin } from '../fn/paie/delete-bulletin';
 import { DeleteBulletin$Params } from '../fn/paie/delete-bulletin';
+import { desactiverGrilleSalariale } from '../fn/paie/desactiver-grille-salariale';
+import { DesactiverGrilleSalariale$Params } from '../fn/paie/desactiver-grille-salariale';
 import { exportPdfBulletin } from '../fn/paie/export-pdf-bulletin';
 import { ExportPdfBulletin$Params } from '../fn/paie/export-pdf-bulletin';
 import { getAllBulletin } from '../fn/paie/get-all-bulletin';
@@ -26,8 +35,23 @@ import { getByIdBulletin } from '../fn/paie/get-by-id-bulletin';
 import { GetByIdBulletin$Params } from '../fn/paie/get-by-id-bulletin';
 import { getHistoriqueBulletin } from '../fn/paie/get-historique-bulletin';
 import { GetHistoriqueBulletin$Params } from '../fn/paie/get-historique-bulletin';
+import { lireGrilleSalariale } from '../fn/paie/lire-grille-salariale';
+import { LireGrilleSalariale$Params } from '../fn/paie/lire-grille-salariale';
+import { lireRapprochementGrille } from '../fn/paie/lire-rapprochement-grille';
+import { LireRapprochementGrille$Params } from '../fn/paie/lire-rapprochement-grille';
+import { listerGrillesSalariales } from '../fn/paie/lister-grilles-salariales';
+import { ListerGrillesSalariales$Params } from '../fn/paie/lister-grilles-salariales';
+import { listerRapprochementsGrille } from '../fn/paie/lister-rapprochements-grille';
+import { ListerRapprochementsGrille$Params } from '../fn/paie/lister-rapprochements-grille';
+import { modifierGrilleSalariale } from '../fn/paie/modifier-grille-salariale';
+import { ModifierGrilleSalariale$Params } from '../fn/paie/modifier-grille-salariale';
 import { payerBulletin } from '../fn/paie/payer-bulletin';
 import { PayerBulletin$Params } from '../fn/paie/payer-bulletin';
+import { programmerVersionGrilleSalariale } from '../fn/paie/programmer-version-grille-salariale';
+import { ProgrammerVersionGrilleSalariale$Params } from '../fn/paie/programmer-version-grille-salariale';
+import { RapprochementGrilleDto } from '../models/rapprochement-grille-dto';
+import { reactiverGrilleSalariale } from '../fn/paie/reactiver-grille-salariale';
+import { ReactiverGrilleSalariale$Params } from '../fn/paie/reactiver-grille-salariale';
 import { updateBulletin } from '../fn/paie/update-bulletin';
 import { UpdateBulletin$Params } from '../fn/paie/update-bulletin';
 import { validerBulletin } from '../fn/paie/valider-bulletin';
@@ -286,6 +310,281 @@ export class PaieService extends BaseService {
   validerBulletin(params: ValiderBulletin$Params, context?: HttpContext): Observable<BulletinPaieDto> {
     return this.validerBulletin$Response(params, context).pipe(
       map((r: StrictHttpResponse<BulletinPaieDto>): BulletinPaieDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerGrillesSalariales()` */
+  static readonly ListerGrillesSalarialesPath = '/api/paie/grille-salariale';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerGrillesSalariales()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerGrillesSalariales$Response(params?: ListerGrillesSalariales$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<CategorieProfessionnelleDto>>> {
+    return listerGrillesSalariales(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerGrillesSalariales$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerGrillesSalariales(params?: ListerGrillesSalariales$Params, context?: HttpContext): Observable<Array<CategorieProfessionnelleDto>> {
+    return this.listerGrillesSalariales$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<CategorieProfessionnelleDto>>): Array<CategorieProfessionnelleDto> => r.body)
+    );
+  }
+
+  /** Path part for operation `creerGrilleSalariale()` */
+  static readonly CreerGrilleSalarialePath = '/api/paie/grille-salariale';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `creerGrilleSalariale()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerGrilleSalariale$Response(params: CreerGrilleSalariale$Params, context?: HttpContext): Observable<StrictHttpResponse<CategorieProfessionnelleDto>> {
+    return creerGrilleSalariale(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `creerGrilleSalariale$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerGrilleSalariale(params: CreerGrilleSalariale$Params, context?: HttpContext): Observable<CategorieProfessionnelleDto> {
+    return this.creerGrilleSalariale$Response(params, context).pipe(
+      map((r: StrictHttpResponse<CategorieProfessionnelleDto>): CategorieProfessionnelleDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerRapprochementsGrille()` */
+  static readonly ListerRapprochementsGrillePath = '/api/paie/grille-salariale/rapprochements';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerRapprochementsGrille()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerRapprochementsGrille$Response(params?: ListerRapprochementsGrille$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<RapprochementGrilleDto>>> {
+    return listerRapprochementsGrille(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerRapprochementsGrille$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerRapprochementsGrille(params?: ListerRapprochementsGrille$Params, context?: HttpContext): Observable<Array<RapprochementGrilleDto>> {
+    return this.listerRapprochementsGrille$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<RapprochementGrilleDto>>): Array<RapprochementGrilleDto> => r.body)
+    );
+  }
+
+  /** Path part for operation `lireRapprochementGrille()` */
+  static readonly LireRapprochementGrillePath = '/api/paie/grille-salariale/rapprochements/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireRapprochementGrille()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireRapprochementGrille$Response(params: LireRapprochementGrille$Params, context?: HttpContext): Observable<StrictHttpResponse<RapprochementGrilleDto>> {
+    return lireRapprochementGrille(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireRapprochementGrille$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireRapprochementGrille(params: LireRapprochementGrille$Params, context?: HttpContext): Observable<RapprochementGrilleDto> {
+    return this.lireRapprochementGrille$Response(params, context).pipe(
+      map((r: StrictHttpResponse<RapprochementGrilleDto>): RapprochementGrilleDto => r.body)
+    );
+  }
+
+  /** Path part for operation `deciderRapprochementGrille()` */
+  static readonly DeciderRapprochementGrillePath = '/api/paie/grille-salariale/rapprochements/{id}/decider';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `deciderRapprochementGrille()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  deciderRapprochementGrille$Response(params: DeciderRapprochementGrille$Params, context?: HttpContext): Observable<StrictHttpResponse<RapprochementGrilleDto>> {
+    return deciderRapprochementGrille(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `deciderRapprochementGrille$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  deciderRapprochementGrille(params: DeciderRapprochementGrille$Params, context?: HttpContext): Observable<RapprochementGrilleDto> {
+    return this.deciderRapprochementGrille$Response(params, context).pipe(
+      map((r: StrictHttpResponse<RapprochementGrilleDto>): RapprochementGrilleDto => r.body)
+    );
+  }
+
+  /** Path part for operation `lireGrilleSalariale()` */
+  static readonly LireGrilleSalarialePath = '/api/paie/grille-salariale/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireGrilleSalariale()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireGrilleSalariale$Response(params: LireGrilleSalariale$Params, context?: HttpContext): Observable<StrictHttpResponse<CategorieProfessionnelleDto>> {
+    return lireGrilleSalariale(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireGrilleSalariale$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireGrilleSalariale(params: LireGrilleSalariale$Params, context?: HttpContext): Observable<CategorieProfessionnelleDto> {
+    return this.lireGrilleSalariale$Response(params, context).pipe(
+      map((r: StrictHttpResponse<CategorieProfessionnelleDto>): CategorieProfessionnelleDto => r.body)
+    );
+  }
+
+  /** Path part for operation `modifierGrilleSalariale()` */
+  static readonly ModifierGrilleSalarialePath = '/api/paie/grille-salariale/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `modifierGrilleSalariale()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierGrilleSalariale$Response(params: ModifierGrilleSalariale$Params, context?: HttpContext): Observable<StrictHttpResponse<CategorieProfessionnelleDto>> {
+    return modifierGrilleSalariale(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `modifierGrilleSalariale$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierGrilleSalariale(params: ModifierGrilleSalariale$Params, context?: HttpContext): Observable<CategorieProfessionnelleDto> {
+    return this.modifierGrilleSalariale$Response(params, context).pipe(
+      map((r: StrictHttpResponse<CategorieProfessionnelleDto>): CategorieProfessionnelleDto => r.body)
+    );
+  }
+
+  /** Path part for operation `desactiverGrilleSalariale()` */
+  static readonly DesactiverGrilleSalarialePath = '/api/paie/grille-salariale/{id}/desactiver';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `desactiverGrilleSalariale()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  desactiverGrilleSalariale$Response(params: DesactiverGrilleSalariale$Params, context?: HttpContext): Observable<StrictHttpResponse<CategorieProfessionnelleDto>> {
+    return desactiverGrilleSalariale(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `desactiverGrilleSalariale$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  desactiverGrilleSalariale(params: DesactiverGrilleSalariale$Params, context?: HttpContext): Observable<CategorieProfessionnelleDto> {
+    return this.desactiverGrilleSalariale$Response(params, context).pipe(
+      map((r: StrictHttpResponse<CategorieProfessionnelleDto>): CategorieProfessionnelleDto => r.body)
+    );
+  }
+
+  /** Path part for operation `reactiverGrilleSalariale()` */
+  static readonly ReactiverGrilleSalarialePath = '/api/paie/grille-salariale/{id}/reactiver';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `reactiverGrilleSalariale()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactiverGrilleSalariale$Response(params: ReactiverGrilleSalariale$Params, context?: HttpContext): Observable<StrictHttpResponse<CategorieProfessionnelleDto>> {
+    return reactiverGrilleSalariale(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `reactiverGrilleSalariale$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactiverGrilleSalariale(params: ReactiverGrilleSalariale$Params, context?: HttpContext): Observable<CategorieProfessionnelleDto> {
+    return this.reactiverGrilleSalariale$Response(params, context).pipe(
+      map((r: StrictHttpResponse<CategorieProfessionnelleDto>): CategorieProfessionnelleDto => r.body)
+    );
+  }
+
+  /** Path part for operation `programmerVersionGrilleSalariale()` */
+  static readonly ProgrammerVersionGrilleSalarialePath = '/api/paie/grille-salariale/{id}/versions';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `programmerVersionGrilleSalariale()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  programmerVersionGrilleSalariale$Response(params: ProgrammerVersionGrilleSalariale$Params, context?: HttpContext): Observable<StrictHttpResponse<CategorieProfessionnelleDto>> {
+    return programmerVersionGrilleSalariale(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `programmerVersionGrilleSalariale$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  programmerVersionGrilleSalariale(params: ProgrammerVersionGrilleSalariale$Params, context?: HttpContext): Observable<CategorieProfessionnelleDto> {
+    return this.programmerVersionGrilleSalariale$Response(params, context).pipe(
+      map((r: StrictHttpResponse<CategorieProfessionnelleDto>): CategorieProfessionnelleDto => r.body)
+    );
+  }
+
+  /** Path part for operation `annulerVersionGrilleSalariale()` */
+  static readonly AnnulerVersionGrilleSalarialePath = '/api/paie/grille-salariale/{id}/versions/{numero}/annuler';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `annulerVersionGrilleSalariale()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  annulerVersionGrilleSalariale$Response(params: AnnulerVersionGrilleSalariale$Params, context?: HttpContext): Observable<StrictHttpResponse<CategorieProfessionnelleDto>> {
+    return annulerVersionGrilleSalariale(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `annulerVersionGrilleSalariale$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  annulerVersionGrilleSalariale(params: AnnulerVersionGrilleSalariale$Params, context?: HttpContext): Observable<CategorieProfessionnelleDto> {
+    return this.annulerVersionGrilleSalariale$Response(params, context).pipe(
+      map((r: StrictHttpResponse<CategorieProfessionnelleDto>): CategorieProfessionnelleDto => r.body)
     );
   }
 

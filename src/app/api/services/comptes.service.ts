@@ -12,25 +12,25 @@ import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
 import { CompteDto } from '../models/compte-dto';
-import { creer6 } from '../fn/comptes/creer-6';
-import { Creer6$Params } from '../fn/comptes/creer-6';
-import { desactiver1 } from '../fn/comptes/desactiver-1';
-import { Desactiver1$Params } from '../fn/comptes/desactiver-1';
+import { creerCompte } from '../fn/comptes/creer-compte';
+import { CreerCompte$Params } from '../fn/comptes/creer-compte';
+import { desactiverCompte } from '../fn/comptes/desactiver-compte';
+import { DesactiverCompte$Params } from '../fn/comptes/desactiver-compte';
 import { fichesSansCompte } from '../fn/comptes/fiches-sans-compte';
 import { FichesSansCompte$Params } from '../fn/comptes/fiches-sans-compte';
-import { lire1 } from '../fn/comptes/lire-1';
-import { Lire1$Params } from '../fn/comptes/lire-1';
-import { lister2 } from '../fn/comptes/lister-2';
-import { Lister2$Params } from '../fn/comptes/lister-2';
-import { modifier6 } from '../fn/comptes/modifier-6';
-import { Modifier6$Params } from '../fn/comptes/modifier-6';
-import { reactiver1 } from '../fn/comptes/reactiver-1';
-import { Reactiver1$Params } from '../fn/comptes/reactiver-1';
+import { lireCompte } from '../fn/comptes/lire-compte';
+import { LireCompte$Params } from '../fn/comptes/lire-compte';
+import { listerComptes } from '../fn/comptes/lister-comptes';
+import { ListerComptes$Params } from '../fn/comptes/lister-comptes';
+import { modifierCompte } from '../fn/comptes/modifier-compte';
+import { ModifierCompte$Params } from '../fn/comptes/modifier-compte';
+import { reactiverCompte } from '../fn/comptes/reactiver-compte';
+import { ReactiverCompte$Params } from '../fn/comptes/reactiver-compte';
 import { ReferenceDto } from '../models/reference-dto';
 import { reinitialiserMotDePasse } from '../fn/comptes/reinitialiser-mot-de-passe';
 import { ReinitialiserMotDePasse$Params } from '../fn/comptes/reinitialiser-mot-de-passe';
-import { sites } from '../fn/comptes/sites';
-import { Sites$Params } from '../fn/comptes/sites';
+import { sitesDesComptes } from '../fn/comptes/sites-des-comptes';
+import { SitesDesComptes$Params } from '../fn/comptes/sites-des-comptes';
 
 @Injectable({ providedIn: 'root' })
 export class ComptesService extends BaseService {
@@ -38,52 +38,52 @@ export class ComptesService extends BaseService {
     super(config, http);
   }
 
-  /** Path part for operation `lister2()` */
-  static readonly Lister2Path = '/api/parametres/comptes';
+  /** Path part for operation `listerComptes()` */
+  static readonly ListerComptesPath = '/api/parametres/comptes';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `lister2()` instead.
+   * To access only the response body, use `listerComptes()` instead.
    *
    * This method doesn't expect any request body.
    */
-  lister2$Response(params?: Lister2$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<CompteDto>>> {
-    return lister2(this.http, this.rootUrl, params, context);
+  listerComptes$Response(params?: ListerComptes$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<CompteDto>>> {
+    return listerComptes(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `lister2$Response()` instead.
+   * To access the full response (for headers, for example), `listerComptes$Response()` instead.
    *
    * This method doesn't expect any request body.
    */
-  lister2(params?: Lister2$Params, context?: HttpContext): Observable<Array<CompteDto>> {
-    return this.lister2$Response(params, context).pipe(
+  listerComptes(params?: ListerComptes$Params, context?: HttpContext): Observable<Array<CompteDto>> {
+    return this.listerComptes$Response(params, context).pipe(
       map((r: StrictHttpResponse<Array<CompteDto>>): Array<CompteDto> => r.body)
     );
   }
 
-  /** Path part for operation `creer6()` */
-  static readonly Creer6Path = '/api/parametres/comptes';
+  /** Path part for operation `creerCompte()` */
+  static readonly CreerComptePath = '/api/parametres/comptes';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `creer6()` instead.
+   * To access only the response body, use `creerCompte()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  creer6$Response(params: Creer6$Params, context?: HttpContext): Observable<StrictHttpResponse<CompteDto>> {
-    return creer6(this.http, this.rootUrl, params, context);
+  creerCompte$Response(params: CreerCompte$Params, context?: HttpContext): Observable<StrictHttpResponse<CompteDto>> {
+    return creerCompte(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `creer6$Response()` instead.
+   * To access the full response (for headers, for example), `creerCompte$Response()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  creer6(params: Creer6$Params, context?: HttpContext): Observable<CompteDto> {
-    return this.creer6$Response(params, context).pipe(
+  creerCompte(params: CreerCompte$Params, context?: HttpContext): Observable<CompteDto> {
+    return this.creerCompte$Response(params, context).pipe(
       map((r: StrictHttpResponse<CompteDto>): CompteDto => r.body)
     );
   }
@@ -113,127 +113,127 @@ export class ComptesService extends BaseService {
     );
   }
 
-  /** Path part for operation `sites()` */
-  static readonly SitesPath = '/api/parametres/comptes/sites';
+  /** Path part for operation `sitesDesComptes()` */
+  static readonly SitesDesComptesPath = '/api/parametres/comptes/sites';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `sites()` instead.
+   * To access only the response body, use `sitesDesComptes()` instead.
    *
    * This method doesn't expect any request body.
    */
-  sites$Response(params?: Sites$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<ReferenceDto>>> {
-    return sites(this.http, this.rootUrl, params, context);
+  sitesDesComptes$Response(params?: SitesDesComptes$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<ReferenceDto>>> {
+    return sitesDesComptes(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `sites$Response()` instead.
+   * To access the full response (for headers, for example), `sitesDesComptes$Response()` instead.
    *
    * This method doesn't expect any request body.
    */
-  sites(params?: Sites$Params, context?: HttpContext): Observable<Array<ReferenceDto>> {
-    return this.sites$Response(params, context).pipe(
+  sitesDesComptes(params?: SitesDesComptes$Params, context?: HttpContext): Observable<Array<ReferenceDto>> {
+    return this.sitesDesComptes$Response(params, context).pipe(
       map((r: StrictHttpResponse<Array<ReferenceDto>>): Array<ReferenceDto> => r.body)
     );
   }
 
-  /** Path part for operation `lire1()` */
-  static readonly Lire1Path = '/api/parametres/comptes/{id}';
+  /** Path part for operation `lireCompte()` */
+  static readonly LireComptePath = '/api/parametres/comptes/{id}';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `lire1()` instead.
+   * To access only the response body, use `lireCompte()` instead.
    *
    * This method doesn't expect any request body.
    */
-  lire1$Response(params: Lire1$Params, context?: HttpContext): Observable<StrictHttpResponse<CompteDto>> {
-    return lire1(this.http, this.rootUrl, params, context);
+  lireCompte$Response(params: LireCompte$Params, context?: HttpContext): Observable<StrictHttpResponse<CompteDto>> {
+    return lireCompte(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `lire1$Response()` instead.
+   * To access the full response (for headers, for example), `lireCompte$Response()` instead.
    *
    * This method doesn't expect any request body.
    */
-  lire1(params: Lire1$Params, context?: HttpContext): Observable<CompteDto> {
-    return this.lire1$Response(params, context).pipe(
+  lireCompte(params: LireCompte$Params, context?: HttpContext): Observable<CompteDto> {
+    return this.lireCompte$Response(params, context).pipe(
       map((r: StrictHttpResponse<CompteDto>): CompteDto => r.body)
     );
   }
 
-  /** Path part for operation `modifier6()` */
-  static readonly Modifier6Path = '/api/parametres/comptes/{id}';
+  /** Path part for operation `modifierCompte()` */
+  static readonly ModifierComptePath = '/api/parametres/comptes/{id}';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `modifier6()` instead.
+   * To access only the response body, use `modifierCompte()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  modifier6$Response(params: Modifier6$Params, context?: HttpContext): Observable<StrictHttpResponse<CompteDto>> {
-    return modifier6(this.http, this.rootUrl, params, context);
+  modifierCompte$Response(params: ModifierCompte$Params, context?: HttpContext): Observable<StrictHttpResponse<CompteDto>> {
+    return modifierCompte(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `modifier6$Response()` instead.
+   * To access the full response (for headers, for example), `modifierCompte$Response()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  modifier6(params: Modifier6$Params, context?: HttpContext): Observable<CompteDto> {
-    return this.modifier6$Response(params, context).pipe(
+  modifierCompte(params: ModifierCompte$Params, context?: HttpContext): Observable<CompteDto> {
+    return this.modifierCompte$Response(params, context).pipe(
       map((r: StrictHttpResponse<CompteDto>): CompteDto => r.body)
     );
   }
 
-  /** Path part for operation `desactiver1()` */
-  static readonly Desactiver1Path = '/api/parametres/comptes/{id}/desactiver';
+  /** Path part for operation `desactiverCompte()` */
+  static readonly DesactiverComptePath = '/api/parametres/comptes/{id}/desactiver';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `desactiver1()` instead.
+   * To access only the response body, use `desactiverCompte()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  desactiver1$Response(params: Desactiver1$Params, context?: HttpContext): Observable<StrictHttpResponse<CompteDto>> {
-    return desactiver1(this.http, this.rootUrl, params, context);
+  desactiverCompte$Response(params: DesactiverCompte$Params, context?: HttpContext): Observable<StrictHttpResponse<CompteDto>> {
+    return desactiverCompte(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `desactiver1$Response()` instead.
+   * To access the full response (for headers, for example), `desactiverCompte$Response()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  desactiver1(params: Desactiver1$Params, context?: HttpContext): Observable<CompteDto> {
-    return this.desactiver1$Response(params, context).pipe(
+  desactiverCompte(params: DesactiverCompte$Params, context?: HttpContext): Observable<CompteDto> {
+    return this.desactiverCompte$Response(params, context).pipe(
       map((r: StrictHttpResponse<CompteDto>): CompteDto => r.body)
     );
   }
 
-  /** Path part for operation `reactiver1()` */
-  static readonly Reactiver1Path = '/api/parametres/comptes/{id}/reactiver';
+  /** Path part for operation `reactiverCompte()` */
+  static readonly ReactiverComptePath = '/api/parametres/comptes/{id}/reactiver';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `reactiver1()` instead.
+   * To access only the response body, use `reactiverCompte()` instead.
    *
    * This method doesn't expect any request body.
    */
-  reactiver1$Response(params: Reactiver1$Params, context?: HttpContext): Observable<StrictHttpResponse<CompteDto>> {
-    return reactiver1(this.http, this.rootUrl, params, context);
+  reactiverCompte$Response(params: ReactiverCompte$Params, context?: HttpContext): Observable<StrictHttpResponse<CompteDto>> {
+    return reactiverCompte(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `reactiver1$Response()` instead.
+   * To access the full response (for headers, for example), `reactiverCompte$Response()` instead.
    *
    * This method doesn't expect any request body.
    */
-  reactiver1(params: Reactiver1$Params, context?: HttpContext): Observable<CompteDto> {
-    return this.reactiver1$Response(params, context).pipe(
+  reactiverCompte(params: ReactiverCompte$Params, context?: HttpContext): Observable<CompteDto> {
+    return this.reactiverCompte$Response(params, context).pipe(
       map((r: StrictHttpResponse<CompteDto>): CompteDto => r.body)
     );
   }
