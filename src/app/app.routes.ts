@@ -34,6 +34,11 @@ export const routes: Routes = [
             { path: 'parametres/journal-acces', loadComponent: () => import('./adminPage/parametres/journal-acces/journal-acces.component').then(m => m.JournalAccesComponent) },
             { path: 'parametres/seuils-et-listes', loadComponent: () => import('./adminPage/parametres/seuils-et-listes/seuils-et-listes.component').then(m => m.SeuilsEtListesComponent) },
 
+            // ─── Commercial et Finances (lot 1 / 1f) : clients, contrats, fournisseurs ─────────
+            { path: 'commercial/clients', data: { nature: 'client' }, loadComponent: () => import('./adminPage/tiers/liste-tiers/liste-tiers.component').then(m => m.ListeTiersComponent) },
+            { path: 'commercial/contrats', loadComponent: () => import('./adminPage/commercial/contrats-clients/contrats-clients.component').then(m => m.ContratsClientsComponent) },
+            { path: 'finances/fournisseurs', data: { nature: 'fournisseur' }, loadComponent: () => import('./adminPage/tiers/liste-tiers/liste-tiers.component').then(m => m.ListeTiersComponent) },
+
             // ─── Gestion du Personnel ────────────────────────────────────
             { path: 'rh/gestion-du-personnel/dossier-employe', loadComponent: () => import('./adminPage/ressources-humaines/gestion-du-personnel/dossier-employe/liste-employes/liste-employes.component').then(m => m.ListeEmployesComponent) },
             { path: 'rh/gestion-du-personnel/dossier-employe/nouveau', loadComponent: () => import('./adminPage/ressources-humaines/gestion-du-personnel/dossier-employe/formulaire-employe/formulaire-employe.component').then(m => m.FormulaireEmployeComponent) },
