@@ -214,6 +214,38 @@
           </a>
         </li>
 
+        <!-- Cas à trancher des tiers (lot 1 / 1f) : reprise des anciens textes client et fournisseur -->
+        <li *ngIf="hasAccess('commercial.clients')" data-testid="menu-cas-a-trancher-clients">
+          <a routerLink="/admin/commercial/cas-a-trancher"
+            class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
+                   hover:bg-indigo-500/10 hover:text-white transition-all duration-200"
+            [ngClass]="{
+              'bg-gradient-to-r from-indigo-500/25 to-indigo-500/5 text-white font-semibold ring-1 ring-indigo-400/25': isActivePrefix('/admin/commercial/cas-a-trancher'),
+              'justify-center px-0': !isOpen
+            }">
+            <span *ngIf="isActivePrefix('/admin/commercial/cas-a-trancher')"
+              class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-[3px] h-[60%] rounded-full bg-gradient-to-b from-indigo-300 to-indigo-500 shadow-[0_0_12px_rgba(129,140,248,0.7)]"></span>
+            <lucide-icon name="Scale" [size]="20" class="flex-shrink-0 text-slate-400 group-hover:text-indigo-200"
+              [ngClass]="{ 'text-indigo-300': isActivePrefix('/admin/commercial/cas-a-trancher') }"></lucide-icon>
+            <span *ngIf="isOpen" class="flex-1 truncate">Cas à trancher clients</span>
+          </a>
+        </li>
+        <li *ngIf="hasAccess('finances.fournisseurs')" data-testid="menu-cas-a-trancher-fournisseurs">
+          <a routerLink="/admin/finances/cas-a-trancher"
+            class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
+                   hover:bg-indigo-500/10 hover:text-white transition-all duration-200"
+            [ngClass]="{
+              'bg-gradient-to-r from-indigo-500/25 to-indigo-500/5 text-white font-semibold ring-1 ring-indigo-400/25': isActivePrefix('/admin/finances/cas-a-trancher'),
+              'justify-center px-0': !isOpen
+            }">
+            <span *ngIf="isActivePrefix('/admin/finances/cas-a-trancher')"
+              class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-[3px] h-[60%] rounded-full bg-gradient-to-b from-indigo-300 to-indigo-500 shadow-[0_0_12px_rgba(129,140,248,0.7)]"></span>
+            <lucide-icon name="Scale" [size]="20" class="flex-shrink-0 text-slate-400 group-hover:text-indigo-200"
+              [ngClass]="{ 'text-indigo-300': isActivePrefix('/admin/finances/cas-a-trancher') }"></lucide-icon>
+            <span *ngIf="isOpen" class="flex-1 truncate">Cas à trancher fournisseurs</span>
+          </a>
+        </li>
+
         <!-- Ressources humaines (top-level) -->
         <li *ngIf="accessRessourcesHumaines()" data-testid="menu-rh">
           <button (click)="toggleDropdownRessourcesHumaines('ressourcesHumaines')"

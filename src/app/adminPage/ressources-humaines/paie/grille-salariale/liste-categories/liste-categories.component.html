@@ -6,12 +6,19 @@
       <h1 class="text-2xl font-bold text-gray-800">Grille salariale</h1>
       <p class="text-sm text-gray-500 mt-1">Paramétrage des catégories professionnelles et de leurs rémunérations</p>
     </div>
-    <button
-      (click)="nouvelle()"
+    <div class="flex flex-wrap items-center gap-2">
+    <a *ngIf="peutTrancher" routerLink="/admin/rh/paie/grille-salariale/cas-a-trancher" data-testid="grille-cas-a-trancher"
+      class="inline-flex items-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-700 text-sm font-medium px-4 py-2.5 rounded-lg">
+      <lucide-icon name="Scale" class="w-4 h-4"></lucide-icon>
+      Champs de paie à trancher
+    </a>
+    <button *ngIf="peutSaisir"
+      (click)="nouvelle()" data-testid="grille-nouvelle"
       class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-medium px-5 py-2.5 rounded-lg shadow transition-colors duration-200">
       <lucide-icon name="Plus" class="w-5 h-5"></lucide-icon>
       Nouvelle catégorie
     </button>
+    </div>
   </div>
 
   <!-- Filtres -->

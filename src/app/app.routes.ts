@@ -37,6 +37,8 @@ export const routes: Routes = [
             // ─── Commercial et Finances (lot 1 / 1f) : clients, contrats, fournisseurs ─────────
             { path: 'commercial/clients', data: { nature: 'client' }, loadComponent: () => import('./adminPage/tiers/liste-tiers/liste-tiers.component').then(m => m.ListeTiersComponent) },
             { path: 'commercial/contrats', loadComponent: () => import('./adminPage/commercial/contrats-clients/contrats-clients.component').then(m => m.ContratsClientsComponent) },
+            { path: 'commercial/cas-a-trancher', data: { nature: 'client' }, loadComponent: () => import('./adminPage/tiers/cas-a-trancher-tiers/cas-a-trancher-tiers.component').then(m => m.CasATrancherTiersComponent) },
+            { path: 'finances/cas-a-trancher', data: { nature: 'fournisseur' }, loadComponent: () => import('./adminPage/tiers/cas-a-trancher-tiers/cas-a-trancher-tiers.component').then(m => m.CasATrancherTiersComponent) },
             { path: 'finances/fournisseurs', data: { nature: 'fournisseur' }, loadComponent: () => import('./adminPage/tiers/liste-tiers/liste-tiers.component').then(m => m.ListeTiersComponent) },
 
             // ─── Gestion du Personnel ────────────────────────────────────
@@ -80,6 +82,7 @@ export const routes: Routes = [
 
             // ─── Paie ────────────────────────────────────────────────
             { path: 'rh/paie/grille-salariale', loadComponent: () => import('./adminPage/ressources-humaines/paie/grille-salariale/liste-categories/liste-categories.component').then(m => m.ListeCategoriesComponent) },
+            { path: 'rh/paie/grille-salariale/cas-a-trancher', loadComponent: () => import('./adminPage/ressources-humaines/paie/grille-salariale/cas-a-trancher-grille/cas-a-trancher-grille.component').then(m => m.CasATrancherGrilleComponent) },
             { path: 'rh/paie/grille-salariale/nouvelle', loadComponent: () => import('./adminPage/ressources-humaines/paie/grille-salariale/formulaire-categorie/formulaire-categorie.component').then(m => m.FormulaireCategorieComponent) },
             { path: 'rh/paie/grille-salariale/:id/modifier', loadComponent: () => import('./adminPage/ressources-humaines/paie/grille-salariale/formulaire-categorie/formulaire-categorie.component').then(m => m.FormulaireCategorieComponent) },
             { path: 'rh/paie/calcul-bulletin', loadComponent: () => import('./adminPage/ressources-humaines/paie/calcul-bulletin/calcul-bulletin.component').then(m => m.CalculBulletinComponent) },
