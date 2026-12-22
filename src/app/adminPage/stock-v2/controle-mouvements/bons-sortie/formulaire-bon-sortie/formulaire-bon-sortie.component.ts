@@ -28,6 +28,7 @@ import {
 import { SelecteurSiteComponent } from '../../../stocks-approvisionnement/shared/selecteur-site/selecteur-site.component';
 import { SelecteurEmployeComponent } from '../../shared/selecteur-employe/selecteur-employe.component';
 import { SelecteurChantierComponent } from '../../../analyse-consommations/shared/selecteur-chantier/selecteur-chantier.component';
+import { SelecteurTiersComponent } from '../../../../../shared/selecteur-tiers/selecteur-tiers.component';
 import {
   EditeurLignesBonComponent,
   creerLigneBon,
@@ -61,6 +62,7 @@ import {
     SelecteurSiteComponent,
     SelecteurEmployeComponent,
     SelecteurChantierComponent,
+    SelecteurTiersComponent,
     EditeurLignesBonComponent,
   ],
   templateUrl: './formulaire-bon-sortie.component.html',
@@ -105,7 +107,7 @@ export class FormulaireBonSortieComponent implements OnInit, OnDestroy {
       destType: ['SITE' as TypeDestinataire, Validators.required],
       destSiteId: [''],
       destAgentId: [''],
-      destClientNom: [''],
+      destClientId: [''],
       natureDon: ['' as NatureDon | ''],
       beneficiaireDon: [''],
       chantierId: [''],
@@ -196,7 +198,7 @@ export class FormulaireBonSortieComponent implements OnInit, OnDestroy {
   private appliquerDestinataire(type: TypeDestinataire): void {
     const site = this.form.get('destSiteId')!;
     const agent = this.form.get('destAgentId')!;
-    const client = this.form.get('destClientNom')!;
+    const client = this.form.get('destClientId')!;
     site.clearValidators(); agent.clearValidators(); client.clearValidators();
     if (type === 'SITE') { site.setValidators(Validators.required); agent.setValue('', { emitEvent: false }); client.setValue('', { emitEvent: false }); }
     else if (type === 'AGENT') { agent.setValidators(Validators.required); site.setValue('', { emitEvent: false }); client.setValue('', { emitEvent: false }); }
@@ -247,7 +249,7 @@ export class FormulaireBonSortieComponent implements OnInit, OnDestroy {
       destType: d?.type ?? 'SITE',
       destSiteId: d?.siteId ?? '',
       destAgentId: d?.agentId ?? '',
-      destClientNom: d?.clientNom ?? '',
+      destClientId: d?.clientId ?? '',
       natureDon: bon.natureDon ?? '',
       beneficiaireDon: bon.beneficiaireDon ?? '',
       chantierId: bon.chantierId ?? '',
@@ -280,7 +282,7 @@ export class FormulaireBonSortieComponent implements OnInit, OnDestroy {
     const destinataire: DestinatairePayload = { type: v.destType };
     if (v.destType === 'SITE') destinataire.siteId = v.destSiteId;
     else if (v.destType === 'AGENT') destinataire.agentId = v.destAgentId;
-    else destinataire.clientNom = v.destClientNom;
+    else destinataire.clientId = v.destClientId;
 
     const payload: BonSortiePayload = {
       type: v.type,
@@ -318,7 +320,7 @@ export class FormulaireBonSortieComponent implements OnInit, OnDestroy {
     this.router.navigate(['/admin/stock-v2/controle-mouvements/bons-sortie']);
   }
 
-  get f() { return this.form.controls as { [key: string]: any }; }
+  get f() { return this.form.controls; }
 
   private aujourdhui(): string {
     const d = new Date();

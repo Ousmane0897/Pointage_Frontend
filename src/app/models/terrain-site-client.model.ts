@@ -30,7 +30,14 @@ export interface SiteClient {
   id?: string;
   code: string;                // référence unique métier, ex: SITE-DKR-001
   nom: string;                 // dénomination du site
-  raisonSociale?: string;      // entreprise cliente
+  /** Raison sociale recopiée de la fiche client par le serveur (1f) : jamais envoyée. */
+  raisonSociale?: string;
+  /** Ancien libellé saisi avant 1f, gardé par la reprise des clients. */
+  raisonSocialeOrigine?: string;
+  /** Fiche client (lot 1 / 1f, D8). */
+  clientId?: string;
+  /** Contrat client en cours qui liste ce site (posé après la création du site). */
+  contratClientId?: string;
 
   // Localisation
   adresse: string;

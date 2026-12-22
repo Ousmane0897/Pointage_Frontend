@@ -49,9 +49,14 @@
             }
           </div>
           <div>
-            <label for="formulaire-bon-entree-fournisseur" class="block text-xs font-semibold text-gray-500 mb-1">Fournisseur / source</label>
-            <input id="formulaire-bon-entree-fournisseur" type="text" formControlName="fournisseur" placeholder="Nom du fournisseur ou origine"
-              class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
+            <label for="formulaire-bon-entree-fournisseur" class="block text-xs font-semibold text-gray-500 mb-1">
+              Fournisseur @if (fournisseurRequis) { <span class="text-red-500">*</span> }
+            </label>
+            <app-selecteur-tiers id="formulaire-bon-entree-fournisseur" nature="fournisseur" testId="bon-fournisseur"
+              formControlName="fournisseurId"></app-selecteur-tiers>
+            @if (f['fournisseurId'].touched && f['fournisseurId'].invalid) {
+              <p class="text-xs text-red-600 mt-1">Un achat désigne la fiche de son fournisseur.</p>
+            }
           </div>
           <div>
             <label for="formulaire-bon-entree-referenceCommande" class="block text-xs font-semibold text-gray-500 mb-1">Référence commande</label>

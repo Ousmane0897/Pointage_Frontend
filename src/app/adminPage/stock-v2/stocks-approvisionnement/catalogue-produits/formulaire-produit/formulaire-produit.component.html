@@ -114,8 +114,8 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="produit-fournisseurPrincipal" class="block text-sm font-medium text-gray-600 mb-1">Fournisseur principal</label>
-              <input id="produit-fournisseurPrincipal" type="text" formControlName="fournisseurPrincipal"
-                class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+              <app-selecteur-tiers id="produit-fournisseurPrincipal" nature="fournisseur" testId="produit-fournisseur"
+                formControlName="fournisseurPrincipalId"></app-selecteur-tiers>
             </div>
             <div>
               <label for="produit-seuilAlerte" class="block text-sm font-medium text-gray-600 mb-1">Seuil d'alerte <span class="text-red-500">*</span></label>

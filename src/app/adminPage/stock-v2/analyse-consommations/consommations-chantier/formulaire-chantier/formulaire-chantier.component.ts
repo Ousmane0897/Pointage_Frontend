@@ -16,6 +16,7 @@ import { finalize, takeUntil } from 'rxjs/operators';
 import { StockV2AnalyseChantierService } from '../../../../../services/stock-v2-analyse-chantier.service';
 import { Chantier, ChantierPayload } from '../../../../../models/stock-v2-chantier.model';
 import { SelecteurSiteComponent } from '../../../stocks-approvisionnement/shared/selecteur-site/selecteur-site.component';
+import { SelecteurTiersComponent } from '../../../../../shared/selecteur-tiers/selecteur-tiers.component';
 
 /**
  * Formulaire de chantier — Module Stock v2 / 7.5 (fonctionnalité 2).
@@ -26,7 +27,7 @@ import { SelecteurSiteComponent } from '../../../stocks-approvisionnement/shared
 @Component({
   selector: 'app-formulaire-chantier',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, SelecteurSiteComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, SelecteurSiteComponent, SelecteurTiersComponent],
   templateUrl: './formulaire-chantier.component.html',
   styleUrl: './formulaire-chantier.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,7 +55,7 @@ export class FormulaireChantierComponent implements OnInit, OnDestroy {
       reference: [{ value: '', disabled: true }],
       nom: ['', Validators.required],
       siteId: [''],
-      client: [''],
+      clientId: [''],
       description: [''],
       dateDebut: [this.aujourdhui(), Validators.required],
     });
@@ -72,7 +73,7 @@ export class FormulaireChantierComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  get f() { return this.form.controls as { [key: string]: any }; }
+  get f() { return this.form.controls; }
 
   /** Aperçu (indicatif) de la prochaine référence CH-AAAA-NNN en création. */
   private chargerProchaineReference(): void {
@@ -100,7 +101,7 @@ export class FormulaireChantierComponent implements OnInit, OnDestroy {
             reference: c.reference,
             nom: c.nom,
             siteId: c.siteId ?? '',
-            client: c.client ?? '',
+            clientId: c.clientId ?? '',
             description: c.description ?? '',
             dateDebut: (c.dateDebut ?? '').substring(0, 10),
           });
@@ -124,7 +125,7 @@ export class FormulaireChantierComponent implements OnInit, OnDestroy {
     const payload: ChantierPayload = {
       nom: v.nom,
       siteId: v.siteId || undefined,
-      client: v.client || undefined,
+      clientId: v.clientId || undefined,
       description: v.description || undefined,
       dateDebut: v.dateDebut,
     };

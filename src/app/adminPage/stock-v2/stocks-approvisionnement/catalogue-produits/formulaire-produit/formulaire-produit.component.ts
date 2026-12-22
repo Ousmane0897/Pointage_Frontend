@@ -18,6 +18,7 @@ import { StockV2ProduitService } from '../../../../../services/stock-v2-produit.
 import { StockV2CategorieService } from '../../../../../services/stock-v2-categorie.service';
 import { NatureArticle, Produit, UniteStock } from '../../../../../models/stock-v2-produit.model';
 import { FamillesArticlesService } from '../../../../../services/familles-articles.service';
+import { SelecteurTiersComponent } from '../../../../../shared/selecteur-tiers/selecteur-tiers.component';
 import { CategorieStock } from '../../../../../models/stock-v2-categorie.model';
 import {
   LIBELLES_NATURE,
@@ -29,7 +30,7 @@ import {
 @Component({
   selector: 'app-formulaire-produit',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, SelecteurTiersComponent],
   templateUrl: './formulaire-produit.component.html',
   styleUrl: './formulaire-produit.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -87,7 +88,8 @@ export class FormulaireProduitComponent implements OnInit, OnDestroy {
       categorieId: [''],
       sousCategorie: [''],
       unite: ['PIECE' as UniteStock, Validators.required],
-      fournisseurPrincipal: [''],
+      // Fiche fournisseur (lot 1 / 1f) : par identifiant, la raison sociale est recopiée par le serveur.
+      fournisseurPrincipalId: [''],
       seuilAlerte: [0, [Validators.required, Validators.min(0)]],
       prixUnitaire: [0, [Validators.required, Validators.min(0)]],
       remarque: [''],
@@ -132,7 +134,7 @@ export class FormulaireProduitComponent implements OnInit, OnDestroy {
             categorieId: p.categorieId ?? '',
             sousCategorie: p.sousCategorie ?? '',
             unite: p.unite,
-            fournisseurPrincipal: p.fournisseurPrincipal ?? '',
+            fournisseurPrincipalId: p.fournisseurPrincipalId ?? '',
             seuilAlerte: p.seuilAlerte,
             prixUnitaire: p.prixUnitaire,
             remarque: p.remarque ?? '',
@@ -227,6 +229,7 @@ export class FormulaireProduitComponent implements OnInit, OnDestroy {
       stockSecurite: valeur.stockSecurite ?? undefined,
       categorieId: valeur.categorieId || undefined,
       categorieLibelle: categorie?.libelle,
+      fournisseurPrincipalId: valeur.fournisseurPrincipalId || undefined,
     } as Produit;
 
     const formData = new FormData();

@@ -38,7 +38,10 @@ export interface BonEntree {
   date: string;                  // ISO yyyy-MM-dd
   siteDestinationId: string;     // site qui reçoit
   siteDestinationNom?: string;   // dénormalisé
-  fournisseur?: string;          // fournisseur / source (texte libre)
+  /** Raison sociale recopiée de la fiche fournisseur par le serveur (1f) : jamais envoyée. */
+  fournisseur?: string;
+  /** Fiche fournisseur (1f) : obligatoire pour un achat. */
+  fournisseurId?: string;
   referenceCommande?: string;
   lignes: LigneBonEntree[];
   statut: StatutBon;
@@ -66,7 +69,8 @@ export interface BonEntreePayload {
   type: TypeEntree;
   date: string;
   siteDestinationId: string;
-  fournisseur?: string;
+  /** Fiche fournisseur (1f) ; le texte n'est plus lu par le serveur. */
+  fournisseurId?: string;
   referenceCommande?: string;
   lignes: LigneBonEntreePayload[];
   demandeurId?: string;

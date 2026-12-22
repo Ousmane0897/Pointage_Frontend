@@ -21,6 +21,7 @@ import {
 } from '../../../../../models/stock-v2-bon-entree.model';
 import { SelecteurSiteComponent } from '../../../stocks-approvisionnement/shared/selecteur-site/selecteur-site.component';
 import { SelecteurEmployeComponent } from '../../shared/selecteur-employe/selecteur-employe.component';
+import { SelecteurTiersComponent } from '../../../../../shared/selecteur-tiers/selecteur-tiers.component';
 import {
   EditeurLignesBonComponent,
   creerLigneBon,
@@ -46,6 +47,7 @@ import {
     LucideAngularModule,
     SelecteurSiteComponent,
     SelecteurEmployeComponent,
+    SelecteurTiersComponent,
     EditeurLignesBonComponent,
   ],
   templateUrl: './formulaire-bon-entree.component.html',
@@ -78,12 +80,17 @@ export class FormulaireBonEntreeComponent implements OnInit, OnDestroy {
       type: ['ACHAT_FOURNISSEUR' as TypeEntree, Validators.required],
       date: [this.aujourdhui(), Validators.required],
       siteDestinationId: ['', Validators.required],
-      fournisseur: [''],
+      // Fiche fournisseur (lot 1 / 1f) : obligatoire pour un achat, jamais un texte.
+      fournisseurId: [''],
       referenceCommande: [''],
       demandeurId: [''],
       commentaire: [''],
       lignes: this.fb.array([]),
     });
+
+    this.form.get('type')!.valueChanges.pipe(takeUntil(this.destroy$))
+      .subscribe(t => this.exigerFournisseur(t));
+    this.exigerFournisseur(this.form.get('type')!.value);
 
     this.idEdition = this.route.snapshot.paramMap.get('id');
     if (this.idEdition) {
@@ -96,6 +103,15 @@ export class FormulaireBonEntreeComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  /** Un achat désigne toujours sa fiche fournisseur (400 côté serveur sinon). */
+  get fournisseurRequis(): boolean { return this.form.get('type')!.value === 'ACHAT_FOURNISSEUR'; }
+
+  private exigerFournisseur(type: TypeEntree): void {
+    const ctrl = this.form.get('fournisseurId')!;
+    ctrl.setValidators(type === 'ACHAT_FOURNISSEUR' ? Validators.required : null);
+    ctrl.updateValueAndValidity({ emitEvent: false });
   }
 
   get lignes(): FormArray { return this.form.get('lignes') as FormArray; }
@@ -128,7 +144,7 @@ export class FormulaireBonEntreeComponent implements OnInit, OnDestroy {
       type: bon.type,
       date: (bon.date ?? '').substring(0, 10),
       siteDestinationId: bon.siteDestinationId,
-      fournisseur: bon.fournisseur ?? '',
+      fournisseurId: bon.fournisseurId ?? '',
       referenceCommande: bon.referenceCommande ?? '',
       demandeurId: bon.demandeurId ?? '',
       commentaire: bon.commentaire ?? '',
@@ -156,7 +172,7 @@ export class FormulaireBonEntreeComponent implements OnInit, OnDestroy {
       type: v.type,
       date: v.date,
       siteDestinationId: v.siteDestinationId,
-      fournisseur: v.fournisseur || undefined,
+      fournisseurId: v.fournisseurId || undefined,
       referenceCommande: v.referenceCommande || undefined,
       demandeurId: v.demandeurId || undefined,
       commentaire: v.commentaire || undefined,
@@ -175,7 +191,8 @@ export class FormulaireBonEntreeComponent implements OnInit, OnDestroy {
           this.toastr.success(this.idEdition ? 'Bon mis à jour.' : 'Bon créé (brouillon).');
           this.router.navigate(['/admin/stock-v2/controle-mouvements/bons-entree', bon.id]);
         },
-        error: () => this.toastr.error("Erreur lors de l'enregistrement du bon."),
+        error: (err: { error?: { message?: string } }) =>
+          this.toastr.error(err?.error?.message ?? "Erreur lors de l'enregistrement du bon."),
       });
   }
 
@@ -183,7 +200,7 @@ export class FormulaireBonEntreeComponent implements OnInit, OnDestroy {
     this.router.navigate(['/admin/stock-v2/controle-mouvements/bons-entree']);
   }
 
-  get f() { return this.form.controls as { [key: string]: any }; }
+  get f() { return this.form.controls; }
 
   private aujourdhui(): string {
     const d = new Date();

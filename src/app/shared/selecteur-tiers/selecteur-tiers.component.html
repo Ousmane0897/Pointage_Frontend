@@ -2,7 +2,7 @@
   <div class="relative">
     <lucide-icon [name]="nature === 'client' ? 'Building2' : 'Truck'" [size]="16"
       class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></lucide-icon>
-    <input [attr.data-testid]="prefixe + '-recherche'"
+    <input data-testid="selecteur-recherche"
       type="text"
       [attr.aria-label]="texteAide"
       [formControl]="recherche"
@@ -11,7 +11,7 @@
       [placeholder]="texteAide"
       class="w-full pl-9 pr-9 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 disabled:bg-gray-50 disabled:text-gray-500">
     @if (tiersCourant && !disabled) {
-      <button type="button" (click)="effacer()" title="Effacer" [attr.data-testid]="prefixe + '-effacer'"
+      <button type="button" (click)="effacer()" title="Effacer" data-testid="selecteur-effacer"
         class="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors">
         <lucide-icon name="X" [size]="14"></lucide-icon>
       </button>
@@ -23,7 +23,7 @@
   @if (afficherDropdown) {
     <ul class="absolute z-20 mt-1 w-full max-h-64 overflow-auto rounded-lg border border-gray-200 bg-white shadow-lg">
       @for (t of resultats; track t.id) {
-        <li [attr.data-testid]="prefixe + '-resultat'"
+        <li data-testid="selecteur-option"
           (mousedown)="selectionner(t)"
           class="px-3 py-2 text-sm cursor-pointer hover:bg-indigo-50 flex items-center justify-between gap-2">
           <span class="min-w-0 truncate">
@@ -33,7 +33,7 @@
           <span class="text-xs text-gray-500 shrink-0">{{ t.ville }}</span>
         </li>
       } @empty {
-        <li [attr.data-testid]="prefixe + '-vide'" class="px-3 py-2 text-sm text-gray-400">{{ messageVide }}</li>
+        <li data-testid="selecteur-vide" class="px-3 py-2 text-sm text-gray-400">{{ messageVide }}</li>
       }
     </ul>
   }

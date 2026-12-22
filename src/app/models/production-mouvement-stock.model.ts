@@ -33,7 +33,8 @@ export interface MouvementStockChimie {
 export interface ReceptionMpPayload {
   matierePremiereId: string;
   quantite: number;
-  fournisseur?: string;
+  /** Fiche fournisseur (1f) ; absente = fournisseur de l'article. Le texte n'est plus lu. */
+  fournisseurId?: string;
   lotFournisseur?: string;
   datePeremption?: string;
   commentaire?: string;

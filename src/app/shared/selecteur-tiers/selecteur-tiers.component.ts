@@ -4,6 +4,7 @@ import {
   Component,
   EventEmitter,
   forwardRef,
+  HostBinding,
   inject,
   Input,
   OnDestroy,
@@ -56,7 +57,10 @@ export class SelecteurTiersComponent implements OnInit, OnDestroy, ControlValueA
 
   @Input() nature: NatureTiers = 'client';
   @Input() placeholder = '';
-  /** Préfixe des `data-testid` (défaut : `selecteur-client` ou `selecteur-fournisseur`). */
+  /**
+   * `data-testid` de l'élément (défaut : `selecteur-client` ou `selecteur-fournisseur`) ; à l'intérieur,
+   * mêmes repères que les autres sélecteurs (`selecteur-recherche`, `selecteur-option`).
+   */
   @Input() testId = '';
   @Output() tiersSelectionne = new EventEmitter<TiersReference | null>();
 
@@ -71,6 +75,7 @@ export class SelecteurTiersComponent implements OnInit, OnDestroy, ControlValueA
   private onChange: (value: string | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
+  @HostBinding('attr.data-testid')
   get prefixe(): string {
     return this.testId || `selecteur-${this.nature}`;
   }

@@ -26,6 +26,7 @@ export interface ProduitPhytosanitaire {
   doseRecommandee?: string;            // ex: "5 L/ha"
   delaiReentreeHeures?: number;        // délai avant retour sur zone
   delaiAvantNouvelleApplicationJours?: number;
+  /** Fournisseur lu dans l'article (1f), en lecture seule. */
   fournisseur?: string;
   fdsUrl?: string;                     // fiche de données sécurité (PDF)
   actif: boolean;                      // lecture seule : /desactiver et /reactiver (1e)
@@ -34,7 +35,7 @@ export interface ProduitPhytosanitaire {
 }
 
 /** Corps envoyé à la création ou la modification (1e) : sans nom commercial ni statut. */
-export type ProduitPhytoEnvoye = Omit<ProduitPhytosanitaire, 'nomCommercial' | 'actif' | 'motifDesactivation' | 'articleCode'>;
+export type ProduitPhytoEnvoye = Omit<ProduitPhytosanitaire, 'nomCommercial' | 'actif' | 'motifDesactivation' | 'articleCode' | 'fournisseur'>;
 
 export type StatutApplicationPhyto =
   | 'PLANIFIEE'
