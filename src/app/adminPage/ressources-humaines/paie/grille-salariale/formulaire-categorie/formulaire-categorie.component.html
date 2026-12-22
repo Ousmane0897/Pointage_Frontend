@@ -69,20 +69,6 @@
         </div>
 
         <div>
-          <label for="formulaire-categorie-salaire-base" class="text-xs font-medium text-gray-500 uppercase tracking-wide">Salaire de base (FCFA) *</label>
-          <input
-            id="formulaire-categorie-salaire-base"
-            type="number"
-            formControlName="salaireBase"
-            min="0"
-            class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            [class.border-rose-400]="champInvalide('salaireBase')" />
-          <p *ngIf="salaireMasque" class="mt-1 text-xs italic text-gray-400" data-testid="salaire-masque">
-            — masqué : votre profil ne donne pas le droit de voir le salaire ; il reste inchangé.
-          </p>
-        </div>
-
-        <div>
           <label for="formulaire-categorie-regime-ipres" class="text-xs font-medium text-gray-500 uppercase tracking-wide">Régime IPRES *</label>
           <select
             id="formulaire-categorie-regime-ipres"
@@ -128,6 +114,23 @@
           <lucide-icon name="CalendarPlus" class="w-4 h-4"></lucide-icon>
           Programmer une nouvelle version
         </button>
+      </div>
+
+      <!-- Le salaire de base est dans la rémunération : lecture seule hors préparation d'une version -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <div>
+          <label for="formulaire-categorie-salaire-base" class="text-xs font-medium text-gray-500 uppercase tracking-wide">Salaire de base (FCFA) *</label>
+          <input
+            id="formulaire-categorie-salaire-base"
+            type="number"
+            formControlName="salaireBase"
+            min="0"
+            class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            [class.border-rose-400]="champInvalide('salaireBase')" />
+          <p *ngIf="salaireMasque" class="mt-1 text-xs italic text-gray-400" data-testid="salaire-masque">
+            — masqué : votre profil ne donne pas le droit de voir le salaire ; il reste inchangé.
+          </p>
+        </div>
       </div>
 
       <div *ngIf="!editingId || preparationVersion" [formGroup]="versionForm" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
