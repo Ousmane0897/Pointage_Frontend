@@ -22,7 +22,10 @@ export interface Chantier {
   nom: string;                   // libellé du chantier
   siteId?: string;               // site rattaché (TerrainSiteClient, lecture seule)
   siteNom?: string;              // dénormalisé
-  client?: string;               // client final (texte libre)
+  /** Raison sociale recopiée de la fiche client par le serveur (1f), ou ancien texte. */
+  client?: string;
+  /** Fiche client (1f), facultative. */
+  clientId?: string;
   description?: string;          // observations libres
   dateDebut: string;             // ISO yyyy-MM-dd
   dateFin?: string;              // ISO yyyy-MM-dd — date de clôture effective
@@ -39,7 +42,8 @@ export interface ChantierPayload {
   reference?: string;            // générée serveur (CH-AAAA-NNN) — non envoyée en création
   nom: string;
   siteId?: string;
-  client?: string;
+  /** Fiche client (1f), facultative ; le texte n'est plus lu par le serveur. */
+  clientId?: string;
   description?: string;
   dateDebut: string;
 }

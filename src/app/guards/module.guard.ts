@@ -25,6 +25,13 @@ export const DROITS_PAR_ROUTE: readonly [string, string[]][] = [
   ['parametres', ['parametres.*']],
   ['exploitation-v2/dashboard', ['dashboard']],
 
+  // Commercial et Finances (lot 1 / 1f)
+  ['commercial/clients', ['commercial.clients']],
+  ['commercial/contrats', ['commercial.contrats']],
+  ['finances/fournisseurs', ['finances.fournisseurs']],
+  ['commercial/cas-a-trancher', ['commercial.clients']],
+  ['finances/cas-a-trancher', ['finances.fournisseurs']],
+
   // RH — Gestion du personnel
   ['rh/gestion-du-personnel/dossier-employe', ['rh.dossierEmploye']],
   ['rh/gestion-du-personnel/affectations', ['rh.dossierEmploye']],

@@ -21,6 +21,7 @@ export interface BulletinPaieDto {
   dateValidation?: string;
   departement?: string;
   employeId?: string;
+  grilleDateEffet?: string;
   heuresSupMajoreesEquivalent?: number;
   heuresSupTotal?: number;
   id?: string;
@@ -30,10 +31,13 @@ export interface BulletinPaieDto {
   joursTravailles?: number;
   lignes?: Array<LigneBulletin>;
   matricule?: string;
+  modePaiement?: string;
   netAPayer?: number;
   nom?: string;
   numeroCss?: string;
+  numeroCssEmployeur?: string;
   numeroIpres?: string;
+  numeroIpresEmployeur?: string;
   periode?: PeriodePaie;
   poste?: string;
   prenom?: string;

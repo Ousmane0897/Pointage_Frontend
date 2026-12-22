@@ -272,7 +272,7 @@ export class BulletinPaieService {
         montantSalarial: p.montant,
       });
     });
-    categorie?.avances?.forEach((a, idx) => {
+    categorie?.avancesSurSalaire?.forEach((a, idx) => {
       lignes.push({
         code: `AVANCE_CAT_${idx}`,
         libelle: `Avance — ${a.libelle} (sur ${a.dureeMois} mois)`,

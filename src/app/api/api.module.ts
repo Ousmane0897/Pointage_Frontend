@@ -6,7 +6,9 @@ import { NgModule, ModuleWithProviders, SkipSelf, Optional } from '@angular/core
 import { HttpClient } from '@angular/common/http';
 import { ApiConfiguration, ApiConfigurationParams } from './api-configuration';
 
+import { CommercialService } from './services/commercial.service';
 import { DeveloppementRhService } from './services/developpement-rh.service';
+import { FinancesService } from './services/finances.service';
 import { GestionPersonnelService } from './services/gestion-personnel.service';
 import { RapprochementsService } from './services/rapprochements.service';
 import { LoginControllerService } from './services/login-controller.service';
@@ -28,7 +30,9 @@ import { TerrainService } from './services/terrain.service';
   exports: [],
   declarations: [],
   providers: [
+    CommercialService,
     DeveloppementRhService,
+    FinancesService,
     GestionPersonnelService,
     RapprochementsService,
     LoginControllerService,

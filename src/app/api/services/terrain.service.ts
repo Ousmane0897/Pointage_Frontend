@@ -20,6 +20,8 @@ import { AlertesDelaisPhyto$Params } from '../fn/terrain/alertes-delais-phyto';
 import { alertesMateriel } from '../fn/terrain/alertes-materiel';
 import { AlertesMateriel$Params } from '../fn/terrain/alertes-materiel';
 import { ApplicationPhyto } from '../models/application-phyto';
+import { cahierChargesSiteClient } from '../fn/terrain/cahier-charges-site-client';
+import { CahierChargesSiteClient$Params } from '../fn/terrain/cahier-charges-site-client';
 import { ControleQualiteTerrainDto } from '../models/controle-qualite-terrain-dto';
 import { createControleTerrain } from '../fn/terrain/create-controle-terrain';
 import { CreateControleTerrain$Params } from '../fn/terrain/create-controle-terrain';
@@ -33,12 +35,19 @@ import { creerMaintenanceMateriel } from '../fn/terrain/creer-maintenance-materi
 import { CreerMaintenanceMateriel$Params } from '../fn/terrain/creer-maintenance-materiel';
 import { creerProduitPhyto } from '../fn/terrain/creer-produit-phyto';
 import { CreerProduitPhyto$Params } from '../fn/terrain/creer-produit-phyto';
+import { creerSiteClient } from '../fn/terrain/creer-site-client';
+import { CreerSiteClient$Params } from '../fn/terrain/creer-site-client';
 import { deleteGrilleControleTerrain } from '../fn/terrain/delete-grille-controle-terrain';
 import { DeleteGrilleControleTerrain$Params } from '../fn/terrain/delete-grille-controle-terrain';
 import { desactiverMateriel } from '../fn/terrain/desactiver-materiel';
 import { DesactiverMateriel$Params } from '../fn/terrain/desactiver-materiel';
 import { desactiverProduitPhyto } from '../fn/terrain/desactiver-produit-phyto';
 import { DesactiverProduitPhyto$Params } from '../fn/terrain/desactiver-produit-phyto';
+import { desactiverSiteClient } from '../fn/terrain/desactiver-site-client';
+import { DesactiverSiteClient$Params } from '../fn/terrain/desactiver-site-client';
+import { effectifSiteClient } from '../fn/terrain/effectif-site-client';
+import { EffectifSiteClient$Params } from '../fn/terrain/effectif-site-client';
+import { EffectifSiteDto } from '../models/effectif-site-dto';
 import { EvenementMateriel } from '../models/evenement-materiel';
 import { EvolutionNotePoint } from '../models/evolution-note-point';
 import { getByIdMateriel } from '../fn/terrain/get-by-id-materiel';
@@ -56,6 +65,8 @@ import { lireApplicationPhyto } from '../fn/terrain/lire-application-phyto';
 import { LireApplicationPhyto$Params } from '../fn/terrain/lire-application-phyto';
 import { lireProduitPhyto } from '../fn/terrain/lire-produit-phyto';
 import { LireProduitPhyto$Params } from '../fn/terrain/lire-produit-phyto';
+import { lireSiteClient } from '../fn/terrain/lire-site-client';
+import { LireSiteClient$Params } from '../fn/terrain/lire-site-client';
 import { listControleTerrain } from '../fn/terrain/list-controle-terrain';
 import { ListControleTerrain$Params } from '../fn/terrain/list-controle-terrain';
 import { listerApplicationsPhyto } from '../fn/terrain/lister-applications-phyto';
@@ -64,6 +75,10 @@ import { listerApplicationsPhytoPeriode } from '../fn/terrain/lister-application
 import { ListerApplicationsPhytoPeriode$Params } from '../fn/terrain/lister-applications-phyto-periode';
 import { listerProduitsPhyto } from '../fn/terrain/lister-produits-phyto';
 import { ListerProduitsPhyto$Params } from '../fn/terrain/lister-produits-phyto';
+import { listerSitesClients } from '../fn/terrain/lister-sites-clients';
+import { ListerSitesClients$Params } from '../fn/terrain/lister-sites-clients';
+import { listerSitesClientsActifs } from '../fn/terrain/lister-sites-clients-actifs';
+import { ListerSitesClientsActifs$Params } from '../fn/terrain/lister-sites-clients-actifs';
 import { listGrillesControleTerrain } from '../fn/terrain/list-grilles-controle-terrain';
 import { ListGrillesControleTerrain$Params } from '../fn/terrain/list-grilles-controle-terrain';
 import { listMaintenancesMateriel } from '../fn/terrain/list-maintenances-materiel';
@@ -78,9 +93,12 @@ import { modifierApplicationPhyto } from '../fn/terrain/modifier-application-phy
 import { ModifierApplicationPhyto$Params } from '../fn/terrain/modifier-application-phyto';
 import { modifierProduitPhyto } from '../fn/terrain/modifier-produit-phyto';
 import { ModifierProduitPhyto$Params } from '../fn/terrain/modifier-produit-phyto';
+import { modifierSiteClient } from '../fn/terrain/modifier-site-client';
+import { ModifierSiteClient$Params } from '../fn/terrain/modifier-site-client';
 import { PageResponseApplicationPhyto } from '../models/page-response-application-phyto';
 import { PageResponseControleQualiteTerrainDto } from '../models/page-response-controle-qualite-terrain-dto';
 import { PageResponseMateriel } from '../models/page-response-materiel';
+import { PageResponseSiteClientDto } from '../models/page-response-site-client-dto';
 import { panneMateriel } from '../fn/terrain/panne-materiel';
 import { PanneMateriel$Params } from '../fn/terrain/panne-materiel';
 import { photoControleTerrain } from '../fn/terrain/photo-controle-terrain';
@@ -92,8 +110,11 @@ import { reactiverMateriel } from '../fn/terrain/reactiver-materiel';
 import { ReactiverMateriel$Params } from '../fn/terrain/reactiver-materiel';
 import { reactiverProduitPhyto } from '../fn/terrain/reactiver-produit-phyto';
 import { ReactiverProduitPhyto$Params } from '../fn/terrain/reactiver-produit-phyto';
+import { reactiverSiteClient } from '../fn/terrain/reactiver-site-client';
+import { ReactiverSiteClient$Params } from '../fn/terrain/reactiver-site-client';
 import { registrePhytoPdf } from '../fn/terrain/registre-phyto-pdf';
 import { RegistrePhytoPdf$Params } from '../fn/terrain/registre-phyto-pdf';
+import { SiteClientDto } from '../models/site-client-dto';
 import { supprimerApplicationPhyto } from '../fn/terrain/supprimer-application-phyto';
 import { SupprimerApplicationPhyto$Params } from '../fn/terrain/supprimer-application-phyto';
 import { updateGrilleControleTerrain } from '../fn/terrain/update-grille-controle-terrain';
@@ -1054,6 +1075,231 @@ export class TerrainService extends BaseService {
   registrePhytoPdf(params: RegistrePhytoPdf$Params, context?: HttpContext): Observable<Array<string>> {
     return this.registrePhytoPdf$Response(params, context).pipe(
       map((r: StrictHttpResponse<Array<string>>): Array<string> => r.body)
+    );
+  }
+
+  /** Path part for operation `listerSitesClients()` */
+  static readonly ListerSitesClientsPath = '/api/terrain/sites-clients';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerSitesClients()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerSitesClients$Response(params?: ListerSitesClients$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponseSiteClientDto>> {
+    return listerSitesClients(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerSitesClients$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerSitesClients(params?: ListerSitesClients$Params, context?: HttpContext): Observable<PageResponseSiteClientDto> {
+    return this.listerSitesClients$Response(params, context).pipe(
+      map((r: StrictHttpResponse<PageResponseSiteClientDto>): PageResponseSiteClientDto => r.body)
+    );
+  }
+
+  /** Path part for operation `creerSiteClient()` */
+  static readonly CreerSiteClientPath = '/api/terrain/sites-clients';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `creerSiteClient()` instead.
+   *
+   * This method sends `multipart/form-data` and handles request body of type `multipart/form-data`.
+   */
+  creerSiteClient$Response(params?: CreerSiteClient$Params, context?: HttpContext): Observable<StrictHttpResponse<SiteClientDto>> {
+    return creerSiteClient(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `creerSiteClient$Response()` instead.
+   *
+   * This method sends `multipart/form-data` and handles request body of type `multipart/form-data`.
+   */
+  creerSiteClient(params?: CreerSiteClient$Params, context?: HttpContext): Observable<SiteClientDto> {
+    return this.creerSiteClient$Response(params, context).pipe(
+      map((r: StrictHttpResponse<SiteClientDto>): SiteClientDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerSitesClientsActifs()` */
+  static readonly ListerSitesClientsActifsPath = '/api/terrain/sites-clients/actifs';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerSitesClientsActifs()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerSitesClientsActifs$Response(params?: ListerSitesClientsActifs$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<SiteClientDto>>> {
+    return listerSitesClientsActifs(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerSitesClientsActifs$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerSitesClientsActifs(params?: ListerSitesClientsActifs$Params, context?: HttpContext): Observable<Array<SiteClientDto>> {
+    return this.listerSitesClientsActifs$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<SiteClientDto>>): Array<SiteClientDto> => r.body)
+    );
+  }
+
+  /** Path part for operation `lireSiteClient()` */
+  static readonly LireSiteClientPath = '/api/terrain/sites-clients/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireSiteClient()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireSiteClient$Response(params: LireSiteClient$Params, context?: HttpContext): Observable<StrictHttpResponse<SiteClientDto>> {
+    return lireSiteClient(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireSiteClient$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireSiteClient(params: LireSiteClient$Params, context?: HttpContext): Observable<SiteClientDto> {
+    return this.lireSiteClient$Response(params, context).pipe(
+      map((r: StrictHttpResponse<SiteClientDto>): SiteClientDto => r.body)
+    );
+  }
+
+  /** Path part for operation `modifierSiteClient()` */
+  static readonly ModifierSiteClientPath = '/api/terrain/sites-clients/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `modifierSiteClient()` instead.
+   *
+   * This method sends `multipart/form-data` and handles request body of type `multipart/form-data`.
+   */
+  modifierSiteClient$Response(params: ModifierSiteClient$Params, context?: HttpContext): Observable<StrictHttpResponse<SiteClientDto>> {
+    return modifierSiteClient(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `modifierSiteClient$Response()` instead.
+   *
+   * This method sends `multipart/form-data` and handles request body of type `multipart/form-data`.
+   */
+  modifierSiteClient(params: ModifierSiteClient$Params, context?: HttpContext): Observable<SiteClientDto> {
+    return this.modifierSiteClient$Response(params, context).pipe(
+      map((r: StrictHttpResponse<SiteClientDto>): SiteClientDto => r.body)
+    );
+  }
+
+  /** Path part for operation `cahierChargesSiteClient()` */
+  static readonly CahierChargesSiteClientPath = '/api/terrain/sites-clients/{id}/cahier-charges';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `cahierChargesSiteClient()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  cahierChargesSiteClient$Response(params: CahierChargesSiteClient$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<string>>> {
+    return cahierChargesSiteClient(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `cahierChargesSiteClient$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  cahierChargesSiteClient(params: CahierChargesSiteClient$Params, context?: HttpContext): Observable<Array<string>> {
+    return this.cahierChargesSiteClient$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<string>>): Array<string> => r.body)
+    );
+  }
+
+  /** Path part for operation `desactiverSiteClient()` */
+  static readonly DesactiverSiteClientPath = '/api/terrain/sites-clients/{id}/desactiver';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `desactiverSiteClient()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  desactiverSiteClient$Response(params: DesactiverSiteClient$Params, context?: HttpContext): Observable<StrictHttpResponse<SiteClientDto>> {
+    return desactiverSiteClient(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `desactiverSiteClient$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  desactiverSiteClient(params: DesactiverSiteClient$Params, context?: HttpContext): Observable<SiteClientDto> {
+    return this.desactiverSiteClient$Response(params, context).pipe(
+      map((r: StrictHttpResponse<SiteClientDto>): SiteClientDto => r.body)
+    );
+  }
+
+  /** Path part for operation `effectifSiteClient()` */
+  static readonly EffectifSiteClientPath = '/api/terrain/sites-clients/{id}/effectif';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `effectifSiteClient()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  effectifSiteClient$Response(params: EffectifSiteClient$Params, context?: HttpContext): Observable<StrictHttpResponse<EffectifSiteDto>> {
+    return effectifSiteClient(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `effectifSiteClient$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  effectifSiteClient(params: EffectifSiteClient$Params, context?: HttpContext): Observable<EffectifSiteDto> {
+    return this.effectifSiteClient$Response(params, context).pipe(
+      map((r: StrictHttpResponse<EffectifSiteDto>): EffectifSiteDto => r.body)
+    );
+  }
+
+  /** Path part for operation `reactiverSiteClient()` */
+  static readonly ReactiverSiteClientPath = '/api/terrain/sites-clients/{id}/reactiver';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `reactiverSiteClient()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactiverSiteClient$Response(params: ReactiverSiteClient$Params, context?: HttpContext): Observable<StrictHttpResponse<SiteClientDto>> {
+    return reactiverSiteClient(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `reactiverSiteClient$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactiverSiteClient(params: ReactiverSiteClient$Params, context?: HttpContext): Observable<SiteClientDto> {
+    return this.reactiverSiteClient$Response(params, context).pipe(
+      map((r: StrictHttpResponse<SiteClientDto>): SiteClientDto => r.body)
     );
   }
 

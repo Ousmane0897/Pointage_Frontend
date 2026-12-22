@@ -37,7 +37,10 @@ export interface Produit {
   categorieLibelle?: string;     // dénormalisé pour affichage rapide
   sousCategorie?: string;        // niveau libre additionnel
   unite: UniteStock;
+  /** Raison sociale recopiée de la fiche fournisseur par le serveur (1f) : jamais envoyée. */
   fournisseurPrincipal?: string;
+  /** Fiche du fournisseur principal (1f), facultative. */
+  fournisseurPrincipalId?: string;
   seuilAlerte: number;           // seuil d'alerte global (peut être affiné par site dans EtatStock)
   prixUnitaire: number;          // FCFA — coût unitaire courant (statique si FIXE, calculé si CUMP/DERNIER_PRIX en 7.6)
   // ─── Valorisation financière 7.6 (optionnels, rétrocompatibles) ───

@@ -44,7 +44,9 @@ export interface Destinataire {
   siteNom?: string;          // dénormalisé
   agentId?: string;          // si AGENT — DossierEmploye (lecture seule)
   agentNom?: string;         // dénormalisé
-  clientNom?: string;        // si CLIENT — texte libre (module Vente futur)
+  /** Si CLIENT (1f) : fiche client ; la raison sociale (`clientNom`) est recopiée par le serveur. */
+  clientId?: string;
+  clientNom?: string;
 }
 
 export interface LigneBonSortie {
@@ -105,7 +107,8 @@ export interface DestinatairePayload {
   type: TypeDestinataire;
   siteId?: string;
   agentId?: string;
-  clientNom?: string;
+  /** Fiche client (1f) : obligatoire pour un destinataire CLIENT ; le texte n'est plus lu. */
+  clientId?: string;
 }
 
 export interface BonSortiePayload {

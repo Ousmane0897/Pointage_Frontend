@@ -11,11 +11,33 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { abandonnerBonEntree } from '../fn/stock/abandonner-bon-entree';
+import { AbandonnerBonEntree$Params } from '../fn/stock/abandonner-bon-entree';
+import { abandonnerBonSortie } from '../fn/stock/abandonner-bon-sortie';
+import { AbandonnerBonSortie$Params } from '../fn/stock/abandonner-bon-sortie';
+import { annulerBonEntree } from '../fn/stock/annuler-bon-entree';
+import { AnnulerBonEntree$Params } from '../fn/stock/annuler-bon-entree';
+import { annulerBonSortie } from '../fn/stock/annuler-bon-sortie';
+import { AnnulerBonSortie$Params } from '../fn/stock/annuler-bon-sortie';
+import { BonEntreeDto } from '../models/bon-entree-dto';
+import { BonSortieDto } from '../models/bon-sortie-dto';
 import { CategorieStockDto } from '../models/categorie-stock-dto';
+import { ChantierDto } from '../models/chantier-dto';
+import { cloturerChantier } from '../fn/stock/cloturer-chantier';
+import { CloturerChantier$Params } from '../fn/stock/cloturer-chantier';
+import { ConsommationDestinataireDto } from '../models/consommation-destinataire-dto';
+import { consommationParDestinataire } from '../fn/stock/consommation-par-destinataire';
+import { ConsommationParDestinataire$Params } from '../fn/stock/consommation-par-destinataire';
 import { creerArticle } from '../fn/stock/creer-article';
 import { CreerArticle$Params } from '../fn/stock/creer-article';
+import { creerBonEntree } from '../fn/stock/creer-bon-entree';
+import { CreerBonEntree$Params } from '../fn/stock/creer-bon-entree';
+import { creerBonSortie } from '../fn/stock/creer-bon-sortie';
+import { CreerBonSortie$Params } from '../fn/stock/creer-bon-sortie';
 import { creerCategorieArticle } from '../fn/stock/creer-categorie-article';
 import { CreerCategorieArticle$Params } from '../fn/stock/creer-categorie-article';
+import { creerChantier } from '../fn/stock/creer-chantier';
+import { CreerChantier$Params } from '../fn/stock/creer-chantier';
 import { creerMagasin } from '../fn/stock/creer-magasin';
 import { CreerMagasin$Params } from '../fn/stock/creer-magasin';
 import { definirMethodeValorisationArticle } from '../fn/stock/definir-methode-valorisation-article';
@@ -28,51 +50,607 @@ import { desactiverCategorieArticle } from '../fn/stock/desactiver-categorie-art
 import { DesactiverCategorieArticle$Params } from '../fn/stock/desactiver-categorie-article';
 import { desactiverMagasin } from '../fn/stock/desactiver-magasin';
 import { DesactiverMagasin$Params } from '../fn/stock/desactiver-magasin';
+import { DetailChantierDto } from '../models/detail-chantier-dto';
 import { ficheTechniqueArticle } from '../fn/stock/fiche-technique-article';
 import { FicheTechniqueArticle$Params } from '../fn/stock/fiche-technique-article';
 import { importerArticles } from '../fn/stock/importer-articles';
 import { ImporterArticles$Params } from '../fn/stock/importer-articles';
 import { lireArticle } from '../fn/stock/lire-article';
 import { LireArticle$Params } from '../fn/stock/lire-article';
+import { lireBonEntree } from '../fn/stock/lire-bon-entree';
+import { LireBonEntree$Params } from '../fn/stock/lire-bon-entree';
+import { lireBonSortie } from '../fn/stock/lire-bon-sortie';
+import { LireBonSortie$Params } from '../fn/stock/lire-bon-sortie';
 import { lireCategorieArticle } from '../fn/stock/lire-categorie-article';
 import { LireCategorieArticle$Params } from '../fn/stock/lire-categorie-article';
+import { lireChantier } from '../fn/stock/lire-chantier';
+import { LireChantier$Params } from '../fn/stock/lire-chantier';
 import { lireMagasin } from '../fn/stock/lire-magasin';
 import { LireMagasin$Params } from '../fn/stock/lire-magasin';
 import { listerArticles } from '../fn/stock/lister-articles';
 import { ListerArticles$Params } from '../fn/stock/lister-articles';
 import { listerArticlesActifs } from '../fn/stock/lister-articles-actifs';
 import { ListerArticlesActifs$Params } from '../fn/stock/lister-articles-actifs';
+import { listerBonsEntree } from '../fn/stock/lister-bons-entree';
+import { ListerBonsEntree$Params } from '../fn/stock/lister-bons-entree';
+import { listerBonsSortie } from '../fn/stock/lister-bons-sortie';
+import { ListerBonsSortie$Params } from '../fn/stock/lister-bons-sortie';
 import { listerCategoriesArticles } from '../fn/stock/lister-categories-articles';
 import { ListerCategoriesArticles$Params } from '../fn/stock/lister-categories-articles';
 import { listerCategoriesEnfants } from '../fn/stock/lister-categories-enfants';
 import { ListerCategoriesEnfants$Params } from '../fn/stock/lister-categories-enfants';
 import { listerCategoriesRacines } from '../fn/stock/lister-categories-racines';
 import { ListerCategoriesRacines$Params } from '../fn/stock/lister-categories-racines';
+import { listerChantiers } from '../fn/stock/lister-chantiers';
+import { ListerChantiers$Params } from '../fn/stock/lister-chantiers';
+import { listerChantiersActifs } from '../fn/stock/lister-chantiers-actifs';
+import { ListerChantiersActifs$Params } from '../fn/stock/lister-chantiers-actifs';
 import { listerMagasins } from '../fn/stock/lister-magasins';
 import { ListerMagasins$Params } from '../fn/stock/lister-magasins';
 import { MagasinDto } from '../models/magasin-dto';
 import { modifierArticle } from '../fn/stock/modifier-article';
 import { ModifierArticle$Params } from '../fn/stock/modifier-article';
+import { modifierBonEntree } from '../fn/stock/modifier-bon-entree';
+import { ModifierBonEntree$Params } from '../fn/stock/modifier-bon-entree';
+import { modifierBonSortie } from '../fn/stock/modifier-bon-sortie';
+import { ModifierBonSortie$Params } from '../fn/stock/modifier-bon-sortie';
 import { modifierCategorieArticle } from '../fn/stock/modifier-categorie-article';
 import { ModifierCategorieArticle$Params } from '../fn/stock/modifier-categorie-article';
+import { modifierChantier } from '../fn/stock/modifier-chantier';
+import { ModifierChantier$Params } from '../fn/stock/modifier-chantier';
 import { modifierMagasin } from '../fn/stock/modifier-magasin';
 import { ModifierMagasin$Params } from '../fn/stock/modifier-magasin';
+import { PageResponseBonEntreeDto } from '../models/page-response-bon-entree-dto';
+import { PageResponseBonSortieDto } from '../models/page-response-bon-sortie-dto';
+import { PageResponseChantierDto } from '../models/page-response-chantier-dto';
 import { PageResponseProduitDto } from '../models/page-response-produit-dto';
 import { photoArticle } from '../fn/stock/photo-article';
 import { PhotoArticle$Params } from '../fn/stock/photo-article';
+import { prochaineReferenceChantier } from '../fn/stock/prochaine-reference-chantier';
+import { ProchaineReferenceChantier$Params } from '../fn/stock/prochaine-reference-chantier';
 import { ProduitBulkResponse } from '../models/produit-bulk-response';
 import { ProduitDto } from '../models/produit-dto';
+import { rapportConsommation } from '../fn/stock/rapport-consommation';
+import { RapportConsommation$Params } from '../fn/stock/rapport-consommation';
+import { RapportConsommationDto } from '../models/rapport-consommation-dto';
 import { reactiverArticle } from '../fn/stock/reactiver-article';
 import { ReactiverArticle$Params } from '../fn/stock/reactiver-article';
 import { reactiverCategorieArticle } from '../fn/stock/reactiver-categorie-article';
 import { ReactiverCategorieArticle$Params } from '../fn/stock/reactiver-categorie-article';
 import { reactiverMagasin } from '../fn/stock/reactiver-magasin';
 import { ReactiverMagasin$Params } from '../fn/stock/reactiver-magasin';
+import { refuserBonEntree } from '../fn/stock/refuser-bon-entree';
+import { RefuserBonEntree$Params } from '../fn/stock/refuser-bon-entree';
+import { refuserBonSortie } from '../fn/stock/refuser-bon-sortie';
+import { RefuserBonSortie$Params } from '../fn/stock/refuser-bon-sortie';
+import { reprendreBonSortie } from '../fn/stock/reprendre-bon-sortie';
+import { ReprendreBonSortie$Params } from '../fn/stock/reprendre-bon-sortie';
+import { soumettreBonEntree } from '../fn/stock/soumettre-bon-entree';
+import { SoumettreBonEntree$Params } from '../fn/stock/soumettre-bon-entree';
+import { soumettreBonSortie } from '../fn/stock/soumettre-bon-sortie';
+import { SoumettreBonSortie$Params } from '../fn/stock/soumettre-bon-sortie';
+import { SuggestionApproDto } from '../models/suggestion-appro-dto';
+import { suggestionsApprovisionnement } from '../fn/stock/suggestions-approvisionnement';
+import { SuggestionsApprovisionnement$Params } from '../fn/stock/suggestions-approvisionnement';
+import { supprimerChantier } from '../fn/stock/supprimer-chantier';
+import { SupprimerChantier$Params } from '../fn/stock/supprimer-chantier';
+import { validerBonEntree } from '../fn/stock/valider-bon-entree';
+import { ValiderBonEntree$Params } from '../fn/stock/valider-bon-entree';
+import { validerBonSortie } from '../fn/stock/valider-bon-sortie';
+import { ValiderBonSortie$Params } from '../fn/stock/valider-bon-sortie';
 
 @Injectable({ providedIn: 'root' })
 export class StockService extends BaseService {
   constructor(config: ApiConfiguration, http: HttpClient) {
     super(config, http);
+  }
+
+  /** Path part for operation `suggestionsApprovisionnement()` */
+  static readonly SuggestionsApprovisionnementPath = '/api/stock/approvisionnement/suggestions';
+
+  /**
+   * Suggestions de réapprovisionnement (filtre fournisseur par identifiant depuis 1f).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `suggestionsApprovisionnement()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  suggestionsApprovisionnement$Response(params?: SuggestionsApprovisionnement$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<SuggestionApproDto>>> {
+    return suggestionsApprovisionnement(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * Suggestions de réapprovisionnement (filtre fournisseur par identifiant depuis 1f).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `suggestionsApprovisionnement$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  suggestionsApprovisionnement(params?: SuggestionsApprovisionnement$Params, context?: HttpContext): Observable<Array<SuggestionApproDto>> {
+    return this.suggestionsApprovisionnement$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<SuggestionApproDto>>): Array<SuggestionApproDto> => r.body)
+    );
+  }
+
+  /** Path part for operation `listerBonsEntree()` */
+  static readonly ListerBonsEntreePath = '/api/stock/bons-entree';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerBonsEntree()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerBonsEntree$Response(params?: ListerBonsEntree$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponseBonEntreeDto>> {
+    return listerBonsEntree(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerBonsEntree$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerBonsEntree(params?: ListerBonsEntree$Params, context?: HttpContext): Observable<PageResponseBonEntreeDto> {
+    return this.listerBonsEntree$Response(params, context).pipe(
+      map((r: StrictHttpResponse<PageResponseBonEntreeDto>): PageResponseBonEntreeDto => r.body)
+    );
+  }
+
+  /** Path part for operation `creerBonEntree()` */
+  static readonly CreerBonEntreePath = '/api/stock/bons-entree';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `creerBonEntree()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerBonEntree$Response(params: CreerBonEntree$Params, context?: HttpContext): Observable<StrictHttpResponse<BonEntreeDto>> {
+    return creerBonEntree(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `creerBonEntree$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerBonEntree(params: CreerBonEntree$Params, context?: HttpContext): Observable<BonEntreeDto> {
+    return this.creerBonEntree$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonEntreeDto>): BonEntreeDto => r.body)
+    );
+  }
+
+  /** Path part for operation `lireBonEntree()` */
+  static readonly LireBonEntreePath = '/api/stock/bons-entree/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireBonEntree()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireBonEntree$Response(params: LireBonEntree$Params, context?: HttpContext): Observable<StrictHttpResponse<BonEntreeDto>> {
+    return lireBonEntree(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireBonEntree$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireBonEntree(params: LireBonEntree$Params, context?: HttpContext): Observable<BonEntreeDto> {
+    return this.lireBonEntree$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonEntreeDto>): BonEntreeDto => r.body)
+    );
+  }
+
+  /** Path part for operation `modifierBonEntree()` */
+  static readonly ModifierBonEntreePath = '/api/stock/bons-entree/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `modifierBonEntree()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierBonEntree$Response(params: ModifierBonEntree$Params, context?: HttpContext): Observable<StrictHttpResponse<BonEntreeDto>> {
+    return modifierBonEntree(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `modifierBonEntree$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierBonEntree(params: ModifierBonEntree$Params, context?: HttpContext): Observable<BonEntreeDto> {
+    return this.modifierBonEntree$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonEntreeDto>): BonEntreeDto => r.body)
+    );
+  }
+
+  /** Path part for operation `abandonnerBonEntree()` */
+  static readonly AbandonnerBonEntreePath = '/api/stock/bons-entree/{id}/abandonner';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `abandonnerBonEntree()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  abandonnerBonEntree$Response(params: AbandonnerBonEntree$Params, context?: HttpContext): Observable<StrictHttpResponse<BonEntreeDto>> {
+    return abandonnerBonEntree(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `abandonnerBonEntree$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  abandonnerBonEntree(params: AbandonnerBonEntree$Params, context?: HttpContext): Observable<BonEntreeDto> {
+    return this.abandonnerBonEntree$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonEntreeDto>): BonEntreeDto => r.body)
+    );
+  }
+
+  /** Path part for operation `annulerBonEntree()` */
+  static readonly AnnulerBonEntreePath = '/api/stock/bons-entree/{id}/annuler';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `annulerBonEntree()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  annulerBonEntree$Response(params: AnnulerBonEntree$Params, context?: HttpContext): Observable<StrictHttpResponse<BonEntreeDto>> {
+    return annulerBonEntree(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `annulerBonEntree$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  annulerBonEntree(params: AnnulerBonEntree$Params, context?: HttpContext): Observable<BonEntreeDto> {
+    return this.annulerBonEntree$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonEntreeDto>): BonEntreeDto => r.body)
+    );
+  }
+
+  /** Path part for operation `refuserBonEntree()` */
+  static readonly RefuserBonEntreePath = '/api/stock/bons-entree/{id}/refuser';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `refuserBonEntree()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  refuserBonEntree$Response(params: RefuserBonEntree$Params, context?: HttpContext): Observable<StrictHttpResponse<BonEntreeDto>> {
+    return refuserBonEntree(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `refuserBonEntree$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  refuserBonEntree(params: RefuserBonEntree$Params, context?: HttpContext): Observable<BonEntreeDto> {
+    return this.refuserBonEntree$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonEntreeDto>): BonEntreeDto => r.body)
+    );
+  }
+
+  /** Path part for operation `soumettreBonEntree()` */
+  static readonly SoumettreBonEntreePath = '/api/stock/bons-entree/{id}/soumettre';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `soumettreBonEntree()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  soumettreBonEntree$Response(params: SoumettreBonEntree$Params, context?: HttpContext): Observable<StrictHttpResponse<BonEntreeDto>> {
+    return soumettreBonEntree(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `soumettreBonEntree$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  soumettreBonEntree(params: SoumettreBonEntree$Params, context?: HttpContext): Observable<BonEntreeDto> {
+    return this.soumettreBonEntree$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonEntreeDto>): BonEntreeDto => r.body)
+    );
+  }
+
+  /** Path part for operation `validerBonEntree()` */
+  static readonly ValiderBonEntreePath = '/api/stock/bons-entree/{id}/valider';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `validerBonEntree()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  validerBonEntree$Response(params: ValiderBonEntree$Params, context?: HttpContext): Observable<StrictHttpResponse<BonEntreeDto>> {
+    return validerBonEntree(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `validerBonEntree$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  validerBonEntree(params: ValiderBonEntree$Params, context?: HttpContext): Observable<BonEntreeDto> {
+    return this.validerBonEntree$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonEntreeDto>): BonEntreeDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerBonsSortie()` */
+  static readonly ListerBonsSortiePath = '/api/stock/bons-sortie';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerBonsSortie()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerBonsSortie$Response(params?: ListerBonsSortie$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponseBonSortieDto>> {
+    return listerBonsSortie(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerBonsSortie$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerBonsSortie(params?: ListerBonsSortie$Params, context?: HttpContext): Observable<PageResponseBonSortieDto> {
+    return this.listerBonsSortie$Response(params, context).pipe(
+      map((r: StrictHttpResponse<PageResponseBonSortieDto>): PageResponseBonSortieDto => r.body)
+    );
+  }
+
+  /** Path part for operation `creerBonSortie()` */
+  static readonly CreerBonSortiePath = '/api/stock/bons-sortie';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `creerBonSortie()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerBonSortie$Response(params: CreerBonSortie$Params, context?: HttpContext): Observable<StrictHttpResponse<BonSortieDto>> {
+    return creerBonSortie(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `creerBonSortie$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerBonSortie(params: CreerBonSortie$Params, context?: HttpContext): Observable<BonSortieDto> {
+    return this.creerBonSortie$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonSortieDto>): BonSortieDto => r.body)
+    );
+  }
+
+  /** Path part for operation `lireBonSortie()` */
+  static readonly LireBonSortiePath = '/api/stock/bons-sortie/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireBonSortie()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireBonSortie$Response(params: LireBonSortie$Params, context?: HttpContext): Observable<StrictHttpResponse<BonSortieDto>> {
+    return lireBonSortie(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireBonSortie$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireBonSortie(params: LireBonSortie$Params, context?: HttpContext): Observable<BonSortieDto> {
+    return this.lireBonSortie$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonSortieDto>): BonSortieDto => r.body)
+    );
+  }
+
+  /** Path part for operation `modifierBonSortie()` */
+  static readonly ModifierBonSortiePath = '/api/stock/bons-sortie/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `modifierBonSortie()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierBonSortie$Response(params: ModifierBonSortie$Params, context?: HttpContext): Observable<StrictHttpResponse<BonSortieDto>> {
+    return modifierBonSortie(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `modifierBonSortie$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierBonSortie(params: ModifierBonSortie$Params, context?: HttpContext): Observable<BonSortieDto> {
+    return this.modifierBonSortie$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonSortieDto>): BonSortieDto => r.body)
+    );
+  }
+
+  /** Path part for operation `abandonnerBonSortie()` */
+  static readonly AbandonnerBonSortiePath = '/api/stock/bons-sortie/{id}/abandonner';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `abandonnerBonSortie()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  abandonnerBonSortie$Response(params: AbandonnerBonSortie$Params, context?: HttpContext): Observable<StrictHttpResponse<BonSortieDto>> {
+    return abandonnerBonSortie(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `abandonnerBonSortie$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  abandonnerBonSortie(params: AbandonnerBonSortie$Params, context?: HttpContext): Observable<BonSortieDto> {
+    return this.abandonnerBonSortie$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonSortieDto>): BonSortieDto => r.body)
+    );
+  }
+
+  /** Path part for operation `annulerBonSortie()` */
+  static readonly AnnulerBonSortiePath = '/api/stock/bons-sortie/{id}/annuler';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `annulerBonSortie()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  annulerBonSortie$Response(params: AnnulerBonSortie$Params, context?: HttpContext): Observable<StrictHttpResponse<BonSortieDto>> {
+    return annulerBonSortie(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `annulerBonSortie$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  annulerBonSortie(params: AnnulerBonSortie$Params, context?: HttpContext): Observable<BonSortieDto> {
+    return this.annulerBonSortie$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonSortieDto>): BonSortieDto => r.body)
+    );
+  }
+
+  /** Path part for operation `refuserBonSortie()` */
+  static readonly RefuserBonSortiePath = '/api/stock/bons-sortie/{id}/refuser';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `refuserBonSortie()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  refuserBonSortie$Response(params: RefuserBonSortie$Params, context?: HttpContext): Observable<StrictHttpResponse<BonSortieDto>> {
+    return refuserBonSortie(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `refuserBonSortie$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  refuserBonSortie(params: RefuserBonSortie$Params, context?: HttpContext): Observable<BonSortieDto> {
+    return this.refuserBonSortie$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonSortieDto>): BonSortieDto => r.body)
+    );
+  }
+
+  /** Path part for operation `reprendreBonSortie()` */
+  static readonly ReprendreBonSortiePath = '/api/stock/bons-sortie/{id}/reprendre';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `reprendreBonSortie()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reprendreBonSortie$Response(params: ReprendreBonSortie$Params, context?: HttpContext): Observable<StrictHttpResponse<BonSortieDto>> {
+    return reprendreBonSortie(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `reprendreBonSortie$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reprendreBonSortie(params: ReprendreBonSortie$Params, context?: HttpContext): Observable<BonSortieDto> {
+    return this.reprendreBonSortie$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonSortieDto>): BonSortieDto => r.body)
+    );
+  }
+
+  /** Path part for operation `soumettreBonSortie()` */
+  static readonly SoumettreBonSortiePath = '/api/stock/bons-sortie/{id}/soumettre';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `soumettreBonSortie()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  soumettreBonSortie$Response(params: SoumettreBonSortie$Params, context?: HttpContext): Observable<StrictHttpResponse<BonSortieDto>> {
+    return soumettreBonSortie(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `soumettreBonSortie$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  soumettreBonSortie(params: SoumettreBonSortie$Params, context?: HttpContext): Observable<BonSortieDto> {
+    return this.soumettreBonSortie$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonSortieDto>): BonSortieDto => r.body)
+    );
+  }
+
+  /** Path part for operation `validerBonSortie()` */
+  static readonly ValiderBonSortiePath = '/api/stock/bons-sortie/{id}/valider';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `validerBonSortie()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  validerBonSortie$Response(params: ValiderBonSortie$Params, context?: HttpContext): Observable<StrictHttpResponse<BonSortieDto>> {
+    return validerBonSortie(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `validerBonSortie$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  validerBonSortie(params: ValiderBonSortie$Params, context?: HttpContext): Observable<BonSortieDto> {
+    return this.validerBonSortie$Response(params, context).pipe(
+      map((r: StrictHttpResponse<BonSortieDto>): BonSortieDto => r.body)
+    );
   }
 
   /** Path part for operation `listerCategoriesArticles()` */
@@ -272,6 +850,264 @@ export class StockService extends BaseService {
   reactiverCategorieArticle(params: ReactiverCategorieArticle$Params, context?: HttpContext): Observable<CategorieStockDto> {
     return this.reactiverCategorieArticle$Response(params, context).pipe(
       map((r: StrictHttpResponse<CategorieStockDto>): CategorieStockDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerChantiers()` */
+  static readonly ListerChantiersPath = '/api/stock/chantiers';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerChantiers()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerChantiers$Response(params?: ListerChantiers$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponseChantierDto>> {
+    return listerChantiers(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerChantiers$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerChantiers(params?: ListerChantiers$Params, context?: HttpContext): Observable<PageResponseChantierDto> {
+    return this.listerChantiers$Response(params, context).pipe(
+      map((r: StrictHttpResponse<PageResponseChantierDto>): PageResponseChantierDto => r.body)
+    );
+  }
+
+  /** Path part for operation `creerChantier()` */
+  static readonly CreerChantierPath = '/api/stock/chantiers';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `creerChantier()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerChantier$Response(params: CreerChantier$Params, context?: HttpContext): Observable<StrictHttpResponse<ChantierDto>> {
+    return creerChantier(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `creerChantier$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  creerChantier(params: CreerChantier$Params, context?: HttpContext): Observable<ChantierDto> {
+    return this.creerChantier$Response(params, context).pipe(
+      map((r: StrictHttpResponse<ChantierDto>): ChantierDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerChantiersActifs()` */
+  static readonly ListerChantiersActifsPath = '/api/stock/chantiers/actifs';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerChantiersActifs()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerChantiersActifs$Response(params?: ListerChantiersActifs$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<ChantierDto>>> {
+    return listerChantiersActifs(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerChantiersActifs$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerChantiersActifs(params?: ListerChantiersActifs$Params, context?: HttpContext): Observable<Array<ChantierDto>> {
+    return this.listerChantiersActifs$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<ChantierDto>>): Array<ChantierDto> => r.body)
+    );
+  }
+
+  /** Path part for operation `prochaineReferenceChantier()` */
+  static readonly ProchaineReferenceChantierPath = '/api/stock/chantiers/prochaine-reference';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `prochaineReferenceChantier()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  prochaineReferenceChantier$Response(params?: ProchaineReferenceChantier$Params, context?: HttpContext): Observable<StrictHttpResponse<{
+[key: string]: string;
+}>> {
+    return prochaineReferenceChantier(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `prochaineReferenceChantier$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  prochaineReferenceChantier(params?: ProchaineReferenceChantier$Params, context?: HttpContext): Observable<{
+[key: string]: string;
+}> {
+    return this.prochaineReferenceChantier$Response(params, context).pipe(
+      map((r: StrictHttpResponse<{
+[key: string]: string;
+}>): {
+[key: string]: string;
+} => r.body)
+    );
+  }
+
+  /** Path part for operation `lireChantier()` */
+  static readonly LireChantierPath = '/api/stock/chantiers/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireChantier()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireChantier$Response(params: LireChantier$Params, context?: HttpContext): Observable<StrictHttpResponse<DetailChantierDto>> {
+    return lireChantier(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireChantier$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireChantier(params: LireChantier$Params, context?: HttpContext): Observable<DetailChantierDto> {
+    return this.lireChantier$Response(params, context).pipe(
+      map((r: StrictHttpResponse<DetailChantierDto>): DetailChantierDto => r.body)
+    );
+  }
+
+  /** Path part for operation `modifierChantier()` */
+  static readonly ModifierChantierPath = '/api/stock/chantiers/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `modifierChantier()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierChantier$Response(params: ModifierChantier$Params, context?: HttpContext): Observable<StrictHttpResponse<ChantierDto>> {
+    return modifierChantier(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `modifierChantier$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  modifierChantier(params: ModifierChantier$Params, context?: HttpContext): Observable<ChantierDto> {
+    return this.modifierChantier$Response(params, context).pipe(
+      map((r: StrictHttpResponse<ChantierDto>): ChantierDto => r.body)
+    );
+  }
+
+  /** Path part for operation `supprimerChantier()` */
+  static readonly SupprimerChantierPath = '/api/stock/chantiers/{id}';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `supprimerChantier()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  supprimerChantier$Response(params: SupprimerChantier$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+    return supprimerChantier(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `supprimerChantier$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  supprimerChantier(params: SupprimerChantier$Params, context?: HttpContext): Observable<void> {
+    return this.supprimerChantier$Response(params, context).pipe(
+      map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `cloturerChantier()` */
+  static readonly CloturerChantierPath = '/api/stock/chantiers/{id}/cloture';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `cloturerChantier()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  cloturerChantier$Response(params: CloturerChantier$Params, context?: HttpContext): Observable<StrictHttpResponse<ChantierDto>> {
+    return cloturerChantier(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `cloturerChantier$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  cloturerChantier(params: CloturerChantier$Params, context?: HttpContext): Observable<ChantierDto> {
+    return this.cloturerChantier$Response(params, context).pipe(
+      map((r: StrictHttpResponse<ChantierDto>): ChantierDto => r.body)
+    );
+  }
+
+  /** Path part for operation `consommationParDestinataire()` */
+  static readonly ConsommationParDestinatairePath = '/api/stock/consommation/par-destinataire';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `consommationParDestinataire()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  consommationParDestinataire$Response(params?: ConsommationParDestinataire$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<ConsommationDestinataireDto>>> {
+    return consommationParDestinataire(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `consommationParDestinataire$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  consommationParDestinataire(params?: ConsommationParDestinataire$Params, context?: HttpContext): Observable<Array<ConsommationDestinataireDto>> {
+    return this.consommationParDestinataire$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<ConsommationDestinataireDto>>): Array<ConsommationDestinataireDto> => r.body)
+    );
+  }
+
+  /** Path part for operation `rapportConsommation()` */
+  static readonly RapportConsommationPath = '/api/stock/consommation/rapport';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `rapportConsommation()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  rapportConsommation$Response(params: RapportConsommation$Params, context?: HttpContext): Observable<StrictHttpResponse<RapportConsommationDto>> {
+    return rapportConsommation(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `rapportConsommation$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  rapportConsommation(params: RapportConsommation$Params, context?: HttpContext): Observable<RapportConsommationDto> {
+    return this.rapportConsommation$Response(params, context).pipe(
+      map((r: StrictHttpResponse<RapportConsommationDto>): RapportConsommationDto => r.body)
     );
   }
 

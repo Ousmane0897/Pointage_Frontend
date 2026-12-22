@@ -4,6 +4,8 @@
   "output": "src/app/api",
   "includeTags": [
     "comptes",
+    "commercial",
+    "finances",
     "profils",
     "moi",
     "journal-acces",

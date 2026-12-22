@@ -1,0 +1,106 @@
+<div class="max-w-7xl mx-auto p-4 space-y-5" [attr.data-testid]="'ecran-cas-a-trancher-' + nature + 's'">
+
+  <div>
+    <p class="text-sm text-slate-500">{{ module }}</p>
+    <h1 class="mt-1 flex items-center gap-2 text-2xl font-bold text-slate-900">
+      <lucide-icon name="Scale" class="h-7 w-7 text-amber-600"></lucide-icon>
+      {{ titre }}
+    </h1>
+    <p class="mt-1 text-sm text-slate-600">
+      Ce que la reprise des anciens textes n'a pas pu décider seule. Rien n'est relié par devinette :
+      chaque décision est motivée, tracée, puis appliquée par le serveur.
+    </p>
+  </div>
+
+  <label class="flex items-center gap-2 text-sm text-slate-600">
+    <input type="checkbox" [checked]="statut === 'TRAITE'" (change)="basculerTraites()" data-testid="cas-tiers-traites">
+    Voir les cas traités
+  </label>
+
+  <div *ngIf="erreur" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ erreur }}</div>
+
+  <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-4 py-3">Motif</th>
+          <th class="px-4 py-3">En cause</th>
+          <th class="px-4 py-3">Fiches proposées</th>
+          <th class="px-4 py-3"><span class="sr-only">Décision</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="chargement"><td colspan="4" class="px-4 py-6 text-center text-slate-500">Chargement…</td></tr>
+        <tr *ngIf="!chargement && cas.length === 0">
+          <td colspan="4" class="px-4 py-6 text-center text-slate-500" data-testid="cas-tiers-vide">Aucun cas.</td>
+        </tr>
+        <tr *ngFor="let c of cas" class="border-t border-slate-100 align-top" data-testid="cas-tiers-ligne">
+          <td class="px-4 py-2 text-slate-700" data-testid="cas-tiers-motif">{{ motif(c) }}</td>
+          <td class="px-4 py-2 text-slate-600" data-testid="cas-tiers-objet">{{ objet(c) || '—' }}</td>
+          <td class="px-4 py-2 text-xs text-slate-600">
+            <span *ngFor="let t of c.candidats" class="block">{{ t.code }} — {{ t.raisonSociale }}{{ t.actif === false ? ' · inactive' : '' }}</span>
+            <span *ngIf="!c.candidats?.length">—</span>
+          </td>
+          <td class="px-4 py-2 text-right">
+            <button *ngIf="statut === 'A_TRAITER' && peutDecider" type="button" (click)="ouvrir(c)" data-testid="cas-tiers-decider"
+              class="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">
+              Décider
+            </button>
+            <span *ngIf="statut === 'TRAITE' && c.decision" class="text-xs text-slate-600" data-testid="cas-tiers-decision">
+              {{ libelleAction(c, c.decision.action) }}
+              · {{ c.decision.auteurNom }} · {{ c.decision.le | date: 'dd/MM/yyyy' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="courant" class="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm space-y-4" data-testid="cas-tiers-panneau">
+    <div class="flex items-start justify-between">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900">{{ motif(courant) }}</h2>
+        <p class="text-sm text-slate-600">{{ objet(courant) }}</p>
+      </div>
+      <button type="button" (click)="fermer()" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100" title="Fermer">
+        <lucide-icon name="X" class="h-5 w-5"></lucide-icon>
+      </button>
+    </div>
+
+    <div class="flex flex-wrap gap-4">
+      <label *ngFor="let a of actions(courant)" class="flex items-center gap-2 text-sm">
+        <input type="radio" name="actionCasTiers" [value]="a" [(ngModel)]="decision.action" [attr.data-testid]="'cas-tiers-action-' + a">
+        {{ libelleAction(courant, a) }}
+      </label>
+    </div>
+
+    <div *ngIf="decision.action === 'LIER'" class="space-y-2 text-sm">
+      <p class="font-medium text-slate-700">Fiche à garder</p>
+      <label *ngFor="let t of candidats(courant)" class="flex items-center gap-2">
+        <input type="radio" name="cibleCasTiers" [value]="t.id" [(ngModel)]="decision.cibleId" data-testid="cas-tiers-candidat">
+        {{ t.code }} — {{ t.raisonSociale }}{{ t.actif === false ? ' · inactive' : '' }}
+      </label>
+      <app-selecteur-tiers [nature]="nature" [(ngModel)]="decision.cibleId" testId="cas-tiers-recherche"
+        placeholder="Chercher une autre fiche…"></app-selecteur-tiers>
+      <p *ngIf="courant.motif === 'TIERS_PROCHE'" class="text-xs text-slate-500">
+        La fiche en cause est désactivée ; les sites, bons, chantiers et articles qui la désignent passent sur la fiche gardée.
+      </p>
+    </div>
+
+    <label class="block text-sm">Motif <span class="text-slate-400">({{ MOTIF_MIN }} caractères au moins)</span>
+      <textarea [(ngModel)]="decision.motif" rows="2" data-testid="cas-tiers-motif-decision"
+        class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+    </label>
+
+    <div *ngIf="erreurDecision" data-testid="cas-tiers-erreur"
+      class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ erreurDecision }}</div>
+
+    <div class="flex justify-end gap-2">
+      <button type="button" (click)="fermer()" class="rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Annuler</button>
+      <button type="button" (click)="decider()" [disabled]="!decisionValide() || envoi" data-testid="cas-tiers-valider"
+        class="rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-40">
+        Enregistrer la décision
+      </button>
+    </div>
+  </div>
+</div>

@@ -33,6 +33,9 @@ jobs:
           node-version: '22'
           cache: npm
 
+      # Réessais réseau dans .npmrc (5 essais, 20 s à 120 s) : une sous-branche poussée ne lit pas
+      # le cache npm de refonte/v3 (GitHub : sa branche et la branche par défaut seulement) et
+      # retélécharge tout. npm ci n'est jamais relancé : un vrai échec reste rouge.
       - name: Dépendances
         run: npm ci
 

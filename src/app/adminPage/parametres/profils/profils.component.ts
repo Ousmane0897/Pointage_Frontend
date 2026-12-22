@@ -79,7 +79,7 @@ export class ProfilsComponent implements OnInit {
   charger(): void {
     this.chargement = true;
     this.erreur = null;
-    forkJoin({ profils: this.api.lister1(), catalogue: this.api.catalogue() }).subscribe({
+    forkJoin({ profils: this.api.listerProfils(), catalogue: this.api.catalogueDroits() }).subscribe({
       next: r => {
         this.profils = r.profils;
         this.rubriques = (r.catalogue.rubriques ?? []).map(rb => ({
@@ -201,7 +201,7 @@ export class ProfilsComponent implements OnInit {
     };
     this.envoi = true;
     this.erreur = null;
-    const appel = e.id ? this.api.modifier5({ id: e.id, body }) : this.api.creer5({ body });
+    const appel = e.id ? this.api.modifierProfil({ id: e.id, body }) : this.api.creerProfil({ body });
     appel.subscribe({
       next: () => {
         this.envoi = false;
@@ -226,7 +226,7 @@ export class ProfilsComponent implements OnInit {
     const d = this.desactivation;
     if (!d?.profil.id || this.envoi) return;
     this.envoi = true;
-    this.api.desactiver({ id: d.profil.id }).subscribe({
+    this.api.desactiverProfil({ id: d.profil.id }).subscribe({
       next: () => {
         this.envoi = false;
         this.desactivation = null;
@@ -243,7 +243,7 @@ export class ProfilsComponent implements OnInit {
   reactiver(p: ProfilDto): void {
     if (!p.id || this.envoi) return;
     this.envoi = true;
-    this.api.reactiver({ id: p.id }).subscribe({
+    this.api.reactiverProfil({ id: p.id }).subscribe({
       next: () => {
         this.envoi = false;
         this.toastr.success('Profil réactivé.', 'Profils');

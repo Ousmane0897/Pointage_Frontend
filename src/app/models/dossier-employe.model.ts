@@ -520,6 +520,22 @@ export interface DossierEmploye {
 
   // Urgence
   contactUrgence: ContactUrgence;
+
+  // Paie (1f) : droit sensible SALAIRES, masqué sinon (valeur nulle + `_masques`).
+  numeroIpres?: string | null;
+  numeroCss?: string | null;
+  modePaiement?: ModePaiement | null;
+  _masques?: string[];
+}
+
+/** Mode de paiement du salaire (1f) ; le RIB et la banque ne sont plus portés par la grille. */
+export type TypePaiement = 'VIREMENT' | 'CHEQUE' | 'ESPECES' | 'MOBILE_MONEY';
+
+export interface ModePaiement {
+  type?: TypePaiement;
+  /** RIB, n° de compte ou n° de portefeuille mobile. */
+  compte?: string;
+  banque?: string;
 }
 
 export interface FiltreEmploye {

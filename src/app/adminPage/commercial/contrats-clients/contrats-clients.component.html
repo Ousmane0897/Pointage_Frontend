@@ -1,0 +1,237 @@
+<div class="max-w-7xl mx-auto p-4 space-y-5" data-testid="ecran-contrats-clients">
+
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+    <div>
+      <p class="text-sm text-slate-500">Commercial</p>
+      <h1 class="mt-1 flex items-center gap-2 text-2xl font-bold text-slate-900">
+        <lucide-icon name="FileSignature" class="h-7 w-7 text-indigo-600"></lucide-icon>
+        Contrats clients
+      </h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Un contrat se prépare en brouillon et reçoit son numéro à la validation. Il ne se supprime pas :
+        un brouillon s'abandonne, un contrat validé se termine ou s'annule, avec un motif.
+      </p>
+    </div>
+    <button *ngIf="peutSaisir" type="button" (click)="nouveau()" data-testid="contrat-nouveau"
+      class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">
+      <lucide-icon name="Plus" class="h-4 w-4"></lucide-icon>
+      Nouveau contrat
+    </button>
+  </div>
+
+  <div class="flex flex-col gap-3 md:flex-row md:items-end">
+    <label class="block flex-1 text-sm text-slate-600">Rechercher
+      <input type="search" [ngModel]="q" (ngModelChange)="rechercher($event)" data-testid="contrat-recherche"
+        placeholder="Numéro, client…"
+        class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    <label class="block text-sm text-slate-600">Statut
+      <select [(ngModel)]="statut" (ngModelChange)="filtrer()" data-testid="contrat-filtre-statut"
+        class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        <option value="">Tous</option>
+        <option *ngFor="let s of STATUTS" [value]="s.code">{{ s.libelle }}</option>
+      </select>
+    </label>
+  </div>
+
+  <div *ngIf="erreur" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ erreur }}</div>
+
+  <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-4 py-3">Numéro</th>
+          <th class="px-4 py-3">Client</th>
+          <th class="px-4 py-3">Sites</th>
+          <th class="px-4 py-3">Début</th>
+          <th class="px-4 py-3 text-right">Montant mensuel HT</th>
+          <th class="px-4 py-3">Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="chargement"><td colspan="6" class="px-4 py-6 text-center text-slate-500">Chargement…</td></tr>
+        <tr *ngIf="!chargement && contrats.length === 0">
+          <td colspan="6" class="px-4 py-6 text-center text-slate-500">Aucun contrat.</td>
+        </tr>
+        <ng-container *ngIf="!chargement">
+          <tr *ngFor="let c of contrats" class="cursor-pointer border-t border-slate-100 hover:bg-slate-50"
+            data-testid="contrat-ligne" (click)="ouvrir(c)">
+            <td class="px-4 py-2 font-mono text-slate-800" data-testid="contrat-numero">{{ c.libelleNumero }}</td>
+            <td class="px-4 py-2 text-slate-700">{{ c.clientCode }} — {{ c.clientRaisonSociale }}</td>
+            <td class="px-4 py-2 text-slate-600">{{ c.sites?.length || 0 }}</td>
+            <td class="px-4 py-2 text-slate-600">{{ c.dateDebut ? (c.dateDebut | date:'dd/MM/yyyy') : '—' }}</td>
+            <td class="px-4 py-2 text-right text-slate-700">
+              <span *ngIf="montantMasque(c)" class="text-slate-400" title="Réservé au droit CA_SITES">masqué</span>
+              <span *ngIf="!montantMasque(c)">{{ c.montantMensuelHt !== null && c.montantMensuelHt !== undefined ? (c.montantMensuelHt | number:'1.0-0') + ' FCFA' : '—' }}</span>
+            </td>
+            <td class="px-4 py-2">
+              <span class="rounded-full px-2 py-0.5 text-xs font-medium" [ngClass]="statutInfo(c.statut).classe"
+                data-testid="contrat-statut">{{ statutInfo(c.statut).libelle }}</span>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="pages > 1" class="flex items-center justify-end gap-2 text-sm text-slate-600">
+    <button type="button" (click)="allerPage(page - 1)" [disabled]="page === 0"
+      class="rounded-lg border border-slate-200 px-3 py-1 disabled:opacity-40">Précédente</button>
+    <span>Page {{ page + 1 }} / {{ pages }}</span>
+    <button type="button" (click)="allerPage(page + 1)" [disabled]="page + 1 >= pages"
+      class="rounded-lg border border-slate-200 px-3 py-1 disabled:opacity-40">Suivante</button>
+  </div>
+
+  <!-- Fiche du contrat -->
+  <div *ngIf="courant || saisie" class="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm space-y-4" data-testid="contrat-panneau">
+    <div class="flex items-start justify-between">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900" data-testid="contrat-panneau-titre">
+          {{ courant ? 'Contrat ' + courant.libelleNumero : 'Nouveau contrat' }}
+        </h2>
+        <span *ngIf="courant" class="rounded-full px-2 py-0.5 text-xs font-medium" [ngClass]="statutInfo(courant.statut).classe"
+          data-testid="contrat-panneau-statut">{{ statutInfo(courant.statut).libelle }}</span>
+      </div>
+      <button type="button" (click)="fermer()" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100" title="Fermer">
+        <lucide-icon name="X" class="h-5 w-5"></lucide-icon>
+      </button>
+    </div>
+
+    <!-- Brouillon modifiable -->
+    <ng-container *ngIf="saisie">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="block text-sm md:col-span-2">
+          <span>Client <span class="text-red-500">*</span></span>
+          <app-selecteur-tiers class="mt-1 block" nature="client" [(ngModel)]="saisie.clientId"
+            (ngModelChange)="clientChange()"></app-selecteur-tiers>
+        </div>
+        <label class="block text-sm">Date de début
+          <input type="date" [(ngModel)]="saisie.dateDebut" data-testid="contrat-saisie-debut"
+            class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </label>
+        <label class="block text-sm">Durée (mois)
+          <input type="number" min="0" [(ngModel)]="saisie.dureeMois" data-testid="contrat-saisie-duree"
+            class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </label>
+        <label *ngIf="voitMontant" class="block text-sm">Montant mensuel HT (FCFA)
+          <input type="number" min="0" step="1" [(ngModel)]="saisie.montantMensuelHt" data-testid="contrat-saisie-montant"
+            class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </label>
+        <p *ngIf="!voitMontant" class="text-sm text-slate-500 md:pt-6" data-testid="contrat-montant-masque">
+          Montant mensuel : réservé au droit « Chiffre d'affaires des sites ».
+        </p>
+        <label class="block text-sm">Volume d'heures mensuel
+          <input type="number" min="0" [(ngModel)]="saisie.volumeHeuresMensuel" data-testid="contrat-saisie-heures"
+            class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </label>
+        <label class="block text-sm">Délai de paiement (jours)
+          <input type="number" min="0" [(ngModel)]="saisie.delaiPaiementJours" data-testid="contrat-saisie-delai"
+            class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </label>
+        <label class="block text-sm">Préavis (jours)
+          <input type="number" min="0" [(ngModel)]="saisie.preavisJours" data-testid="contrat-saisie-preavis"
+            class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </label>
+        <label class="flex items-center gap-2 text-sm md:col-span-2">
+          <input type="checkbox" [(ngModel)]="saisie.reconductionTacite" data-testid="contrat-saisie-reconduction">
+          Reconduction tacite
+        </label>
+        <label class="block text-sm md:col-span-2">Prestations
+          <textarea [(ngModel)]="saisie.prestations" rows="2" data-testid="contrat-saisie-prestations"
+            class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+        </label>
+        <label class="block text-sm">Clause de révision
+          <input type="text" [(ngModel)]="saisie.clauseRevision" data-testid="contrat-saisie-revision"
+            class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </label>
+        <label class="block text-sm">Pénalité de retard
+          <input type="text" [(ngModel)]="saisie.penaliteRetard" data-testid="contrat-saisie-penalite"
+            class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </label>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-slate-800">Sites couverts</h3>
+          <button type="button" (click)="ajouterSite()" [disabled]="!saisie.clientId" data-testid="contrat-ajouter-site"
+            class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-indigo-600 hover:bg-indigo-50 disabled:opacity-40">
+            <lucide-icon name="Plus" class="h-4 w-4"></lucide-icon> Ajouter un site
+          </button>
+        </div>
+        <p *ngIf="!saisie.clientId" class="text-sm text-slate-500">Choisissez d'abord le client.</p>
+        <p *ngIf="saisie.clientId && saisie.sites.length === 0" class="text-sm text-slate-500">
+          Aucun site. Un contrat se valide avec au moins un site du client.
+        </p>
+        <div *ngFor="let l of saisie.sites; let i = index" class="grid grid-cols-1 gap-2 md:grid-cols-[1fr_12rem_auto]"
+          data-testid="contrat-site">
+          <select [(ngModel)]="l.siteId" aria-label="Site" data-testid="contrat-site-choix"
+            class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+            <option value="">— Choisir le site —</option>
+            <option *ngFor="let s of sitesProposes()" [value]="s.id">{{ s.code }} — {{ s.nom }}</option>
+          </select>
+          <input type="number" min="0" [(ngModel)]="l.effectifPrevu" placeholder="Effectif prévu" aria-label="Effectif prévu"
+            data-testid="contrat-site-effectif" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <button type="button" (click)="retirerSite(i)" title="Retirer le site"
+            class="rounded-md p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600">
+            <lucide-icon name="X" class="h-4 w-4"></lucide-icon>
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Contrat en lecture -->
+    <dl *ngIf="courant && !saisie" class="grid grid-cols-1 gap-x-6 gap-y-2 text-sm md:grid-cols-2" data-testid="contrat-lecture">
+      <div><dt class="text-slate-500">Client</dt><dd class="text-slate-800">{{ courant.clientCode }} — {{ courant.clientRaisonSociale }}</dd></div>
+      <div><dt class="text-slate-500">Période</dt>
+        <dd class="text-slate-800">
+          {{ courant.dateDebut ? (courant.dateDebut | date:'dd/MM/yyyy') : '—' }}
+          <span *ngIf="courant.dateFin"> au {{ courant.dateFin | date:'dd/MM/yyyy' }}</span>
+          <span *ngIf="courant.dureeMois"> ({{ courant.dureeMois }} mois)</span>
+        </dd>
+      </div>
+      <div><dt class="text-slate-500">Montant mensuel HT</dt>
+        <dd class="text-slate-800">
+          <span *ngIf="montantMasque(courant)" class="text-slate-400">masqué</span>
+          <span *ngIf="!montantMasque(courant)">{{ courant.montantMensuelHt !== null && courant.montantMensuelHt !== undefined ? (courant.montantMensuelHt | number:'1.0-0') + ' FCFA' : '—' }}</span>
+        </dd>
+      </div>
+      <div><dt class="text-slate-500">Sites</dt>
+        <dd class="text-slate-800">
+          <span *ngFor="let s of courant.sites; let last = last">{{ s.siteNom }}<span *ngIf="s.effectifPrevu"> ({{ s.effectifPrevu }})</span><span *ngIf="!last">, </span></span>
+          <span *ngIf="!courant.sites?.length">—</span>
+        </dd>
+      </div>
+      <div *ngIf="courant.valideParNom"><dt class="text-slate-500">Validé</dt>
+        <dd class="text-slate-800">par {{ courant.valideParNom }}<span *ngIf="courant.valideLe">, le {{ courant.valideLe | date:'dd/MM/yyyy' }}</span></dd>
+      </div>
+      <div *ngIf="courant.motifFin"><dt class="text-slate-500">Motif de fin</dt><dd class="text-slate-800">{{ courant.motifFin }}</dd></div>
+      <div *ngIf="courant.motifAnnulation"><dt class="text-slate-500">Motif d'annulation</dt><dd class="text-slate-800">{{ courant.motifAnnulation }}</dd></div>
+      <div *ngIf="courant.prestations" class="md:col-span-2"><dt class="text-slate-500">Prestations</dt><dd class="text-slate-800">{{ courant.prestations }}</dd></div>
+    </dl>
+
+    <div *ngIf="erreurSaisie" data-testid="contrat-erreur"
+      class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ erreurSaisie }}</div>
+
+    <div class="flex flex-wrap justify-end gap-2">
+      <button *ngIf="courant?.statut === 'BROUILLON' && peutSaisir" type="button" (click)="abandonner()" [disabled]="envoi"
+        data-testid="contrat-abandonner" class="rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Abandonner le brouillon</button>
+      <button *ngIf="saisie" type="button" (click)="enregistrer()" [disabled]="!saisieValide() || envoi" data-testid="contrat-enregistrer"
+        class="rounded-xl border border-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-40">
+        Enregistrer le brouillon
+      </button>
+      <button *ngIf="courant?.statut === 'BROUILLON' && peutValider" type="button" (click)="valider()" [disabled]="envoi"
+        data-testid="contrat-valider" title="Enregistre le brouillon puis le valide"
+        class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
+        Valider
+      </button>
+      <button *ngIf="courant?.statut === 'EN_COURS' && peutValider" type="button" (click)="terminer()" [disabled]="envoi"
+        data-testid="contrat-terminer" class="rounded-xl border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">
+        Terminer
+      </button>
+      <button *ngIf="courant?.statut === 'EN_COURS' && peutValider" type="button" (click)="annuler()" [disabled]="envoi"
+        data-testid="contrat-annuler" class="rounded-xl border border-red-200 px-4 py-2 text-sm text-red-700 hover:bg-red-50">
+        Annuler le contrat
+      </button>
+    </div>
+  </div>
+</div>

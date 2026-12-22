@@ -17,7 +17,11 @@ export interface MatierePremiere {
   nom: string;                   // lecture seule (article)
   unite: Unite;                  // lecture seule (unité chimie de l'article)
   seuilCritique: number;         // alerte si quantité en stock passe sous ce seuil
+  /** Fournisseur lu dans l'article (1f), en lecture seule ; il se choisit sur l'article. */
   fournisseur?: string;
+  fournisseurId?: string;
+  /** Ancien fournisseur saisi sur la fiche avant 1f. */
+  fournisseurOrigine?: string;
   matiereActivePct?: number;     // concentration en actif (%, 0–100) — nombre, jamais texte
   compterDansMa?: boolean;       // la MP entre dans le calcul de matière active d'une formule (Fonction A)
   ficheSecuriteUrl?: string;

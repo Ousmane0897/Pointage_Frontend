@@ -1,0 +1,199 @@
+<div class="max-w-7xl mx-auto p-4 space-y-5" [attr.data-testid]="'ecran-' + nature + 's'">
+
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+    <div>
+      <p class="text-sm text-slate-500">{{ nature === 'client' ? 'Commercial' : 'Finances' }}</p>
+      <h1 class="mt-1 flex items-center gap-2 text-2xl font-bold text-slate-900">
+        <lucide-icon [name]="nature === 'client' ? 'Building2' : 'Truck'" class="h-7 w-7 text-indigo-600"></lucide-icon>
+        {{ titre }}
+      </h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Une fiche par {{ nature }}, choisie ensuite partout par son code.
+        Le code est attribué à la création ; une fiche ne se supprime pas, elle se désactive.
+      </p>
+    </div>
+    <button *ngIf="peutSaisir" type="button" (click)="nouveau()" data-testid="tiers-nouveau"
+      class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">
+      <lucide-icon name="Plus" class="h-4 w-4"></lucide-icon>
+      {{ nature === 'client' ? 'Nouveau client' : 'Nouveau fournisseur' }}
+    </button>
+  </div>
+
+  <div class="flex flex-col gap-3 md:flex-row md:items-end">
+    <label class="block flex-1 text-sm text-slate-600">Rechercher
+      <input type="search" [ngModel]="q" (ngModelChange)="rechercher($event)" data-testid="tiers-recherche"
+        placeholder="Code, raison sociale, NINEA, ville…"
+        class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    <label *ngIf="nature === 'client'" class="block text-sm text-slate-600">Statut
+      <select [(ngModel)]="statut" (ngModelChange)="filtrer()" data-testid="tiers-filtre-statut"
+        class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        <option value="">Tous</option>
+        <option *ngFor="let s of STATUTS" [value]="s.code">{{ s.libelle }}</option>
+      </select>
+    </label>
+    <label class="flex items-center gap-2 pb-2 text-sm text-slate-600">
+      <input type="checkbox" [checked]="voirInactifs" (change)="basculerInactifs()" data-testid="tiers-inactifs">
+      Voir aussi les fiches désactivées
+    </label>
+  </div>
+
+  <div *ngIf="erreur" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ erreur }}</div>
+
+  <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-4 py-3">Code</th>
+          <th class="px-4 py-3">Raison sociale</th>
+          <th *ngIf="nature === 'client'" class="px-4 py-3">Statut</th>
+          <th *ngIf="nature === 'fournisseur'" class="px-4 py-3">Condition de paiement</th>
+          <th class="px-4 py-3">NINEA</th>
+          <th class="px-4 py-3">Ville</th>
+          <th class="px-4 py-3">État</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="chargement"><td colspan="7" class="px-4 py-6 text-center text-slate-500">Chargement…</td></tr>
+        <tr *ngIf="!chargement && fiches.length === 0">
+          <td colspan="7" class="px-4 py-6 text-center text-slate-500" data-testid="tiers-vide">Aucune fiche.</td>
+        </tr>
+        <ng-container *ngIf="!chargement">
+          <tr *ngFor="let f of fiches" class="border-t border-slate-100" data-testid="tiers-ligne"
+            [ngClass]="{ 'opacity-60': !f.actif }">
+            <td class="px-4 py-2 font-mono text-slate-800" data-testid="tiers-code">{{ f.code }}</td>
+            <td class="px-4 py-2 text-slate-800" data-testid="tiers-raison-sociale">{{ f.raisonSociale }}</td>
+            <td *ngIf="nature === 'client'" class="px-4 py-2 text-slate-600">{{ libelleStatut(f.statut) }}</td>
+            <td *ngIf="nature === 'fournisseur'" class="px-4 py-2 text-slate-600">{{ libelleCondition(f) }}</td>
+            <td class="px-4 py-2 font-mono text-slate-600">{{ f.ninea || '—' }}</td>
+            <td class="px-4 py-2 text-slate-600">{{ f.ville || '—' }}</td>
+            <td class="px-4 py-2">
+              <span *ngIf="f.actif" class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">Active</span>
+              <span *ngIf="!f.actif" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600"
+                [title]="f.motifDesactivation || ''" data-testid="tiers-inactif">Désactivée</span>
+            </td>
+            <td class="px-4 py-2 text-right">
+              <div class="flex justify-end gap-1">
+                <button *ngIf="f.actif && peutSaisir" type="button" (click)="modifier(f)" title="Modifier" data-testid="tiers-modifier"
+                  class="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-amber-600">
+                  <lucide-icon name="Pencil" class="h-4 w-4"></lucide-icon>
+                </button>
+                <button *ngIf="f.actif && peutDesactiver" type="button" (click)="desactiver(f)" title="Désactiver" data-testid="tiers-desactiver"
+                  class="rounded-md p-1.5 text-slate-500 hover:bg-amber-50 hover:text-amber-600">
+                  <lucide-icon name="Archive" class="h-4 w-4"></lucide-icon>
+                </button>
+                <button *ngIf="!f.actif && peutDesactiver" type="button" (click)="reactiver(f)" title="Réactiver" data-testid="tiers-reactiver"
+                  class="rounded-md p-1.5 text-slate-500 hover:bg-emerald-50 hover:text-emerald-600">
+                  <lucide-icon name="RotateCcw" class="h-4 w-4"></lucide-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="pages > 1" class="flex items-center justify-end gap-2 text-sm text-slate-600">
+    <button type="button" (click)="allerPage(page - 1)" [disabled]="page === 0"
+      class="rounded-lg border border-slate-200 px-3 py-1 disabled:opacity-40">Précédente</button>
+    <span>Page {{ page + 1 }} / {{ pages }} ({{ total }} fiches)</span>
+    <button type="button" (click)="allerPage(page + 1)" [disabled]="page + 1 >= pages"
+      class="rounded-lg border border-slate-200 px-3 py-1 disabled:opacity-40">Suivante</button>
+  </div>
+
+  <div *ngIf="saisie" class="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm space-y-4" data-testid="tiers-panneau">
+    <div class="flex items-start justify-between">
+      <h2 class="text-lg font-semibold text-slate-900">
+        {{ saisie.id ? 'Modifier la fiche ' + saisie.code : (nature === 'client' ? 'Nouveau client' : 'Nouveau fournisseur') }}
+      </h2>
+      <button type="button" (click)="fermer()" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100" title="Fermer">
+        <lucide-icon name="X" class="h-5 w-5"></lucide-icon>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <label class="block text-sm md:col-span-2">Raison sociale <span class="text-red-500">*</span>
+        <input type="text" [(ngModel)]="saisie.raisonSociale" data-testid="tiers-saisie-raison-sociale"
+          class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+      </label>
+      <label *ngIf="nature === 'client'" class="block text-sm">Statut
+        <select [(ngModel)]="saisie.statut" data-testid="tiers-saisie-statut"
+          class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <option *ngFor="let s of STATUTS" [value]="s.code">{{ s.libelle }}</option>
+        </select>
+      </label>
+      <label *ngIf="nature === 'fournisseur'" class="block text-sm">Condition de paiement
+        <select [(ngModel)]="saisie.conditionPaiement" data-testid="tiers-saisie-condition"
+          class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <option value="">— Non précisée —</option>
+          <option *ngFor="let c of conditions" [value]="c.code">{{ c.libelle }}</option>
+        </select>
+      </label>
+      <label class="block text-sm">NINEA
+        <input type="text" [(ngModel)]="saisie.ninea" data-testid="tiers-saisie-ninea"
+          class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm">
+      </label>
+      <ng-container *ngIf="nature === 'client'">
+        <label class="block text-sm">Registre du commerce
+          <input type="text" [(ngModel)]="saisie.registreCommerce" data-testid="tiers-saisie-rc"
+            class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </label>
+        <label class="block text-sm">Secteur
+          <input type="text" [(ngModel)]="saisie.secteur" data-testid="tiers-saisie-secteur"
+            class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </label>
+      </ng-container>
+      <label class="block text-sm">Adresse
+        <input type="text" [(ngModel)]="saisie.adresse" data-testid="tiers-saisie-adresse"
+          class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+      </label>
+      <label class="block text-sm">Ville
+        <input type="text" [(ngModel)]="saisie.ville" data-testid="tiers-saisie-ville"
+          class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+      </label>
+      <label class="block text-sm md:col-span-2">Remarque
+        <textarea [(ngModel)]="saisie.remarque" rows="2" data-testid="tiers-saisie-remarque"
+          class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+      </label>
+    </div>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-slate-800">Contacts</h3>
+        <button type="button" (click)="ajouterContact()" data-testid="tiers-ajouter-contact"
+          class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-indigo-600 hover:bg-indigo-50">
+          <lucide-icon name="Plus" class="h-4 w-4"></lucide-icon> Ajouter un contact
+        </button>
+      </div>
+      <p *ngIf="saisie.contacts.length === 0" class="text-sm text-slate-500">Aucun contact.</p>
+      <div *ngFor="let c of saisie.contacts; let i = index" class="grid grid-cols-1 gap-2 md:grid-cols-[1fr_1fr_1fr_1fr_auto]"
+        data-testid="tiers-contact">
+        <input type="text" [(ngModel)]="c.nom" placeholder="Nom *" aria-label="Nom du contact"
+          class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        <input type="text" [(ngModel)]="c.fonction" placeholder="Fonction" aria-label="Fonction du contact"
+          class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        <input type="tel" [(ngModel)]="c.telephone" placeholder="Téléphone" aria-label="Téléphone du contact"
+          class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        <input type="email" [(ngModel)]="c.email" placeholder="E-mail" aria-label="E-mail du contact"
+          class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        <button type="button" (click)="retirerContact(i)" title="Retirer le contact"
+          class="rounded-md p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600">
+          <lucide-icon name="X" class="h-4 w-4"></lucide-icon>
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="erreurSaisie" data-testid="tiers-erreur"
+      class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ erreurSaisie }}</div>
+
+    <div class="flex justify-end gap-2">
+      <button type="button" (click)="fermer()" class="rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Annuler</button>
+      <button type="button" (click)="enregistrer()" [disabled]="!saisieValide() || envoi" data-testid="tiers-enregistrer"
+        class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
+        Enregistrer
+      </button>
+    </div>
+  </div>
+</div>

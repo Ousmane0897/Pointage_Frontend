@@ -16,6 +16,7 @@ export interface ListerArticles$Params {
   q?: string;
   famille?: string;
   categorieId?: string;
+  fournisseurId?: string;
   fournisseur?: string;
   sousSeuil?: boolean;
   actif?: boolean;
@@ -29,6 +30,7 @@ export function listerArticles(http: HttpClient, rootUrl: string, params?: Liste
     rb.query('q', params.q, {});
     rb.query('famille', params.famille, {});
     rb.query('categorieId', params.categorieId, {});
+    rb.query('fournisseurId', params.fournisseurId, {});
     rb.query('fournisseur', params.fournisseur, {});
     rb.query('sousSeuil', params.sousSeuil, {});
     rb.query('actif', params.actif, {});

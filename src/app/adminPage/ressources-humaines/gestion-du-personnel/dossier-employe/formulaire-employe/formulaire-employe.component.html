@@ -889,6 +889,58 @@
 
             </div>
           </div>
+
+          <!-- Paie (1f) : n° IPRES/CSS et mode de paiement, sous le droit sensible SALAIRES -->
+          <div class="border-t border-gray-100 pt-5 mt-5" data-testid="fe-paie">
+            <h3 class="text-base font-semibold text-gray-600 mb-4 flex items-center gap-2">
+              <lucide-icon name="Wallet" [size]="16" class="text-indigo-400"></lucide-icon>
+              Paie
+            </h3>
+            @if (!voitSalaires) {
+              <p class="text-sm italic text-gray-400" data-testid="fe-paie-masque">
+                — masqué : votre profil ne donne pas le droit de voir les données de paie ; elles restent inchangées.
+              </p>
+            } @else {
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" [formGroup]="paieForm">
+                <div>
+                  <label for="fe-numero-ipres" class="block text-sm font-medium text-gray-700 mb-1">N° IPRES du salarié</label>
+                  <input id="fe-numero-ipres" type="text" formControlName="numeroIpres" data-testid="fe-numero-ipres"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+                </div>
+                <div>
+                  <label for="fe-numero-css" class="block text-sm font-medium text-gray-700 mb-1">N° CSS du salarié</label>
+                  <input id="fe-numero-css" type="text" formControlName="numeroCss" data-testid="fe-numero-css"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+                </div>
+                <div>
+                  <label for="fe-mode-paiement" class="block text-sm font-medium text-gray-700 mb-1">Mode de paiement</label>
+                  <select id="fe-mode-paiement" formControlName="type" data-testid="fe-mode-paiement"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-300">
+                    <option value="">— Non renseigné —</option>
+                    @for (m of MODES_PAIEMENT; track m.valeur) {
+                      <option [value]="m.valeur">{{ m.libelle }}</option>
+                    }
+                  </select>
+                </div>
+                @if (paieForm.value.type === 'VIREMENT' || paieForm.value.type === 'CHEQUE' || paieForm.value.type === 'MOBILE_MONEY') {
+                  <div>
+                    <label for="fe-compte" class="block text-sm font-medium text-gray-700 mb-1">
+                      {{ paieForm.value.type === 'MOBILE_MONEY' ? 'N° de portefeuille' : 'RIB / n° de compte' }}
+                    </label>
+                    <input id="fe-compte" type="text" formControlName="compte" data-testid="fe-compte"
+                      class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+                  </div>
+                  <div>
+                    <label for="fe-banque" class="block text-sm font-medium text-gray-700 mb-1">
+                      {{ paieForm.value.type === 'MOBILE_MONEY' ? 'Opérateur' : 'Banque' }}
+                    </label>
+                    <input id="fe-banque" type="text" formControlName="banque" data-testid="fe-banque"
+                      class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+                  </div>
+                }
+              </div>
+            }
+          </div>
         </div>
       </div>
 

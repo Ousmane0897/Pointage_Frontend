@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormControl, FormGroup, FormArray, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subject, of, forkJoin } from 'rxjs';
 import { catchError, takeUntil, debounceTime, switchMap, map } from 'rxjs/operators';
@@ -11,6 +11,7 @@ import { ToastrService } from 'ngx-toastr';
 import { DossierEmployeService } from '../../../../../services/dossier-employe.service';
 import {
   AffectationSite,
+  DossierEmploye,
   EnfantEmploye,
   JourSemaine,
   OPTIONS_JOURS_TRAVAIL,
@@ -23,7 +24,9 @@ import {
   joursSemaineExplicites,
   libelleRythmeAffectation,
   splitSites,
+  TypePaiement,
 } from '../../../../../models/dossier-employe.model';
+import { DroitsService } from '../../../../../services/droits.service';
 import { TerrainSiteClientService } from '../../../../../services/terrain-site-client.service';
 import { EffectifSite } from '../../../../../models/terrain-site-client.model';
 import { ReferentielsService } from '../../../../../api/services/referentiels.service';
@@ -254,6 +257,21 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
   dragOverContrat = false;
 
   private readonly referentielsApi = inject(ReferentielsService);
+  /** Paie (1f) : n° IPRES/CSS et mode de paiement, visibles et modifiables avec le droit sensible SALAIRES seulement. */
+  readonly voitSalaires = inject(DroitsService).sensible('SALAIRES');
+  readonly MODES_PAIEMENT: { valeur: TypePaiement; libelle: string }[] = [
+    { valeur: 'VIREMENT', libelle: 'Virement' },
+    { valeur: 'CHEQUE', libelle: 'Chèque' },
+    { valeur: 'ESPECES', libelle: 'Espèces' },
+    { valeur: 'MOBILE_MONEY', libelle: 'Mobile money' },
+  ];
+  readonly paieForm = new FormGroup({
+    numeroIpres: new FormControl('', { nonNullable: true }),
+    numeroCss: new FormControl('', { nonNullable: true }),
+    type: new FormControl<TypePaiement | ''>('', { nonNullable: true }),
+    compte: new FormControl('', { nonNullable: true }),
+    banque: new FormControl('', { nonNullable: true }),
+  });
 
   constructor(
     private dossierEmployeService: DossierEmployeService,
@@ -803,6 +821,26 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
     return null;
   }
 
+  /**
+   * Champs de paie envoyés (1f). Sans le droit SALAIRES, rien n'est envoyé : le serveur conserve
+   * les valeurs (une valeur envoyée sans le droit serait refusée en 403 `CHAMP_SENSIBLE`).
+   * Avec le droit : chaîne vide pour effacer un numéro en modification, comme l'e-mail.
+   */
+  champsPaie(): Partial<DossierEmploye> {
+    if (!this.voitSalaires) return {};
+    const p = this.paieForm.getRawValue();
+    const texte = (v: string) => v.trim() || (this.isEditMode ? '' : undefined);
+    const avecCompte = p.type === 'VIREMENT' || p.type === 'CHEQUE' || p.type === 'MOBILE_MONEY';
+    return {
+      numeroIpres: texte(p.numeroIpres),
+      numeroCss: texte(p.numeroCss),
+      modePaiement: p.type
+        ? { type: p.type, compte: avecCompte ? p.compte.trim() || undefined : undefined,
+            banque: avecCompte ? p.banque.trim() || undefined : undefined }
+        : undefined,
+    };
+  }
+
   private chargerEmploye(id: string): void {
     this.loading = true;
     this.dossierEmployeService.getEmployeById(id)
@@ -843,6 +881,13 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
               adresse: employe.adresse,
               contactUrgence: employe.contactUrgence ?? { nom: '', lienParente: '', telephone: '' },
             },
+          });
+          this.paieForm.reset({
+            numeroIpres: employe.numeroIpres ?? '',
+            numeroCss: employe.numeroCss ?? '',
+            type: employe.modePaiement?.type ?? '',
+            compte: employe.modePaiement?.compte ?? '',
+            banque: employe.modePaiement?.banque ?? '',
           });
 
           // Hydrate le FormArray des enfants. ⚠ Une liste vide avec un `nombreEnfants`
@@ -1267,6 +1312,8 @@ export class FormulaireEmployeComponent implements OnInit, OnDestroy {
     // une adresse existante (le serveur ignore un champ nul en mise à jour).
     const email = String(v.contacts?.email ?? '').trim();
     employePayload.email = email || (this.isEditMode ? '' : undefined);
+
+    Object.assign(employePayload, this.champsPaie());
 
     // Défense : garantit le format "yyyy-MM-dd" (le backend parse en LocalDate)
     employePayload.dateNaissance = this.toDateInput(employePayload.dateNaissance);

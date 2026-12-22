@@ -5,11 +5,12 @@ import { environment } from '../../environments/environment';
 import {
   CategorieProfessionnelle,
   FiltreGrilleSalariale,
+  VersionGrilleRequest,
 } from '../models/grille-salariale.model';
 
 /**
- * Service CRUD pour les catégories professionnelles de la grille salariale.
- * Les catégories alimentent les valeurs par défaut du calcul de bulletin.
+ * Grille des salaires (lot 1 / 1f) : catégories professionnelles, rémunération en versions datées,
+ * désactivation motivée (plus de suppression ni de PATCH /actif, routes absentes du serveur).
  */
 @Injectable({ providedIn: 'root' })
 export class GrilleSalarialeService {
@@ -50,17 +51,23 @@ export class GrilleSalarialeService {
     );
   }
 
-  supprimer(id: string): Observable<void> {
-    return this.http.delete<void>(
-      `${this.baseUrl}/paie/grille-salariale/${id}`,
-    );
+  /** Programme une version datée de la rémunération (SAISIE ; montants sous SALAIRES). */
+  programmerVersion(id: string, requete: VersionGrilleRequest): Observable<CategorieProfessionnelle> {
+    return this.http.post<CategorieProfessionnelle>(`${this.baseUrl}/paie/grille-salariale/${id}/versions`, requete);
   }
 
-  /** Active / désactive une catégorie sans la supprimer. */
-  basculerActif(id: string, actif: boolean): Observable<CategorieProfessionnelle> {
-    return this.http.patch<CategorieProfessionnelle>(
-      `${this.baseUrl}/paie/grille-salariale/${id}/actif`,
-      { actif },
-    );
+  /** Annule une version future (VALIDATION) ; une version en vigueur ne s'annule pas (409). */
+  annulerVersion(id: string, numero: number, motif: string): Observable<CategorieProfessionnelle> {
+    return this.http.post<CategorieProfessionnelle>(
+      `${this.baseUrl}/paie/grille-salariale/${id}/versions/${numero}/annuler`, { motif });
+  }
+
+  /** Désactivation motivée (TOUT) ; refusée (409 `GRILLE_UTILISEE`) si des employés actifs y sont rattachés. */
+  desactiver(id: string, motif: string): Observable<CategorieProfessionnelle> {
+    return this.http.post<CategorieProfessionnelle>(`${this.baseUrl}/paie/grille-salariale/${id}/desactiver`, { motif });
+  }
+
+  reactiver(id: string): Observable<CategorieProfessionnelle> {
+    return this.http.post<CategorieProfessionnelle>(`${this.baseUrl}/paie/grille-salariale/${id}/reactiver`, {});
   }
 }

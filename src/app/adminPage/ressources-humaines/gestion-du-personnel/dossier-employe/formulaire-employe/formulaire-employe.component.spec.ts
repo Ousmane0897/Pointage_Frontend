@@ -3,6 +3,7 @@ import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 
+import { DroitsService } from '../../../../../services/droits.service';
 import { FormulaireEmployeComponent } from './formulaire-employe.component';
 import { DossierEmployeService } from '../../../../../services/dossier-employe.service';
 import { TerrainSiteClientService } from '../../../../../services/terrain-site-client.service';
@@ -43,10 +44,10 @@ describe('FormulaireEmployeComponent — e-mail facultatif', () => {
     creerEmploye: jest.Mock;
   };
 
-  function creer(id: string | null): FormulaireEmployeComponent {
+  function creer(id: string | null, salaires = false, fiche: Record<string, unknown> = {}): FormulaireEmployeComponent {
     dossierService = {
       getValeursFiltres: jest.fn(() => of({ departements: [], sites: [], postes: [] })),
-      getEmployeById: jest.fn(() => of({ ...ficheSansEmail })),
+      getEmployeById: jest.fn(() => of({ ...ficheSansEmail, ...fiche })),
       modifierEmploye: jest.fn(() => of({ ...ficheSansEmail })),
       creerEmploye: jest.fn(() => of({ ...ficheSansEmail })),
     };
@@ -57,6 +58,7 @@ describe('FormulaireEmployeComponent — e-mail facultatif', () => {
         { provide: TerrainSiteClientService, useValue: {} },
         { provide: DocumentEmployeService, useValue: {} },
         { provide: ContratService, useValue: {} },
+        { provide: DroitsService, useValue: { sensible: jest.fn(() => salaires), peut: jest.fn(() => true) } },
         { provide: ReferentielsService, useValue: { rechercherSitesReferentiel: jest.fn(() => of({ content: [] })) } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } } },
         { provide: Router, useValue: { navigate: jest.fn() } },
@@ -127,5 +129,29 @@ describe('FormulaireEmployeComponent — e-mail facultatif', () => {
     c.contactsGroup.patchValue({ telephone: '+221770000009', adresse: 'Pikine', email: '' });
     expect(c.contactsGroup.get('email')?.valid).toBe(true);
     expect(c.contactsGroup.valid).toBe(true);
+  });
+
+  it('paie (1f) : sans le droit SALAIRES, ni n° IPRES/CSS ni mode de paiement ne sont envoyés', async () => {
+    const c = creer('e1', false, { numeroIpres: null, numeroCss: null, modePaiement: null, _masques: ['numeroIpres', 'numeroCss', 'modePaiement'] });
+    expect(c.voitSalaires).toBe(false);
+    c.sauvegarder();
+    const formData = dossierService.modifierEmploye.mock.calls[0][1] as FormData;
+    const envoye = JSON.parse(await lireBlob(formData.get('dossier') as Blob)) as Record<string, unknown>;
+    expect('numeroIpres' in envoye).toBe(false);
+    expect('numeroCss' in envoye).toBe(false);
+    expect('modePaiement' in envoye).toBe(false);
+  });
+
+  it('paie (1f) : avec SALAIRES, la fiche est relue et le mode de paiement envoyé ; espèces sans compte', async () => {
+    const c = creer('e1', true, { numeroIpres: 'IP-1', numeroCss: 'CSS-1',
+      modePaiement: { type: 'VIREMENT', compte: 'SN012 0001', banque: 'Banque essai' } });
+    expect(c.paieForm.getRawValue()).toEqual({ numeroIpres: 'IP-1', numeroCss: 'CSS-1', type: 'VIREMENT', compte: 'SN012 0001', banque: 'Banque essai' });
+    c.paieForm.patchValue({ type: 'ESPECES', numeroCss: '' });
+    c.sauvegarder();
+    const formData = dossierService.modifierEmploye.mock.calls[0][1] as FormData;
+    const envoye = JSON.parse(await lireBlob(formData.get('dossier') as Blob)) as Record<string, unknown>;
+    expect(envoye['numeroIpres']).toBe('IP-1');
+    expect(envoye['numeroCss']).toBe('');
+    expect(envoye['modePaiement']).toEqual({ type: 'ESPECES' });
   });
 });
