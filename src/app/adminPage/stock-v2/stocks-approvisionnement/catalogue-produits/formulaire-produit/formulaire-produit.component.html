@@ -172,7 +172,7 @@
               } @else {
                 <label class="flex flex-col items-center justify-center gap-1 p-4 rounded-lg border-2 border-dashed border-gray-200 cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors">
                   <lucide-icon name="ImagePlus" [size]="22" class="text-gray-400"></lucide-icon>
-                  <span class="text-xs text-gray-500">JPEG, PNG, WebP — {{ PARAMS.tailleMaxPhotoMo }} Mo max</span>
+                  <span class="text-xs text-gray-500">JPEG, PNG, WebP@if (tailleMaxMo !== undefined) { — {{ tailleMaxMo }} Mo max}</span>
                   <input id="produit-photo" type="file" accept="image/*" class="hidden" (change)="onPhotoSelected($event)">
                 </label>
                 @if (photoAEnlever) {
@@ -203,7 +203,7 @@
               } @else {
                 <label class="flex flex-col items-center justify-center gap-1 p-4 rounded-lg border-2 border-dashed border-gray-200 cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors">
                   <lucide-icon name="UploadCloud" [size]="22" class="text-gray-400"></lucide-icon>
-                  <span class="text-xs text-gray-500">PDF — {{ PARAMS.tailleMaxFicheMo }} Mo max</span>
+                  <span class="text-xs text-gray-500">PDF@if (tailleMaxMo !== undefined) { — {{ tailleMaxMo }} Mo max}</span>
                   <input id="produit-fiche" type="file" accept="application/pdf" class="hidden" (change)="onFicheSelected($event)">
                 </label>
                 @if (ficheAEnlever) {

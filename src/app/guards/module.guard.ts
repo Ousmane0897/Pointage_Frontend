@@ -22,6 +22,8 @@ export const DROITS_PAR_ROUTE: readonly [string, string[]][] = [
   ['parametres/rapprochement-comptes', ['parametres.utilisateurs']],
   ['parametres/journal-acces', ['parametres.journaux']],
   ['parametres/seuils-et-listes', ['parametres.seuils']],
+  // Écran commun des fichiers à vérifier (1i) : le serveur ne montre que les fichiers lisibles.
+  ['parametres/fichiers-a-verifier', ['rh.*', 'stock.*', 'productionChimie.*', 'terrain.*']],
   ['parametres', ['parametres.*']],
   ['exploitation-v2/dashboard', ['dashboard']],
 

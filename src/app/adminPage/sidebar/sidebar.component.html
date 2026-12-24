@@ -166,6 +166,22 @@
             <span *ngIf="isOpen" class="flex-1 truncate">Seuils et listes</span>
           </a>
         </li>
+        <!-- Fichiers à vérifier (lot 1 / 1i, Q4) : écran commun, pour qui tranche les fichiers d'un module -->
+        <li *ngIf="accesFichiersAVerifier()" data-testid="menu-fichiers-a-verifier">
+          <a routerLink="/admin/parametres/fichiers-a-verifier"
+            class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
+                   hover:bg-indigo-500/10 hover:text-white transition-all duration-200"
+            [ngClass]="{
+              'bg-gradient-to-r from-indigo-500/25 to-indigo-500/5 text-white font-semibold ring-1 ring-indigo-400/25': isActivePrefix('/admin/parametres/fichiers-a-verifier'),
+              'justify-center px-0': !isOpen
+            }">
+            <span *ngIf="isActivePrefix('/admin/parametres/fichiers-a-verifier')"
+              class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-[3px] h-[60%] rounded-full bg-gradient-to-b from-indigo-300 to-indigo-500 shadow-[0_0_12px_rgba(129,140,248,0.7)]"></span>
+            <lucide-icon name="ShieldAlert" [size]="20" class="flex-shrink-0 text-slate-400 group-hover:text-indigo-200"
+              [ngClass]="{ 'text-indigo-300': isActivePrefix('/admin/parametres/fichiers-a-verifier') }"></lucide-icon>
+            <span *ngIf="isOpen" class="flex-1 truncate">Fichiers à vérifier</span>
+          </a>
+        </li>
 
         <!-- Commercial et Finances (lot 1 / 1f) : fiches clients et fournisseurs, contrats clients -->
         <li *ngIf="hasAccess('commercial.clients')" data-testid="menu-clients">

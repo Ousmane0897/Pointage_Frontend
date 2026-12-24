@@ -21,6 +21,7 @@ import {
 import { DossierEmploye } from '../../../../../models/dossier-employe.model';
 import { PageResponse } from '../../../../../models/pageResponse.model';
 import { ConfirmDialogComponent } from '../../../../confirm-dialog/confirm-dialog.component';
+import { messageErreurFichier, telechargerBlob } from '../../../../../shared/pieces-jointes/fichiers.util';
 
 @Component({
   selector: 'app-liste-absences',
@@ -121,6 +122,15 @@ export class ListeAbsencesComponent implements OnInit, OnDestroy {
         this.total = res.totalElements ?? 0;
         this.totalPages = Math.ceil(this.total / this.size);
       });
+  }
+
+  /** Justificatif lu avec le jeton (lot 1 / 1i : il n'était téléchargeable depuis aucun écran). */
+  telechargerJustificatif(a: Absence): void {
+    if (!a.id) return;
+    this.absenceService.telechargerJustificatif(a.id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: blob => telechargerBlob(blob, a.pieceJustificative?.nom ?? 'justificatif'),
+      error: err => this.toastr.error(messageErreurFichier(err, 'Téléchargement impossible.')),
+    });
   }
 
   applyFilters(): void { this.page = 0; this.loadAbsences(); }

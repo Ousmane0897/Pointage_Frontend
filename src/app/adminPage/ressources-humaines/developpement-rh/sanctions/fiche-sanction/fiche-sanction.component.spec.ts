@@ -5,6 +5,9 @@ import { of } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { LucideIconsProvider } from '../../../../../lucide-icons';
 import { FicheSanctionComponent } from './fiche-sanction.component';
+import { FichiersService } from '../../../../../api/services/fichiers.service';
+import { ParametresService } from '../../../../../services/parametres.service';
+import { DroitsService } from '../../../../../services/droits.service';
 import { SanctionService } from '../../../../../services/sanction.service';
 import { DeveloppementRhService } from '../../../../../api/services/developpement-rh.service';
 import { Sanction } from '../../../../../models/sanction.model';
@@ -33,6 +36,10 @@ describe('FicheSanctionComponent', () => {
         { provide: SanctionService, useValue: service },
         { provide: DeveloppementRhService, useValue: api },
         { provide: ToastrService, useValue: creerEspion('ToastrService', ['success', 'error']) },
+        // Bloc des pièces jointes (lot 1 / 1i) : liste vide, lecture seule.
+        { provide: FichiersService, useValue: { listerFichiers: () => of([]) } },
+        { provide: ParametresService, useValue: { valeurs: () => of({}) } },
+        { provide: DroitsService, useValue: { peut: () => false } },
       ],
     });
     jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);

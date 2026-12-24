@@ -27,6 +27,8 @@ import {
   PARAMETRES_STOCK,
 } from '../../../../../constants/stock.constants';
 
+import { ParametresService } from '../../../../../services/parametres.service';
+import { tailleMaxMo } from '../../../../../shared/pieces-jointes/fichiers.util';
 @Component({
   selector: 'app-formulaire-produit',
   standalone: true,
@@ -64,6 +66,9 @@ export class FormulaireProduitComponent implements OnInit, OnDestroy {
   readonly UNITES: UniteStock[] = ORDRE_UNITES;
   readonly PARAMS = PARAMETRES_STOCK;
 
+  /** Taille maximale d'un fichier (paramètre `fichiers.tailleMaxMo`, lot 1 / 1i) ; inconnue = le serveur juge seul. */
+  tailleMaxMo: number | undefined;
+
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -74,9 +79,11 @@ export class FormulaireProduitComponent implements OnInit, OnDestroy {
     private categorieService: StockV2CategorieService,
     private toastr: ToastrService,
     private cdr: ChangeDetectorRef,
+    private parametres: ParametresService,
   ) {}
 
   ngOnInit(): void {
+    tailleMaxMo(this.parametres).pipe(takeUntil(this.destroy$)).subscribe(m => { this.tailleMaxMo = m; this.cdr.markForCheck(); });
     this.form = this.fb.group({
       code: ['', [Validators.required, Validators.maxLength(40)]],
       libelle: ['', [Validators.required, Validators.maxLength(150)]],
@@ -168,8 +175,8 @@ export class FormulaireProduitComponent implements OnInit, OnDestroy {
       this.toastr.warning('Format image non supporté (JPEG, PNG, WebP).');
       return;
     }
-    if (f.size > this.PARAMS.tailleMaxPhotoMo * 1024 * 1024) {
-      this.toastr.warning(`La photo ne doit pas dépasser ${this.PARAMS.tailleMaxPhotoMo} Mo.`);
+    if (this.tailleMaxMo !== undefined && f.size > this.tailleMaxMo * 1024 * 1024) {
+      this.toastr.warning(`La photo ne doit pas dépasser ${this.tailleMaxMo} Mo.`);
       return;
     }
     if (this.photoApercu) URL.revokeObjectURL(this.photoApercu);
@@ -199,8 +206,8 @@ export class FormulaireProduitComponent implements OnInit, OnDestroy {
       this.toastr.warning('Seul un fichier PDF est accepté pour la fiche technique.');
       return;
     }
-    if (f.size > this.PARAMS.tailleMaxFicheMo * 1024 * 1024) {
-      this.toastr.warning(`La fiche technique ne doit pas dépasser ${this.PARAMS.tailleMaxFicheMo} Mo.`);
+    if (this.tailleMaxMo !== undefined && f.size > this.tailleMaxMo * 1024 * 1024) {
+      this.toastr.warning(`La fiche technique ne doit pas dépasser ${this.tailleMaxMo} Mo.`);
       return;
     }
     this.ficheFile = f;

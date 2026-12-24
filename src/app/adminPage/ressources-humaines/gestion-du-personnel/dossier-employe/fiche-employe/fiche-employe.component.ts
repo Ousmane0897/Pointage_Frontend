@@ -7,6 +7,7 @@ import { takeUntil, catchError, finalize } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
 import { LucideAngularModule } from 'lucide-angular';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 import { DossierEmployeService } from '../../../../../services/dossier-employe.service';
 import { ContratService } from '../../../../../services/contrat.service';
@@ -28,6 +29,13 @@ import {
   splitSites,
 } from '../../../../../models/dossier-employe.model';
 import { ParametresConges } from '../../../../../models/parametres-conges.model';
+import { PiecesJointesComponent } from '../../../../../shared/pieces-jointes/pieces-jointes.component';
+import {
+  estImage,
+  estPdf,
+  messageErreurFichier,
+  telechargerBlob,
+} from '../../../../../shared/pieces-jointes/fichiers.util';
 import { Contrat, AlerteContrat } from '../../../../../models/contrat.model';
 import { DocumentEmploye } from '../../../../../models/document-employe.model';
 import { DemandeConge, SoldeConge } from '../../../../../models/conge.model';
@@ -60,6 +68,7 @@ const MAX_DECLARATIONS = 100;
     BadgeStatutCongeComponent,
     DetailAcquisCongeComponent,
     NoteBaremeCongesComponent,
+    PiecesJointesComponent,
   ],
   templateUrl: './fiche-employe.component.html',
   styleUrl: './fiche-employe.component.scss',
@@ -122,6 +131,9 @@ export class FicheEmployeComponent implements OnInit, OnDestroy {
   // ─── Identifiant de l'employé ─────────────────────────────────────────────
   private employeId = '';
 
+  /** Aperçu d'un document RH (lot 1 / 1i) : contenu lu avec le jeton, URL locale libérée à la fermeture. */
+  apercuDocument: { doc: DocumentEmploye; url: string; sure: SafeResourceUrl; image: boolean } | null = null;
+
   // ─── Cycle de vie ─────────────────────────────────────────────────────────
   private destroy$ = new Subject<void>();
 
@@ -136,6 +148,7 @@ export class FicheEmployeComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
     private toastr: ToastrService,
     private parametresConges: ParametresCongesService,
+    private sanitizer: DomSanitizer,
   ) {}
 
   ngOnInit(): void {
@@ -601,7 +614,41 @@ export class FicheEmployeComponent implements OnInit, OnDestroy {
   }
 
   // ─── Nettoyage ────────────────────────────────────────────────────────────
+  // ─── Documents RH (lot 1 / 1i) : lecture avec le jeton, jamais par un lien direct ───────────
+
+  telechargerDocument(doc: DocumentEmploye): void {
+    if (!doc.id) return;
+    this.documentEmployeService.telechargerDocument(doc.id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: blob => telechargerBlob(blob, doc.nom || 'document'),
+      error: err => this.toastr.error(messageErreurFichier(err, 'Téléchargement impossible.')),
+    });
+  }
+
+  /** Aperçu dans l'onglet (image ou PDF) ; un autre type se télécharge. */
+  ouvrirApercuDocument(doc: DocumentEmploye): void {
+    if (!doc.id) return;
+    this.documentEmployeService.telechargerDocument(doc.id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: blob => {
+        const type = blob.type || doc.typeMime || '';
+        if (!estImage(type) && !estPdf(type)) {
+          telechargerBlob(blob, doc.nom || 'document');
+          return;
+        }
+        this.fermerApercuDocument();
+        const url = URL.createObjectURL(blob);
+        this.apercuDocument = { doc, url, sure: this.sanitizer.bypassSecurityTrustResourceUrl(url), image: estImage(type) };
+      },
+      error: err => this.toastr.error(messageErreurFichier(err, 'Aperçu impossible.')),
+    });
+  }
+
+  fermerApercuDocument(): void {
+    if (this.apercuDocument) URL.revokeObjectURL(this.apercuDocument.url);
+    this.apercuDocument = null;
+  }
+
   ngOnDestroy(): void {
+    this.fermerApercuDocument();
     this.revoquerPhotoBlobUrl();
     this.destroy$.next();
     this.destroy$.complete();

@@ -79,6 +79,9 @@ export const CLE_ECRITURE: Record<TypeProprietaireFichier, string> = {
   SITE_CLIENT: 'terrain.sitesClients',
 };
 
+/** Sous-rubriques qui tranchent un fichier à vérifier (VALIDATION), une par type de propriétaire. */
+export const CLES_FICHIERS_A_VERIFIER: readonly string[] = [...new Set(Object.values(CLE_ECRITURE))];
+
 /** Paramètre daté de la taille maximale d'un fichier (module `fichiers`, lisible par tout compte). */
 export const CLE_TAILLE_MAX_MO = 'fichiers.tailleMaxMo';
 

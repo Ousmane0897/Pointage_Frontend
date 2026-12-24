@@ -21,11 +21,12 @@ import {
   LIBELLES_UNITE,
 } from '../../../../../constants/stock.constants';
 import { ChampMasqueComponent } from '../../../../../shared/champ-masque/champ-masque.component';
+import { PiecesJointesComponent } from '../../../../../shared/pieces-jointes/pieces-jointes.component';
 
 @Component({
   selector: 'app-fiche-produit',
   standalone: true,
-  imports: [CommonModule, RouterModule, LucideAngularModule, ChampMasqueComponent],
+  imports: [CommonModule, RouterModule, LucideAngularModule, ChampMasqueComponent, PiecesJointesComponent],
   templateUrl: './fiche-produit.component.html',
   styleUrl: './fiche-produit.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

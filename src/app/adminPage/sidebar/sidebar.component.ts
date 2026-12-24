@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { LoginService } from '../../services/login.service';
 import { DroitsService } from '../../services/droits.service';
+import { CLES_FICHIERS_A_VERIFIER } from '../../shared/pieces-jointes/fichiers.util';
 import { LucideAngularModule } from 'lucide-angular';
 import { CongeService } from '../../services/conge.service';
 import { catchError, of } from 'rxjs';
@@ -181,6 +182,11 @@ export class SidebarComponent implements OnInit {
   /** Une sous-rubrique (`stock.catalogue`) ou un joker (`terrain.*`), en lecture au moins. */
   hasAccess(cle: string): boolean {
     return this.droits.peut(cle);
+  }
+
+  /** « Fichiers à vérifier » (lot 1 / 1i) : VALIDATION sur la sous-rubrique d'au moins un propriétaire. */
+  accesFichiersAVerifier(): boolean {
+    return this.droits.peutUnParmi(CLES_FICHIERS_A_VERIFIER, 'VALIDATION');
   }
 
   toggleSidebar() {

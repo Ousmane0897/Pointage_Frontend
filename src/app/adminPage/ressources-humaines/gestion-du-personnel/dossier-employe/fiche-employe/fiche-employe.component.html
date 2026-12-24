@@ -185,6 +185,8 @@
 
         <!-- Onglet Documents -->
         <button
+          type="button"
+          data-testid="onglet-documents"
           (click)="setActiveTab('documents')"
           [ngClass]="activeTab === 'documents'
             ? 'border-b-2 border-indigo-600 text-indigo-600 bg-indigo-50/50'
@@ -782,7 +784,7 @@
           class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
           <div
-            *ngFor="let doc of documents; trackBy: trackById"
+            *ngFor="let doc of documents; trackBy: trackById" data-testid="document-rh"
             class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex flex-col gap-3 hover:shadow-md transition-shadow duration-200">
 
             <!-- Icône + Nom -->
@@ -833,21 +835,40 @@
                 {{ getLibelleStatutDocument(doc.statut) }}
               </span>
 
-              <!-- Lien télécharger -->
-              <a
-                *ngIf="doc.fichierUrl"
-                [href]="doc.fichierUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Télécharger le document"
-                class="inline-flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-800 font-medium transition-colors duration-150">
-                <lucide-icon name="Download" class="w-3.5 h-3.5"></lucide-icon>
-                Télécharger
-              </a>
+              <!-- Aperçu et téléchargement avec le jeton (lot 1 / 1i : l'ancien lien direct ne s'ouvrait pas) -->
+              <div *ngIf="doc.fichierUrl" class="flex items-center gap-2">
+                <button type="button" data-testid="document-rh-apercu" (click)="ouvrirApercuDocument(doc)"
+                  class="text-xs text-indigo-600 hover:text-indigo-800 font-medium">Aperçu</button>
+                <button type="button" data-testid="document-rh-telecharger" (click)="telechargerDocument(doc)"
+                  title="Télécharger le document"
+                  class="inline-flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-800 font-medium transition-colors duration-150">
+                  <lucide-icon name="Download" class="w-3.5 h-3.5"></lucide-icon>
+                  Télécharger
+                </button>
+              </div>
 
             </div>
           </div>
 
+        </div>
+
+        <!-- Aperçu d'un document RH -->
+        <div *ngIf="apercuDocument" data-testid="document-rh-zone-apercu" class="mt-6 rounded-xl border border-gray-200 bg-white p-4">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="truncate text-xs font-medium text-gray-600">{{ apercuDocument.doc.nom }}</span>
+            <button type="button" data-testid="document-rh-fermer-apercu" (click)="fermerApercuDocument()"
+              class="rounded px-2 py-1 text-xs text-gray-500 hover:bg-gray-100">Fermer</button>
+          </div>
+          <img *ngIf="apercuDocument.image" [src]="apercuDocument.sure" [alt]="apercuDocument.doc.nom"
+            data-testid="document-rh-apercu-image" class="max-h-96 rounded border border-gray-100 object-contain" />
+          <iframe *ngIf="!apercuDocument.image" [src]="apercuDocument.sure" [title]="apercuDocument.doc.nom"
+            data-testid="document-rh-apercu-pdf" class="h-96 w-full rounded border border-gray-100"></iframe>
+        </div>
+
+        <!-- Autres pièces du dossier (lot 1 / 1i, Q5) : pièces libres, hors documents RH à valider -->
+        <div *ngIf="employe?.id as employeId" class="mt-6">
+          <app-pieces-jointes proprietaireType="DOSSIER_EMPLOYE" [proprietaireId]="employeId" categorie="AUTRE"
+            titre="Autres pièces" testId="pieces-jointes-employe"></app-pieces-jointes>
         </div>
       </div>
       <!-- fin onglet documents -->
