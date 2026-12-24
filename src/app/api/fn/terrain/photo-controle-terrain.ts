@@ -14,7 +14,7 @@ export interface PhotoControleTerrain$Params {
   index: number;
 }
 
-export function photoControleTerrain(http: HttpClient, rootUrl: string, params: PhotoControleTerrain$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<string>>> {
+export function photoControleTerrain(http: HttpClient, rootUrl: string, params: PhotoControleTerrain$Params, context?: HttpContext): Observable<StrictHttpResponse<Blob>> {
   const rb = new RequestBuilder(rootUrl, photoControleTerrain.PATH, 'get');
   if (params) {
     rb.path('id', params.id, {});
@@ -22,11 +22,11 @@ export function photoControleTerrain(http: HttpClient, rootUrl: string, params: 
   }
 
   return http.request(
-    rb.build({ responseType: 'json', accept: 'application/json', context })
+    rb.build({ responseType: 'blob', accept: 'image/*', context })
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<Array<string>>;
+      return r as StrictHttpResponse<Blob>;
     })
   );
 }

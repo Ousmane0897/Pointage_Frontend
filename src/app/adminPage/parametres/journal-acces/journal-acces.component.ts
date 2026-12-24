@@ -31,6 +31,7 @@ export const LIBELLES_ACCES: Record<TypeAcces, string> = {
   CREATION_PROFIL: 'Création de profil',
   EXPORT: 'Export',
   RAPPROCHEMENT_COMPTE: 'Rapprochement de compte',
+  CONSULTATION_FICHIER: 'Consultation de fichier',
 };
 
 /** Événements signalés en rouge (échecs, refus, soupçon de vol de jeton). */

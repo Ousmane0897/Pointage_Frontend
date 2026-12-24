@@ -88,12 +88,6 @@ export class StockChimieService {
     );
   }
 
-  supprimerFicheSecurite(id: string): Observable<void> {
-    return this.http.delete<void>(
-      `${this.baseUrl}/matieres-premieres/${id}/fiche-securite`,
-    );
-  }
-
   matieresSousSeuil(): Observable<MatierePremiere[]> {
     return this.http.get<MatierePremiere[]>(
       `${this.baseUrl}/matieres-premieres/sous-seuil`,

@@ -17,7 +17,8 @@
     "production-chimie",
     "terrain",
     "gestion-personnel",
-    "stock"
+    "stock",
+    "fichiers"
   ],
   "ignoreUnusedModels": true,
   "removeStaleFiles": true,

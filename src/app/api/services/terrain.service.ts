@@ -387,7 +387,7 @@ export class TerrainService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  photoControleTerrain$Response(params: PhotoControleTerrain$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<string>>> {
+  photoControleTerrain$Response(params: PhotoControleTerrain$Params, context?: HttpContext): Observable<StrictHttpResponse<Blob>> {
     return photoControleTerrain(this.http, this.rootUrl, params, context);
   }
 
@@ -397,9 +397,9 @@ export class TerrainService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  photoControleTerrain(params: PhotoControleTerrain$Params, context?: HttpContext): Observable<Array<string>> {
+  photoControleTerrain(params: PhotoControleTerrain$Params, context?: HttpContext): Observable<Blob> {
     return this.photoControleTerrain$Response(params, context).pipe(
-      map((r: StrictHttpResponse<Array<string>>): Array<string> => r.body)
+      map((r: StrictHttpResponse<Blob>): Blob => r.body)
     );
   }
 
@@ -1212,7 +1212,7 @@ export class TerrainService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  cahierChargesSiteClient$Response(params: CahierChargesSiteClient$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<string>>> {
+  cahierChargesSiteClient$Response(params: CahierChargesSiteClient$Params, context?: HttpContext): Observable<StrictHttpResponse<Blob>> {
     return cahierChargesSiteClient(this.http, this.rootUrl, params, context);
   }
 
@@ -1222,9 +1222,9 @@ export class TerrainService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  cahierChargesSiteClient(params: CahierChargesSiteClient$Params, context?: HttpContext): Observable<Array<string>> {
+  cahierChargesSiteClient(params: CahierChargesSiteClient$Params, context?: HttpContext): Observable<Blob> {
     return this.cahierChargesSiteClient$Response(params, context).pipe(
-      map((r: StrictHttpResponse<Array<string>>): Array<string> => r.body)
+      map((r: StrictHttpResponse<Blob>): Blob => r.body)
     );
   }
 

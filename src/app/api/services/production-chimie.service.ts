@@ -101,8 +101,8 @@ import { receptionMatierePremiere } from '../fn/production-chimie/reception-mati
 import { ReceptionMatierePremiere$Params } from '../fn/production-chimie/reception-matiere-premiere';
 import { restaurerVersionFormulation } from '../fn/production-chimie/restaurer-version-formulation';
 import { RestaurerVersionFormulation$Params } from '../fn/production-chimie/restaurer-version-formulation';
-import { supprimerFicheSecuriteMatierePremiere } from '../fn/production-chimie/supprimer-fiche-securite-matiere-premiere';
-import { SupprimerFicheSecuriteMatierePremiere$Params } from '../fn/production-chimie/supprimer-fiche-securite-matiere-premiere';
+import { retirerFicheSecuriteMatierePremiere } from '../fn/production-chimie/retirer-fiche-securite-matiere-premiere';
+import { RetirerFicheSecuriteMatierePremiere$Params } from '../fn/production-chimie/retirer-fiche-securite-matiere-premiere';
 import { supprimerFormulation } from '../fn/production-chimie/supprimer-formulation';
 import { SupprimerFormulation$Params } from '../fn/production-chimie/supprimer-formulation';
 import { TendanceParametre } from '../models/tendance-parametre';
@@ -203,7 +203,7 @@ export class ProductionChimieService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  downloadPhotoControleQualiteChimie$Response(params: DownloadPhotoControleQualiteChimie$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<string>>> {
+  downloadPhotoControleQualiteChimie$Response(params: DownloadPhotoControleQualiteChimie$Params, context?: HttpContext): Observable<StrictHttpResponse<Blob>> {
     return downloadPhotoControleQualiteChimie(this.http, this.rootUrl, params, context);
   }
 
@@ -213,9 +213,9 @@ export class ProductionChimieService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  downloadPhotoControleQualiteChimie(params: DownloadPhotoControleQualiteChimie$Params, context?: HttpContext): Observable<Array<string>> {
+  downloadPhotoControleQualiteChimie(params: DownloadPhotoControleQualiteChimie$Params, context?: HttpContext): Observable<Blob> {
     return this.downloadPhotoControleQualiteChimie$Response(params, context).pipe(
-      map((r: StrictHttpResponse<Array<string>>): Array<string> => r.body)
+      map((r: StrictHttpResponse<Blob>): Blob => r.body)
     );
   }
 
@@ -1053,7 +1053,7 @@ export class ProductionChimieService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  ficheSecuriteMatierePremiere$Response(params: FicheSecuriteMatierePremiere$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<string>>> {
+  ficheSecuriteMatierePremiere$Response(params: FicheSecuriteMatierePremiere$Params, context?: HttpContext): Observable<StrictHttpResponse<Blob>> {
     return ficheSecuriteMatierePremiere(this.http, this.rootUrl, params, context);
   }
 
@@ -1063,34 +1063,34 @@ export class ProductionChimieService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  ficheSecuriteMatierePremiere(params: FicheSecuriteMatierePremiere$Params, context?: HttpContext): Observable<Array<string>> {
+  ficheSecuriteMatierePremiere(params: FicheSecuriteMatierePremiere$Params, context?: HttpContext): Observable<Blob> {
     return this.ficheSecuriteMatierePremiere$Response(params, context).pipe(
-      map((r: StrictHttpResponse<Array<string>>): Array<string> => r.body)
+      map((r: StrictHttpResponse<Blob>): Blob => r.body)
     );
   }
 
-  /** Path part for operation `supprimerFicheSecuriteMatierePremiere()` */
-  static readonly SupprimerFicheSecuriteMatierePremierePath = '/api/production-chimie/stock-chimie/matieres-premieres/{id}/fiche-securite';
+  /** Path part for operation `retirerFicheSecuriteMatierePremiere()` */
+  static readonly RetirerFicheSecuriteMatierePremierePath = '/api/production-chimie/stock-chimie/matieres-premieres/{id}/fiche-securite/retirer';
 
   /**
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `supprimerFicheSecuriteMatierePremiere()` instead.
+   * To access only the response body, use `retirerFicheSecuriteMatierePremiere()` instead.
    *
-   * This method doesn't expect any request body.
+   * This method sends `application/json` and handles request body of type `application/json`.
    */
-  supprimerFicheSecuriteMatierePremiere$Response(params: SupprimerFicheSecuriteMatierePremiere$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
-    return supprimerFicheSecuriteMatierePremiere(this.http, this.rootUrl, params, context);
+  retirerFicheSecuriteMatierePremiere$Response(params: RetirerFicheSecuriteMatierePremiere$Params, context?: HttpContext): Observable<StrictHttpResponse<MatierePremiereDto>> {
+    return retirerFicheSecuriteMatierePremiere(this.http, this.rootUrl, params, context);
   }
 
   /**
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `supprimerFicheSecuriteMatierePremiere$Response()` instead.
+   * To access the full response (for headers, for example), `retirerFicheSecuriteMatierePremiere$Response()` instead.
    *
-   * This method doesn't expect any request body.
+   * This method sends `application/json` and handles request body of type `application/json`.
    */
-  supprimerFicheSecuriteMatierePremiere(params: SupprimerFicheSecuriteMatierePremiere$Params, context?: HttpContext): Observable<void> {
-    return this.supprimerFicheSecuriteMatierePremiere$Response(params, context).pipe(
-      map((r: StrictHttpResponse<void>): void => r.body)
+  retirerFicheSecuriteMatierePremiere(params: RetirerFicheSecuriteMatierePremiere$Params, context?: HttpContext): Observable<MatierePremiereDto> {
+    return this.retirerFicheSecuriteMatierePremiere$Response(params, context).pipe(
+      map((r: StrictHttpResponse<MatierePremiereDto>): MatierePremiereDto => r.body)
     );
   }
 

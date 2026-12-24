@@ -8,6 +8,7 @@ import { ApiConfiguration, ApiConfigurationParams } from './api-configuration';
 
 import { CommercialService } from './services/commercial.service';
 import { DeveloppementRhService } from './services/developpement-rh.service';
+import { FichiersService } from './services/fichiers.service';
 import { FinancesService } from './services/finances.service';
 import { GestionPersonnelService } from './services/gestion-personnel.service';
 import { RapprochementsService } from './services/rapprochements.service';
@@ -32,6 +33,7 @@ import { TerrainService } from './services/terrain.service';
   providers: [
     CommercialService,
     DeveloppementRhService,
+    FichiersService,
     FinancesService,
     GestionPersonnelService,
     RapprochementsService,

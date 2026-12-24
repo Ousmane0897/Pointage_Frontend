@@ -64,10 +64,11 @@
           <!-- Sélection depuis la liste -->
           <ng-template #employeSelect>
             <div class="flex flex-col gap-1">
-              <label class="text-sm font-medium text-gray-700">
+              <label for="contrat-employe" class="text-sm font-medium text-gray-700">
                 Sélectionner un employé <span class="text-red-500">*</span>
               </label>
               <select
+                id="contrat-employe"
                 formControlName="employeId"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
                 [ngClass]="{'border-red-400 focus:ring-red-400': contratForm.get('employeId')?.invalid && contratForm.get('employeId')?.touched}">
@@ -153,10 +154,11 @@
 
             <!-- Date de début -->
             <div class="flex flex-col gap-1">
-              <label class="text-sm font-medium text-gray-700">
+              <label for="contrat-date-debut" class="text-sm font-medium text-gray-700">
                 Date de début <span class="text-red-500">*</span>
               </label>
               <input
+                id="contrat-date-debut"
                 type="date"
                 formControlName="dateDebut"
                 class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -167,10 +169,11 @@
 
             <!-- Date de fin (masquée pour CDI) -->
             <div *ngIf="contratForm.get('typeContrat')?.value !== 'CDI'" class="flex flex-col gap-1">
-              <label class="text-sm font-medium text-gray-700">
+              <label for="contrat-date-fin" class="text-sm font-medium text-gray-700">
                 Date de fin <span class="text-red-500">*</span>
               </label>
               <input
+                id="contrat-date-fin"
                 type="date"
                 formControlName="dateFin"
                 class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -181,7 +184,7 @@
 
             <!-- Indéterminé (CDI) -->
             <div *ngIf="contratForm.get('typeContrat')?.value === 'CDI'" class="flex flex-col gap-1">
-              <label class="text-sm font-medium text-gray-700">Date de fin</label>
+              <span class="text-sm font-medium text-gray-700">Date de fin</span>
               <div class="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2.5 bg-gray-50 text-sm text-gray-400 italic">
                 <lucide-icon name="Infinity" class="w-4 h-4"></lucide-icon>
                 Durée indéterminée (CDI)
@@ -195,11 +198,12 @@
         <div *ngIf="showJoursAlerte">
           <hr class="border-gray-100 mb-6" />
           <div class="flex flex-col gap-1 max-w-xs">
-            <label class="text-sm font-medium text-gray-700 flex items-center gap-2">
+            <label for="contrat-jours-alerte" class="text-sm font-medium text-gray-700 flex items-center gap-2">
               <lucide-icon name="Bell" class="w-4 h-4 text-amber-500"></lucide-icon>
               Alerte avant expiration (jours)
             </label>
             <input
+                id="contrat-jours-alerte"
               type="number"
               formControlName="joursAvantAlerte"
               min="1"
@@ -221,8 +225,9 @@
           </h2>
 
           <div class="flex flex-col gap-1">
-            <label class="text-sm font-medium text-gray-700">Clauses du contrat</label>
+            <label for="contrat-clauses" class="text-sm font-medium text-gray-700">Clauses du contrat</label>
             <textarea
+                id="contrat-clauses"
               formControlName="clauses"
               rows="5"
               placeholder="Renseignez ici les clauses particulières du contrat (période d'essai, non-concurrence, télétravail, avantages…)"
@@ -256,10 +261,11 @@
             </button>
             <button
               type="button"
-              (click)="supprimerFichierContratExistant()"
+              data-testid="contrat-fichier-retirer"
+              (click)="retirerFichierContratExistant()"
               class="inline-flex items-center gap-1 text-xs text-red-600 hover:text-red-800 font-medium">
-              <lucide-icon name="Trash2" class="w-3.5 h-3.5"></lucide-icon>
-              Supprimer
+              <lucide-icon name="Archive" class="w-3.5 h-3.5"></lucide-icon>
+              Retirer
             </button>
           </div>
 
@@ -274,6 +280,9 @@
             (dragover)="onDragOver($event)"
             (dragleave)="onDragLeave()"
             (drop)="onDrop($event)"
+            role="button"
+            tabindex="0"
+            (keydown.enter)="fileInputContrat.click()"
             (click)="fileInputContrat.click()">
 
             <input
@@ -281,7 +290,7 @@
               type="file"
               class="hidden"
               (change)="onFileSelected($event)"
-              accept=".pdf,.doc,.docx" />
+              accept=".pdf,application/pdf" />
 
             <!-- État sans fichier sélectionné -->
             <div *ngIf="!selectedFile" class="flex flex-col items-center gap-2">
@@ -289,7 +298,7 @@
               <p class="text-sm font-medium text-gray-600">
                 {{ fichierExistant ? 'Remplacer le fichier' : 'Glissez-déposez le contrat ici' }}
               </p>
-              <p class="text-xs text-gray-400">ou cliquez pour parcourir — PDF, DOC, DOCX</p>
+              <p class="text-xs text-gray-400">ou cliquez pour parcourir — PDF</p>
             </div>
 
             <!-- État avec fichier sélectionné -->
