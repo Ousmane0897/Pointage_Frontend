@@ -16,10 +16,11 @@ import {
   LIBELLES_STATUT_SANCTION,
 } from '../../../../../models/sanction.model';
 
+import { PiecesJointesComponent } from '../../../../../shared/pieces-jointes/pieces-jointes.component';
 @Component({
   selector: 'app-fiche-sanction',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, PiecesJointesComponent],
   templateUrl: './fiche-sanction.component.html',
   styleUrl: './fiche-sanction.component.scss',
 })

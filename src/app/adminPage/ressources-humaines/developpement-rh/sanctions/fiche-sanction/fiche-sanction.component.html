@@ -87,17 +87,11 @@
       </div>
     </div>
 
-    <!-- Pièces jointes -->
-    <div *ngIf="sanction.piecesJointes && sanction.piecesJointes.length > 0"
-      class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
-      <h2 class="text-lg font-semibold text-gray-700 mb-4">Pièces jointes</h2>
-      <ul class="space-y-2">
-        <li *ngFor="let pj of sanction.piecesJointes" class="flex items-center gap-2 text-sm text-gray-700">
-          <lucide-icon name="Paperclip" class="w-4 h-4 text-gray-400"></lucide-icon>
-          <span>{{ pj.nom }}</span>
-          <span *ngIf="pj.taille" class="text-xs text-gray-400">({{ (pj.taille! / 1024).toFixed(0) }} Ko)</span>
-        </li>
-      </ul>
+    <!-- Pièces jointes (lot 1 / 1i, CDC §5.10 « photo ou rapport ») : réservées à la RH et à la
+         Direction ; le serveur tranche, les anciennes pièces reprises par la migration y figurent. -->
+    <div *ngIf="sanction.id" class="mb-6">
+      <app-pieces-jointes proprietaireType="SANCTION" [proprietaireId]="sanction.id" categorie="PIECE_SANCTION"
+                          titre="Pièces jointes de la sanction" testId="pieces-jointes-sanction"></app-pieces-jointes>
     </div>
 
     <!-- Commentaire -->

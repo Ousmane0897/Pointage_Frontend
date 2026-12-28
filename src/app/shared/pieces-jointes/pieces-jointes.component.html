@@ -1,0 +1,100 @@
+<section [attr.data-testid]="testId" class="rounded-xl border border-gray-200 bg-white">
+  <header class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3">
+    <h3 class="flex items-center gap-2 text-sm font-semibold text-gray-800">
+      <lucide-icon name="Paperclip" class="h-4 w-4 text-indigo-500"></lucide-icon>
+      {{ titre }}
+      <span class="text-xs font-normal text-gray-400">({{ fichiers.length }})</span>
+    </h3>
+    <div class="flex items-center gap-2">
+      <button type="button" [attr.data-testid]="testId + '-historique'" (click)="basculerHistorique()"
+              class="rounded-lg border border-gray-200 px-2.5 py-1 text-xs text-gray-600 hover:bg-gray-50">
+        @if (historique) { Masquer l’historique } @else { Voir l’historique }
+      </button>
+      @if (peutEcrire) {
+        <label [attr.data-testid]="testId + '-deposer'"
+               class="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-700"
+               [class.opacity-50]="envoi">
+          <lucide-icon name="Upload" class="h-3.5 w-3.5"></lucide-icon>
+          Ajouter
+          <input type="file" class="hidden" [attr.data-testid]="testId + '-champ'" [accept]="accept"
+                 [disabled]="envoi" (change)="choisir($event)" />
+        </label>
+      }
+    </div>
+  </header>
+
+  @if (peutEcrire) {
+    <p class="px-4 pt-2 text-xs text-gray-400" [attr.data-testid]="testId + '-regles'">
+      {{ formats }}@if (maxMo !== undefined) { — {{ maxMo }} Mo au plus}
+    </p>
+  }
+
+  @if (chargement) {
+    <div class="space-y-2 p-4">
+      <div class="h-8 animate-pulse rounded bg-gray-100"></div>
+      <div class="h-8 animate-pulse rounded bg-gray-100"></div>
+    </div>
+  } @else if (erreur) {
+    <p class="p-4 text-sm text-red-600" [attr.data-testid]="testId + '-erreur'">{{ erreur }}</p>
+  } @else if (fichiers.length === 0) {
+    <p class="p-4 text-sm italic text-gray-400" [attr.data-testid]="testId + '-vide'">Aucune pièce jointe.</p>
+  } @else {
+    <ul class="divide-y divide-gray-100">
+      @for (f of fichiers; track f.id) {
+        <li class="flex flex-wrap items-center gap-3 px-4 py-2.5" [attr.data-testid]="testId + '-ligne'"
+            [attr.data-statut]="f.statut">
+          <lucide-icon [name]="f.mimeType?.startsWith('image/') ? 'Image' : 'FileText'"
+                       class="h-5 w-5 shrink-0 text-gray-400"></lucide-icon>
+          <div class="min-w-0 flex-1">
+            <div class="truncate text-sm font-medium text-gray-800" [class.line-through]="!actif(f)"
+                 [attr.data-testid]="testId + '-nom'">{{ f.nomOriginal }}</div>
+            <div class="text-xs text-gray-500">
+              {{ f.categorie ? LIBELLES_CATEGORIE[f.categorie] : '' }} · {{ formaterTaille(f.taille) }}
+              @if (f.creeParNom) { · {{ f.creeParNom }} }
+              @if (f.creeLe) { · {{ f.creeLe | date:'dd/MM/yyyy HH:mm':'':'fr' }} }
+              @if (!actif(f)) {
+                · <span class="font-medium text-amber-700" [attr.data-testid]="testId + '-statut'">{{ libelleStatut(f) }}</span>
+                @if (f.motifRetrait) { ({{ f.motifRetrait }}) }
+              }
+            </div>
+          </div>
+          @if (actif(f)) {
+            <div class="flex items-center gap-1">
+              <button type="button" [attr.data-testid]="testId + '-apercu'" (click)="ouvrirApercu(f)"
+                      class="rounded px-2 py-1 text-xs text-indigo-600 hover:bg-indigo-50">Aperçu</button>
+              <button type="button" [attr.data-testid]="testId + '-telecharger'" (click)="telecharger(f)"
+                      class="rounded px-2 py-1 text-xs text-indigo-600 hover:bg-indigo-50">Télécharger</button>
+              @if (modifiable(f)) {
+                <label [attr.data-testid]="testId + '-remplacer'"
+                       class="cursor-pointer rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100">
+                  Remplacer
+                  <input type="file" class="hidden" [attr.data-testid]="testId + '-champ-remplacer'" [accept]="accept"
+                         [disabled]="envoi" (change)="choisir($event, f)" />
+                </label>
+                <button type="button" [attr.data-testid]="testId + '-retirer'" (click)="retirer(f)"
+                        class="rounded px-2 py-1 text-xs text-red-600 hover:bg-red-50">Retirer</button>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  @if (apercu) {
+    <div class="border-t border-gray-100 p-4" [attr.data-testid]="testId + '-zone-apercu'">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="truncate text-xs font-medium text-gray-600">{{ apercu.fichier.nomOriginal }}</span>
+        <button type="button" [attr.data-testid]="testId + '-fermer-apercu'" (click)="fermerApercu()"
+                class="rounded px-2 py-1 text-xs text-gray-500 hover:bg-gray-100">Fermer</button>
+      </div>
+      @if (apercu.image) {
+        <img [src]="apercu.sure" [alt]="apercu.fichier.nomOriginal" [attr.data-testid]="testId + '-apercu-image'"
+             class="max-h-96 rounded border border-gray-100 object-contain" />
+      } @else {
+        <iframe [src]="apercu.sure" [title]="apercu.fichier.nomOriginal ?? 'Aperçu'" [attr.data-testid]="testId + '-apercu-pdf'"
+                class="h-96 w-full rounded border border-gray-100"></iframe>
+      }
+    </div>
+  }
+</section>

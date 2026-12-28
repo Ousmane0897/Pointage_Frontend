@@ -200,7 +200,7 @@ export class GestionPersonnelService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getPhotoDossierEmploye$Response(params: GetPhotoDossierEmploye$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<string>>> {
+  getPhotoDossierEmploye$Response(params: GetPhotoDossierEmploye$Params, context?: HttpContext): Observable<StrictHttpResponse<Blob>> {
     return getPhotoDossierEmploye(this.http, this.rootUrl, params, context);
   }
 
@@ -210,9 +210,9 @@ export class GestionPersonnelService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getPhotoDossierEmploye(params: GetPhotoDossierEmploye$Params, context?: HttpContext): Observable<Array<string>> {
+  getPhotoDossierEmploye(params: GetPhotoDossierEmploye$Params, context?: HttpContext): Observable<Blob> {
     return this.getPhotoDossierEmploye$Response(params, context).pipe(
-      map((r: StrictHttpResponse<Array<string>>): Array<string> => r.body)
+      map((r: StrictHttpResponse<Blob>): Blob => r.body)
     );
   }
 

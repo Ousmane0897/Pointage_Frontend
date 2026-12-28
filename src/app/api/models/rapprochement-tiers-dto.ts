@@ -12,7 +12,7 @@ export interface RapprochementTiersDto {
   decision?: Decision;
   id?: string;
   motif?: string;
-  nature?: 'COMPTE' | 'FICHE_LEGACY' | 'DOUBLON_FICHE' | 'SITE_LIBELLE' | 'ARTICLE_FAMILLE' | 'ARTICLE_LEGACY' | 'ARTICLE_MP' | 'ARTICLE_PHYTO' | 'ARTICLE_MATERIEL' | 'CLIENT_TEXTE' | 'FOURNISSEUR_TEXTE' | 'GRILLE_CHAMP_PAIE';
+  nature?: 'COMPTE' | 'FICHE_LEGACY' | 'DOUBLON_FICHE' | 'SITE_LIBELLE' | 'ARTICLE_FAMILLE' | 'ARTICLE_LEGACY' | 'ARTICLE_MP' | 'ARTICLE_PHYTO' | 'ARTICLE_MATERIEL' | 'CLIENT_TEXTE' | 'FOURNISSEUR_TEXTE' | 'GRILLE_CHAMP_PAIE' | 'FICHIER_A_VERIFIER';
   objet?: Objet;
   objetId?: string;
   statut?: 'A_TRAITER' | 'TRAITE';

@@ -244,10 +244,6 @@ export const COULEURS_CHARTS: readonly string[] = [
 export const PARAMETRES_STOCK = {
   /** Pagination par défaut (lignes par page). */
   pageSize: 20,
-  /** Taille max d'une photo produit (Mo). */
-  tailleMaxPhotoMo: 5,
-  /** Taille max de la fiche technique (Mo). */
-  tailleMaxFicheMo: 10,
   /** Types d'images acceptés pour la photo produit. */
   typesImageAcceptes: ['image/jpeg', 'image/png', 'image/webp'] as const,
   /** Types acceptés pour la fiche technique. */

@@ -2859,6 +2859,25 @@
         "required" : [ "action", "motif" ],
         "type" : "object"
       },
+      "DecisionRapprochementFichierRequest" : {
+        "properties" : {
+          "action" : {
+            "enum" : [ "CONSERVER", "RETIRER" ],
+            "type" : "string"
+          },
+          "motif" : {
+            "maxLength" : 2147483647,
+            "minLength" : 10,
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "action", "motif" ],
+        "type" : "object"
+      },
       "DecisionRapprochementGrilleRequest" : {
         "properties" : {
           "action" : {
@@ -3914,7 +3933,7 @@
             "type" : "string"
           },
           "type" : {
-            "enum" : [ "CONNEXION_REUSSIE", "CONNEXION_ECHOUEE", "CONNEXION_COMPTE_VERROUILLE", "CONNEXION_COMPTE_DESACTIVE", "VERROUILLAGE", "RAFRAICHISSEMENT_REFUSE", "REUTILISATION_JETON", "DECONNEXION", "ACCES_REFUSE", "CREATION_COMPTE", "MODIFICATION_DROITS", "DESACTIVATION_COMPTE", "REACTIVATION_COMPTE", "DESACTIVATION_PROGRAMMEE", "REINITIALISATION_MOT_DE_PASSE", "MODIFICATION_PROFIL", "CREATION_PROFIL", "EXPORT", "RAPPROCHEMENT_COMPTE" ],
+            "enum" : [ "CONNEXION_REUSSIE", "CONNEXION_ECHOUEE", "CONNEXION_COMPTE_VERROUILLE", "CONNEXION_COMPTE_DESACTIVE", "VERROUILLAGE", "RAFRAICHISSEMENT_REFUSE", "REUTILISATION_JETON", "DECONNEXION", "ACCES_REFUSE", "CREATION_COMPTE", "MODIFICATION_DROITS", "DESACTIVATION_COMPTE", "REACTIVATION_COMPTE", "DESACTIVATION_PROGRAMMEE", "REINITIALISATION_MOT_DE_PASSE", "MODIFICATION_PROFIL", "CREATION_PROFIL", "EXPORT", "RAPPROCHEMENT_COMPTE", "CONSULTATION_FICHIER" ],
             "type" : "string"
           },
           "userAgent" : {
@@ -4590,6 +4609,68 @@
           }
         },
         "required" : [ "employeId", "siteId" ],
+        "type" : "object"
+      },
+      "FichierDto" : {
+        "properties" : {
+          "categorie" : {
+            "enum" : [ "PHOTO", "SIGNATURE", "CONTRAT", "DOCUMENT_RH", "JUSTIFICATIF", "PIECE_SANCTION", "FDS", "FICHE_TECHNIQUE", "CAHIER_DES_CHARGES", "AUTRE" ],
+            "type" : "string"
+          },
+          "creeLe" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "creeParNom" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "libre" : {
+            "type" : "boolean"
+          },
+          "mimeType" : {
+            "type" : "string"
+          },
+          "motifRetrait" : {
+            "type" : "string"
+          },
+          "nomOriginal" : {
+            "type" : "string"
+          },
+          "proprietaireId" : {
+            "type" : "string"
+          },
+          "proprietaireType" : {
+            "enum" : [ "DOSSIER_EMPLOYE", "CONTRAT_RH", "DOCUMENT_EMPLOYE", "ABSENCE", "SANCTION", "ARTICLE", "MATIERE_PREMIERE", "CONTROLE_CHIMIE", "CONTROLE_TERRAIN", "INTERVENTION", "SITE_CLIENT" ],
+            "type" : "string"
+          },
+          "remplace" : {
+            "type" : "string"
+          },
+          "remplacePar" : {
+            "type" : "string"
+          },
+          "retireLe" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "retireParNom" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "enum" : [ "ACTIF", "REMPLACE", "RETIRE", "ARCHIVE" ],
+            "type" : "string"
+          },
+          "taille" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "FinContratPayload" : {
@@ -9564,7 +9645,7 @@
             "type" : "string"
           },
           "nature" : {
-            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE", "ARTICLE_FAMILLE", "ARTICLE_LEGACY", "ARTICLE_MP", "ARTICLE_PHYTO", "ARTICLE_MATERIEL", "CLIENT_TEXTE", "FOURNISSEUR_TEXTE", "GRILLE_CHAMP_PAIE" ],
+            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE", "ARTICLE_FAMILLE", "ARTICLE_LEGACY", "ARTICLE_MP", "ARTICLE_PHYTO", "ARTICLE_MATERIEL", "CLIENT_TEXTE", "FOURNISSEUR_TEXTE", "GRILLE_CHAMP_PAIE", "FICHIER_A_VERIFIER" ],
             "type" : "string"
           },
           "objet" : {
@@ -9666,7 +9747,7 @@
             "type" : "string"
           },
           "nature" : {
-            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE", "ARTICLE_FAMILLE", "ARTICLE_LEGACY", "ARTICLE_MP", "ARTICLE_PHYTO", "ARTICLE_MATERIEL", "CLIENT_TEXTE", "FOURNISSEUR_TEXTE", "GRILLE_CHAMP_PAIE" ],
+            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE", "ARTICLE_FAMILLE", "ARTICLE_LEGACY", "ARTICLE_MP", "ARTICLE_PHYTO", "ARTICLE_MATERIEL", "CLIENT_TEXTE", "FOURNISSEUR_TEXTE", "GRILLE_CHAMP_PAIE", "FICHIER_A_VERIFIER" ],
             "type" : "string"
           },
           "objet" : {
@@ -9683,6 +9764,78 @@
           },
           "statut" : {
             "enum" : [ "A_TRAITER", "TRAITE" ],
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "RapprochementFichierDto" : {
+        "properties" : {
+          "actions" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "categorie" : {
+            "enum" : [ "PHOTO", "SIGNATURE", "CONTRAT", "DOCUMENT_RH", "JUSTIFICATIF", "PIECE_SANCTION", "FDS", "FICHE_TECHNIQUE", "CAHIER_DES_CHARGES", "AUTRE" ],
+            "type" : "string"
+          },
+          "creeLe" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "decision" : {
+            "$ref" : "#/components/schemas/Decision"
+          },
+          "emplacement" : {
+            "type" : "string"
+          },
+          "fichierId" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "mimeType" : {
+            "type" : "string"
+          },
+          "mimeTypeDeclare" : {
+            "type" : "string"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "nomOriginal" : {
+            "type" : "string"
+          },
+          "peutDecider" : {
+            "type" : "boolean"
+          },
+          "proprietaireId" : {
+            "type" : "string"
+          },
+          "proprietaireType" : {
+            "enum" : [ "DOSSIER_EMPLOYE", "CONTRAT_RH", "DOCUMENT_EMPLOYE", "ABSENCE", "SANCTION", "ARTICLE", "MATIERE_PREMIERE", "CONTROLE_CHIMIE", "CONTROLE_TERRAIN", "INTERVENTION", "SITE_CLIENT" ],
+            "type" : "string"
+          },
+          "statut" : {
+            "enum" : [ "A_TRAITER", "TRAITE" ],
+            "type" : "string"
+          },
+          "statutFichier" : {
+            "enum" : [ "ACTIF", "REMPLACE", "RETIRE", "ARCHIVE" ],
+            "type" : "string"
+          },
+          "taille" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "url" : {
             "type" : "string"
           },
           "version" : {
@@ -9770,7 +9923,7 @@
             "type" : "string"
           },
           "nature" : {
-            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE", "ARTICLE_FAMILLE", "ARTICLE_LEGACY", "ARTICLE_MP", "ARTICLE_PHYTO", "ARTICLE_MATERIEL", "CLIENT_TEXTE", "FOURNISSEUR_TEXTE", "GRILLE_CHAMP_PAIE" ],
+            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE", "ARTICLE_FAMILLE", "ARTICLE_LEGACY", "ARTICLE_MP", "ARTICLE_PHYTO", "ARTICLE_MATERIEL", "CLIENT_TEXTE", "FOURNISSEUR_TEXTE", "GRILLE_CHAMP_PAIE", "FICHIER_A_VERIFIER" ],
             "type" : "string"
           },
           "objet" : {
@@ -15244,6 +15397,519 @@
         "tags" : [ "evenements-exploitation-controller" ]
       }
     },
+    "/api/fichiers" : {
+      "get" : {
+        "operationId" : "listerFichiers",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "proprietaireType",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "DOSSIER_EMPLOYE", "CONTRAT_RH", "DOCUMENT_EMPLOYE", "ABSENCE", "SANCTION", "ARTICLE", "MATIERE_PREMIERE", "CONTROLE_CHIMIE", "CONTROLE_TERRAIN", "INTERVENTION", "SITE_CLIENT" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "proprietaireId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "historique",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FichierDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "fichiers" ]
+      },
+      "post" : {
+        "operationId" : "deposerFichier",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "proprietaireType",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "DOSSIER_EMPLOYE", "CONTRAT_RH", "DOCUMENT_EMPLOYE", "ABSENCE", "SANCTION", "ARTICLE", "MATIERE_PREMIERE", "CONTROLE_CHIMIE", "CONTROLE_TERRAIN", "INTERVENTION", "SITE_CLIENT" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "proprietaireId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "categorie",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "PHOTO", "SIGNATURE", "CONTRAT", "DOCUMENT_RH", "JUSTIFICATIF", "PIECE_SANCTION", "FDS", "FICHE_TECHNIQUE", "CAHIER_DES_CHARGES", "AUTRE" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "fichier" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "fichier" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FichierDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "fichiers" ]
+      }
+    },
+    "/api/fichiers/rapprochements" : {
+      "get" : {
+        "operationId" : "listerFichiersAVerifier",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "statut",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "A_TRAITER", "TRAITE" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/RapprochementFichierDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "fichiers" ]
+      }
+    },
+    "/api/fichiers/rapprochements/{id}" : {
+      "get" : {
+        "operationId" : "lireFichierAVerifier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RapprochementFichierDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "fichiers" ]
+      }
+    },
+    "/api/fichiers/rapprochements/{id}/decider" : {
+      "post" : {
+        "operationId" : "deciderFichierAVerifier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecisionRapprochementFichierRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RapprochementFichierDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "fichiers" ]
+      }
+    },
+    "/api/fichiers/{id}" : {
+      "get" : {
+        "operationId" : "lireFichier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "telecharger",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "fichiers" ]
+      }
+    },
+    "/api/fichiers/{id}/remplacer" : {
+      "post" : {
+        "operationId" : "remplacerFichier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "fichier" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "fichier" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FichierDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "fichiers" ]
+      }
+    },
+    "/api/fichiers/{id}/retirer" : {
+      "post" : {
+        "operationId" : "retirerFichier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifPayload"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FichierDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "fichiers" ]
+      }
+    },
     "/api/finances/fournisseurs" : {
       "get" : {
         "operationId" : "listerFournisseurs",
@@ -16288,8 +16954,8 @@
       }
     },
     "/api/gestion-personnel/contrats/{id}/fichier" : {
-      "delete" : {
-        "operationId" : "deleteFichier",
+      "get" : {
+        "operationId" : "fichierContratRh",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -16300,6 +16966,14 @@
         } ],
         "responses" : {
           "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
             "description" : "OK"
           },
           "401" : {
@@ -16330,9 +17004,11 @@
           }
         },
         "tags" : [ "contrat-controller" ]
-      },
-      "get" : {
-        "operationId" : "getFichier",
+      }
+    },
+    "/api/gestion-personnel/contrats/{id}/fichier/retirer" : {
+      "post" : {
+        "operationId" : "retirerFichierContratRh",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -16341,16 +17017,21 @@
             "type" : "string"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifPayload"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "items" : {
-                    "format" : "byte",
-                    "type" : "string"
-                  },
-                  "type" : "array"
+                  "$ref" : "#/components/schemas/ContratDto"
                 }
               }
             },
@@ -16940,7 +17621,7 @@
     },
     "/api/gestion-personnel/documents/{id}/telecharger" : {
       "get" : {
-        "operationId" : "telecharger",
+        "operationId" : "telechargerDocumentEmploye",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -16952,13 +17633,10 @@
         "responses" : {
           "200" : {
             "content" : {
-              "application/json" : {
+              "application/octet-stream" : {
                 "schema" : {
-                  "items" : {
-                    "format" : "byte",
-                    "type" : "string"
-                  },
-                  "type" : "array"
+                  "format" : "binary",
+                  "type" : "string"
                 }
               }
             },
@@ -17447,13 +18125,10 @@
         "responses" : {
           "200" : {
             "content" : {
-              "application/json" : {
+              "image/*" : {
                 "schema" : {
-                  "items" : {
-                    "format" : "byte",
-                    "type" : "string"
-                  },
-                  "type" : "array"
+                  "format" : "binary",
+                  "type" : "string"
                 }
               }
             },
@@ -17670,7 +18345,7 @@
           "name" : "nature",
           "required" : false,
           "schema" : {
-            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE", "ARTICLE_FAMILLE", "ARTICLE_LEGACY", "ARTICLE_MP", "ARTICLE_PHYTO", "ARTICLE_MATERIEL", "CLIENT_TEXTE", "FOURNISSEUR_TEXTE", "GRILLE_CHAMP_PAIE" ],
+            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE", "ARTICLE_FAMILLE", "ARTICLE_LEGACY", "ARTICLE_MP", "ARTICLE_PHYTO", "ARTICLE_MATERIEL", "CLIENT_TEXTE", "FOURNISSEUR_TEXTE", "GRILLE_CHAMP_PAIE", "FICHIER_A_VERIFIER" ],
             "type" : "string"
           }
         } ],
@@ -20824,7 +21499,7 @@
           "name" : "type",
           "required" : false,
           "schema" : {
-            "enum" : [ "CONNEXION_REUSSIE", "CONNEXION_ECHOUEE", "CONNEXION_COMPTE_VERROUILLE", "CONNEXION_COMPTE_DESACTIVE", "VERROUILLAGE", "RAFRAICHISSEMENT_REFUSE", "REUTILISATION_JETON", "DECONNEXION", "ACCES_REFUSE", "CREATION_COMPTE", "MODIFICATION_DROITS", "DESACTIVATION_COMPTE", "REACTIVATION_COMPTE", "DESACTIVATION_PROGRAMMEE", "REINITIALISATION_MOT_DE_PASSE", "MODIFICATION_PROFIL", "CREATION_PROFIL", "EXPORT", "RAPPROCHEMENT_COMPTE" ],
+            "enum" : [ "CONNEXION_REUSSIE", "CONNEXION_ECHOUEE", "CONNEXION_COMPTE_VERROUILLE", "CONNEXION_COMPTE_DESACTIVE", "VERROUILLAGE", "RAFRAICHISSEMENT_REFUSE", "REUTILISATION_JETON", "DECONNEXION", "ACCES_REFUSE", "CREATION_COMPTE", "MODIFICATION_DROITS", "DESACTIVATION_COMPTE", "REACTIVATION_COMPTE", "DESACTIVATION_PROGRAMMEE", "REINITIALISATION_MOT_DE_PASSE", "MODIFICATION_PROFIL", "CREATION_PROFIL", "EXPORT", "RAPPROCHEMENT_COMPTE", "CONSULTATION_FICHIER" ],
             "type" : "string"
           }
         }, {
@@ -22296,13 +22971,10 @@
         "responses" : {
           "200" : {
             "content" : {
-              "application/json" : {
+              "image/*" : {
                 "schema" : {
-                  "items" : {
-                    "format" : "byte",
-                    "type" : "string"
-                  },
-                  "type" : "array"
+                  "format" : "binary",
+                  "type" : "string"
                 }
               }
             },
@@ -24955,8 +25627,8 @@
       }
     },
     "/api/production-chimie/stock-chimie/matieres-premieres/{id}/fiche-securite" : {
-      "delete" : {
-        "operationId" : "supprimerFicheSecuriteMatierePremiere",
+      "get" : {
+        "operationId" : "ficheSecuriteMatierePremiere",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -24967,6 +25639,14 @@
         } ],
         "responses" : {
           "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
             "description" : "OK"
           },
           "401" : {
@@ -24997,9 +25677,11 @@
           }
         },
         "tags" : [ "production-chimie" ]
-      },
-      "get" : {
-        "operationId" : "ficheSecuriteMatierePremiere",
+      }
+    },
+    "/api/production-chimie/stock-chimie/matieres-premieres/{id}/fiche-securite/retirer" : {
+      "post" : {
+        "operationId" : "retirerFicheSecuriteMatierePremiere",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -25008,16 +25690,21 @@
             "type" : "string"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifPayload"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "items" : {
-                    "format" : "byte",
-                    "type" : "string"
-                  },
-                  "type" : "array"
+                  "$ref" : "#/components/schemas/MatierePremiereDto"
                 }
               }
             },
@@ -28307,7 +28994,7 @@
           "name" : "nature",
           "required" : false,
           "schema" : {
-            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE", "ARTICLE_FAMILLE", "ARTICLE_LEGACY", "ARTICLE_MP", "ARTICLE_PHYTO", "ARTICLE_MATERIEL", "CLIENT_TEXTE", "FOURNISSEUR_TEXTE", "GRILLE_CHAMP_PAIE" ],
+            "enum" : [ "COMPTE", "FICHE_LEGACY", "DOUBLON_FICHE", "SITE_LIBELLE", "ARTICLE_FAMILLE", "ARTICLE_LEGACY", "ARTICLE_MP", "ARTICLE_PHYTO", "ARTICLE_MATERIEL", "CLIENT_TEXTE", "FOURNISSEUR_TEXTE", "GRILLE_CHAMP_PAIE", "FICHIER_A_VERIFIER" ],
             "type" : "string"
           }
         } ],
@@ -31830,13 +32517,10 @@
         "responses" : {
           "200" : {
             "content" : {
-              "application/json" : {
+              "application/pdf" : {
                 "schema" : {
-                  "items" : {
-                    "format" : "byte",
-                    "type" : "string"
-                  },
-                  "type" : "array"
+                  "format" : "binary",
+                  "type" : "string"
                 }
               }
             },
@@ -31886,13 +32570,10 @@
         "responses" : {
           "200" : {
             "content" : {
-              "application/json" : {
+              "image/*" : {
                 "schema" : {
-                  "items" : {
-                    "format" : "byte",
-                    "type" : "string"
-                  },
-                  "type" : "array"
+                  "format" : "binary",
+                  "type" : "string"
                 }
               }
             },
@@ -33515,7 +34196,7 @@
     },
     "/api/temps-presences/absences/{id}/justificatif" : {
       "get" : {
-        "operationId" : "downloadJustificatif",
+        "operationId" : "justificatifAbsence",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -33527,13 +34208,10 @@
         "responses" : {
           "200" : {
             "content" : {
-              "application/json" : {
+              "application/octet-stream" : {
                 "schema" : {
-                  "items" : {
-                    "format" : "byte",
-                    "type" : "string"
-                  },
-                  "type" : "array"
+                  "format" : "binary",
+                  "type" : "string"
                 }
               }
             },
@@ -37020,13 +37698,10 @@
         "responses" : {
           "200" : {
             "content" : {
-              "application/json" : {
+              "image/*" : {
                 "schema" : {
-                  "items" : {
-                    "format" : "byte",
-                    "type" : "string"
-                  },
-                  "type" : "array"
+                  "format" : "binary",
+                  "type" : "string"
                 }
               }
             },
@@ -37452,7 +38127,7 @@
     },
     "/api/terrain/interventions/{id}/photos/{index}" : {
       "get" : {
-        "operationId" : "photo",
+        "operationId" : "photoIntervention",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -37472,13 +38147,10 @@
         "responses" : {
           "200" : {
             "content" : {
-              "application/json" : {
+              "image/*" : {
                 "schema" : {
-                  "items" : {
-                    "format" : "byte",
-                    "type" : "string"
-                  },
-                  "type" : "array"
+                  "format" : "binary",
+                  "type" : "string"
                 }
               }
             },
@@ -40256,13 +40928,10 @@
         "responses" : {
           "200" : {
             "content" : {
-              "application/json" : {
+              "application/pdf" : {
                 "schema" : {
-                  "items" : {
-                    "format" : "byte",
-                    "type" : "string"
-                  },
-                  "type" : "array"
+                  "format" : "binary",
+                  "type" : "string"
                 }
               }
             },

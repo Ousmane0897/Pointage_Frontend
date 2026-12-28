@@ -33,6 +33,7 @@ export const routes: Routes = [
             { path: 'parametres/rapprochement-comptes', loadComponent: () => import('./adminPage/parametres/rapprochement-comptes/rapprochement-comptes.component').then(m => m.RapprochementComptesComponent) },
             { path: 'parametres/journal-acces', loadComponent: () => import('./adminPage/parametres/journal-acces/journal-acces.component').then(m => m.JournalAccesComponent) },
             { path: 'parametres/seuils-et-listes', loadComponent: () => import('./adminPage/parametres/seuils-et-listes/seuils-et-listes.component').then(m => m.SeuilsEtListesComponent) },
+            { path: 'parametres/fichiers-a-verifier', loadComponent: () => import('./adminPage/parametres/fichiers-a-verifier/fichiers-a-verifier.component').then(m => m.FichiersAVerifierComponent) },
 
             // ─── Commercial et Finances (lot 1 / 1f) : clients, contrats, fournisseurs ─────────
             { path: 'commercial/clients', data: { nature: 'client' }, loadComponent: () => import('./adminPage/tiers/liste-tiers/liste-tiers.component').then(m => m.ListeTiersComponent) },

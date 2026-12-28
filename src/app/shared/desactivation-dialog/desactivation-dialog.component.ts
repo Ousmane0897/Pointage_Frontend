@@ -22,6 +22,8 @@ export interface DesactivationDialogData {
   consequences?: string[];
   /** Libellé du bouton de confirmation (défaut : « Désactiver »). */
   action?: string;
+  /** Dernière ligne (défaut : rien n'est supprimé, l'élément peut être réactivé). */
+  rappel?: string;
 }
 
 export interface DesactivationDialogResult {
@@ -64,7 +66,7 @@ export function messageRefusDesactivation(err: unknown, repli = 'Désactivation 
         }
         <li class="flex items-start gap-2">
           <lucide-icon name="Undo2" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400"></lucide-icon>
-          <span>Rien n'est supprimé : l'historique reste consultable et l'élément peut être réactivé.</span>
+          <span>{{ data.rappel ?? RAPPEL_DEFAUT }}</span>
         </li>
       </ul>
       <div>
@@ -97,6 +99,7 @@ export function messageRefusDesactivation(err: unknown, repli = 'Désactivation 
 export class DesactivationDialogComponent {
 
   readonly MOTIF_MIN = MOTIF_DESACTIVATION_MIN;
+  readonly RAPPEL_DEFAUT = "Rien n'est supprimé : l'historique reste consultable et l'élément peut être réactivé.";
 
   motifCtrl = new FormControl<string>('', {
     nonNullable: true,

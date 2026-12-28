@@ -59,6 +59,7 @@ export class SeuilsEtListesComponent implements OnInit, OnDestroy {
     { id: 'terrain', libelle: 'Terrain' },
     { id: 'stock', libelle: 'Stock' },
     { id: 'productionChimie', libelle: 'Production chimie' },
+    { id: 'fichiers', libelle: 'Fichiers' },
     { id: 'listes', libelle: 'Listes de choix' },
   ];
   readonly MOTIF_MIN = MOTIF_MIN;

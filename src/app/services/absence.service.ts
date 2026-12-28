@@ -68,6 +68,14 @@ export class AbsenceService {
   }
 
   /**
+   * Justificatif d'une absence, lu avec le jeton (lot 1 / 1i ; donnée de santé : le serveur
+   * l'inscrit au journal des accès et refuse sans `rh.absences` en lecture, sauf la personne).
+   */
+  telechargerJustificatif(id: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/temps-presences/absences/${id}/justificatif`, { responseType: 'blob' });
+  }
+
+  /**
    * Ajoute/remplace la pièce justificative d'une absence existante.
    */
   uploadJustificatif(id: string, fichier: File): Observable<Absence> {

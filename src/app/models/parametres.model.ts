@@ -6,7 +6,7 @@
 export type TypeParametre = 'ENTIER' | 'DECIMAL' | 'DUREE' | 'BOOLEEN' | 'BAREME' | 'JSON' | 'TEXTE' | 'ENUM';
 export type OrigineVersion = 'SAISIE' | 'MIGRATION' | 'PROPOSITION_CDC';
 export type StatutVersion = 'EN_VIGUEUR' | 'FUTURE' | 'PASSEE' | 'ANNULEE';
-export type ModuleParametres = 'entreprise' | 'rh' | 'terrain' | 'stock' | 'productionChimie';
+export type ModuleParametres = 'entreprise' | 'rh' | 'terrain' | 'stock' | 'productionChimie' | 'fichiers';
 
 /** Valeurs en vigueur d'un module, par clé. */
 export type ValeursParametres = Record<string, unknown>;

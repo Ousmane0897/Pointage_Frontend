@@ -4,6 +4,7 @@
 
 export { CommercialService } from './services/commercial.service';
 export { DeveloppementRhService } from './services/developpement-rh.service';
+export { FichiersService } from './services/fichiers.service';
 export { FinancesService } from './services/finances.service';
 export { GestionPersonnelService } from './services/gestion-personnel.service';
 export { RapprochementsService } from './services/rapprochements.service';

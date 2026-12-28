@@ -12,11 +12,17 @@ import {
   forkJoin,
 } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
+import { MatDialog } from '@angular/material/dialog';
 
 import { ContratService } from '../../../../../services/contrat.service';
 import { DossierEmployeService } from '../../../../../services/dossier-employe.service';
 import { Contrat, TypeContrat } from '../../../../../models/contrat.model';
 import { DossierEmploye } from '../../../../../models/dossier-employe.model';
+import {
+  DesactivationDialogComponent,
+  DesactivationDialogResult,
+  messageRefusDesactivation,
+} from '../../../../../shared/desactivation-dialog/desactivation-dialog.component';
 
 @Component({
   selector: 'app-formulaire-contrat',
@@ -67,6 +73,7 @@ export class FormulaireContratComponent implements OnInit, OnDestroy {
     private router: Router,
     private toastr: ToastrService,
     private fb: FormBuilder,
+    private dialog: MatDialog,
   ) {}
 
   ngOnInit(): void {
@@ -203,16 +210,34 @@ export class FormulaireContratComponent implements OnInit, OnDestroy {
       });
   }
 
-  supprimerFichierContratExistant(): void {
-    if (!this.contratId) return;
-    this.contratService.supprimerFichierContrat(this.contratId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.fichierExistant = null;
-          this.toastr.success('Fichier supprimé.', 'Succès');
+  /** Retrait motivé du fichier (lot 1 / 1i) : il n'est plus servi, mais reste dans l'historique. */
+  retirerFichierContratExistant(): void {
+    const contratId = this.contratId;
+    if (!contratId) return;
+    this.dialog
+      .open<DesactivationDialogComponent, unknown, DesactivationDialogResult | null>(DesactivationDialogComponent, {
+        width: '480px',
+        data: {
+          titre: 'Retirer le fichier du contrat',
+          libelle: this.fichierExistant?.nom ?? null,
+          consequences: ["Le fichier n'est plus servi ; le contrat reste."],
+          action: 'Retirer',
+          rappel: "Rien n'est supprimé : le fichier retiré reste dans l'historique des fichiers.",
         },
-        error: () => this.toastr.error('Suppression impossible.', 'Erreur'),
+      })
+      .afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(res => {
+        if (!res) return;
+        this.contratService.retirerFichierContrat(contratId, res.motif)
+          .pipe(takeUntil(this.destroy$))
+          .subscribe({
+            next: () => {
+              this.fichierExistant = null;
+              this.toastr.success('Fichier retiré.', 'Succès');
+            },
+            error: err => this.toastr.error(messageRefusDesactivation(err, 'Retrait impossible.'), 'Erreur'),
+          });
       });
   }
 

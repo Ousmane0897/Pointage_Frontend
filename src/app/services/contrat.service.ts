@@ -92,11 +92,13 @@ export class ContratService {
   }
 
   /**
-   * Supprime uniquement le fichier attaché au contrat (le contrat reste).
+   * Retire le fichier attaché au contrat, avec un motif (lot 1 / 1i : plus de suppression ; le
+   * fichier reste dans l'historique, le contrat reste).
    */
-  supprimerFichierContrat(id: string): Observable<void> {
-    return this.http.delete<void>(
-      `${this.baseUrl}/gestion-personnel/contrats/${id}/fichier`
+  retirerFichierContrat(id: string, motif: string): Observable<Contrat> {
+    return this.http.post<Contrat>(
+      `${this.baseUrl}/gestion-personnel/contrats/${id}/fichier/retirer`,
+      { motif }
     );
   }
 

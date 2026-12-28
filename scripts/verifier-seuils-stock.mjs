@@ -13,11 +13,9 @@ import { join } from 'node:path';
 
 const DOSSIER = 'src/app/constants';
 
-/** Valeurs d'affichage autorisées (pagination, fichiers, rafraîchissement, classements, profondeur des courbes). */
+/** Valeurs d'affichage autorisées (pagination, rafraîchissement, classements, profondeur des courbes). */
 const LISTE_BLANCHE = new Set([
   'pageSize',
-  'tailleMaxPhotoMo',
-  'tailleMaxFicheMo',
   'intervalRefreshMs',
   'topConsommations',
   'topProduits',

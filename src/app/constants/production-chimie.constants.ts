@@ -149,7 +149,7 @@ export const LIBELLES_TYPE_CONTENANT: Record<TypeContenant, string> = {
 
 // ─── Palette graphiques (alignée sur le tableau de bord RH) ─────────────────
 
-export const COULEURS_CHARTS: ReadonlyArray<string> = [
+export const COULEURS_CHARTS: readonly string[] = [
   '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
   '#EC4899', '#14B8A6', '#F97316', '#6366F1', '#84CC16',
 ];
@@ -159,10 +159,6 @@ export const COULEURS_CHARTS: ReadonlyArray<string> = [
 export const PARAMETRES_PRODUCTION = {
   /** Pagination par défaut (lignes par page). */
   pageSize: 20,
-  /** Taille max d'une photo de contrôle qualité (Mo). */
-  tailleMaxPhotoMo: 5,
-  /** Taille max de la fiche de sécurité MP (Mo). */
-  tailleMaxFicheSecuriteMo: 10,
   /** Types d'images acceptés pour les photos de contrôle. */
   typesImageAcceptes: ['image/jpeg', 'image/png', 'image/webp'] as const,
   /** Types acceptés pour la fiche de sécurité. */

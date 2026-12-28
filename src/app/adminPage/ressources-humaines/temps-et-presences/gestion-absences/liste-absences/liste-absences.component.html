@@ -57,16 +57,16 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"
       [ngClass]="permissions.voitPlusieursEmployes() ? 'lg:grid-cols-6' : 'lg:grid-cols-5'">
       <div *ngIf="permissions.voitPlusieursEmployes()">
-        <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Employé</label>
-        <select [(ngModel)]="filtres.employeId"
+        <label for="absences-filtre-employe" class="block text-xs font-medium text-gray-600 uppercase mb-1">Employé</label>
+        <select id="absences-filtre-employe" [(ngModel)]="filtres.employeId"
           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
           <option value="">Tous</option>
           <option *ngFor="let e of employes" [value]="e.id">{{ e.prenom }} {{ e.nom }}</option>
         </select>
       </div>
       <div>
-        <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Type</label>
-        <select [(ngModel)]="filtres.type"
+        <label for="absences-filtre-type" class="block text-xs font-medium text-gray-600 uppercase mb-1">Type</label>
+        <select id="absences-filtre-type" [(ngModel)]="filtres.type"
           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
           <option [ngValue]="undefined">Tous</option>
           <option value="CONGE_PAYE">Congé payé</option>
@@ -76,8 +76,8 @@
         </select>
       </div>
       <div>
-        <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Statut</label>
-        <select [(ngModel)]="filtres.statut"
+        <label for="absences-filtre-statut" class="block text-xs font-medium text-gray-600 uppercase mb-1">Statut</label>
+        <select id="absences-filtre-statut" [(ngModel)]="filtres.statut"
           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
           <option [ngValue]="undefined">Tous</option>
           <option value="DECLAREE">Déclarée</option>
@@ -86,18 +86,18 @@
         </select>
       </div>
       <div>
-        <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Du</label>
-        <input type="date" [(ngModel)]="filtres.dateDebut"
+        <label for="absences-filtre-du" class="block text-xs font-medium text-gray-600 uppercase mb-1">Du</label>
+        <input id="absences-filtre-du" type="date" [(ngModel)]="filtres.dateDebut"
           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
       </div>
       <div>
-        <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Au</label>
-        <input type="date" [(ngModel)]="filtres.dateFin"
+        <label for="absences-filtre-au" class="block text-xs font-medium text-gray-600 uppercase mb-1">Au</label>
+        <input id="absences-filtre-au" type="date" [(ngModel)]="filtres.dateFin"
           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
       </div>
       <div>
-        <label class="block text-xs font-medium text-gray-600 uppercase mb-1">Recherche</label>
-        <input type="text" [(ngModel)]="filtres.q" placeholder="Nom, motif..."
+        <label for="absences-filtre-recherche" class="block text-xs font-medium text-gray-600 uppercase mb-1">Recherche</label>
+        <input id="absences-filtre-recherche" type="text" [(ngModel)]="filtres.q" placeholder="Nom, motif..."
           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
       </div>
     </div>
@@ -152,10 +152,12 @@
             <td class="px-4 py-3 text-gray-700">{{ a.dateFin | date: 'dd/MM/yyyy' }}</td>
             <td class="px-4 py-3 text-gray-700">{{ a.nombreJours ?? '—' }}</td>
             <td class="px-4 py-3">
-              <span *ngIf="a.pieceJustificative" class="inline-flex items-center gap-1 text-green-700 text-xs">
+              <button *ngIf="a.pieceJustificative" type="button" data-testid="absence-justificatif-telecharger"
+                (click)="telechargerJustificatif(a)" title="Télécharger le justificatif"
+                class="inline-flex items-center gap-1 text-green-700 hover:text-green-900 hover:underline text-xs">
                 <lucide-icon name="Paperclip" class="w-3.5 h-3.5"></lucide-icon>
                 {{ a.pieceJustificative.nom }}
-              </span>
+              </button>
               <span *ngIf="!a.pieceJustificative" class="text-gray-400 text-xs">Aucun</span>
             </td>
             <td class="px-4 py-3">

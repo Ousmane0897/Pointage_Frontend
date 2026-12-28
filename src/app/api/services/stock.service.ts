@@ -1445,7 +1445,7 @@ export class StockService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  ficheTechniqueArticle$Response(params: FicheTechniqueArticle$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<string>>> {
+  ficheTechniqueArticle$Response(params: FicheTechniqueArticle$Params, context?: HttpContext): Observable<StrictHttpResponse<Blob>> {
     return ficheTechniqueArticle(this.http, this.rootUrl, params, context);
   }
 
@@ -1455,9 +1455,9 @@ export class StockService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  ficheTechniqueArticle(params: FicheTechniqueArticle$Params, context?: HttpContext): Observable<Array<string>> {
+  ficheTechniqueArticle(params: FicheTechniqueArticle$Params, context?: HttpContext): Observable<Blob> {
     return this.ficheTechniqueArticle$Response(params, context).pipe(
-      map((r: StrictHttpResponse<Array<string>>): Array<string> => r.body)
+      map((r: StrictHttpResponse<Blob>): Blob => r.body)
     );
   }
 
@@ -1470,7 +1470,7 @@ export class StockService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  photoArticle$Response(params: PhotoArticle$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<string>>> {
+  photoArticle$Response(params: PhotoArticle$Params, context?: HttpContext): Observable<StrictHttpResponse<Blob>> {
     return photoArticle(this.http, this.rootUrl, params, context);
   }
 
@@ -1480,9 +1480,9 @@ export class StockService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  photoArticle(params: PhotoArticle$Params, context?: HttpContext): Observable<Array<string>> {
+  photoArticle(params: PhotoArticle$Params, context?: HttpContext): Observable<Blob> {
     return this.photoArticle$Response(params, context).pipe(
-      map((r: StrictHttpResponse<Array<string>>): Array<string> => r.body)
+      map((r: StrictHttpResponse<Blob>): Blob => r.body)
     );
   }
 
