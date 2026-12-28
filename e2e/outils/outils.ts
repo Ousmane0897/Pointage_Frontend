@@ -72,6 +72,7 @@ export const ROUTES = {
   besoinsFormation: '/admin/rh/developpement-rh/formations/besoins',
   sessionsFormation: '/admin/rh/developpement-rh/formations/sessions',
   bulletins: '/admin/rh/paie/historique',
+  fichiersAVerifier: '/admin/parametres/fichiers-a-verifier',
   controlesChimie: '/admin/exploitation-v2/production-chimie/controles',
   maintenanceMateriel: '/admin/exploitation-v2/terrain/materiel/maintenance',
   materiel: '/admin/exploitation-v2/terrain/materiel',

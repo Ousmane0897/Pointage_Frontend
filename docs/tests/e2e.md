@@ -127,6 +127,11 @@ Le dev (backend 8080, front 4200, base `cleanic`) peut tourner en même temps, s
 | `grille-salariale.spec.ts` | RH : revalorisation programmée annulée avec un motif (version en vigueur sans « Annuler ») ; nouvelle version au 1er d'un mois futur (salaire en lecture hors préparation) ; grille reprise non désactivable (409 `GRILLE_UTILISEE`, message affiché) (1f) |
 | `referentiel-client.spec.ts` | Responsable Commercial : client créé avec un code `CLI-` du serveur, retrouvé par la recherche ; raison sociale déjà prise (casse et espaces ignorés) refusée ; prospect désactivé (motif) puis réactivé (1f) |
 | `referentiel-fournisseur.spec.ts` | Responsable Finances : fournisseur créé (`FRS-`), NINEA déjà pris refusé ; fournisseur désactivé (motif), visible avec les inactifs, puis réactivé (1f) |
+| `pieces-jointes-article.spec.ts` | Stock, fiche de l'article matériel (jeu 9107) : photo et fiche technique reprises listées sans action ; pièce libre PDF déposée (201), aperçu PDF, téléchargement avec le jeton, remplacement (l'ancienne « Remplacé » dans l'historique), retrait motivé (« Retiré » dans l'historique) (1i) |
+| `pieces-jointes-employe.spec.ts` | RH, fiche E2E-A02 : document RH repris vu et téléchargé avec le jeton ; « Autres pièces » : pièce libre du jeu listée, image déposée et vue ; fiche sanction : pièce reprise listée, nouvelle pièce déposée (1i) |
+| `fichier-type-refuse.spec.ts` | RH : un texte nommé `.pdf` et annoncé `application/pdf` est refusé par le serveur (415 `TYPE_NON_ADMIS`), message affiché, liste inchangée (1i) |
+| `fichiers-droits.spec.ts` | Directrice (LECTURE) : pièces du dossier visibles, ni dépôt, ni remplacement, ni retrait ; Responsable Commercial : liste et contenu refusés par le serveur (403), pas de menu « Fichiers à vérifier » (1i) |
+| `fichiers-a-verifier.spec.ts` | RH : ne voit que l'attestation (TYPE_DIVERGENT), la regarde, motif trop court refusé, retrait motivé, listée « Retiré » dans les traités ; Stock : conserve la fiche technique reprise (TYPE_NON_ADMIS), absente de l'écran de la RH (1i) |
 
 Chaque écran parcouru est aussi capturé en **360 px de large** (Android d'entrée de gamme, CDC §14) dans `e2e-resultats/captures-360/`.
 
