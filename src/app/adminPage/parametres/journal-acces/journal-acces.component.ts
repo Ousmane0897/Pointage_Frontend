@@ -32,12 +32,21 @@ export const LIBELLES_ACCES: Record<TypeAcces, string> = {
   EXPORT: 'Export',
   RAPPROCHEMENT_COMPTE: 'Rapprochement de compte',
   CONSULTATION_FICHIER: 'Consultation de fichier',
+  DEUXIEME_FACTEUR_ENVOYE: 'Code de connexion envoyé',
+  DEUXIEME_FACTEUR_REUSSI: 'Code de connexion accepté',
+  DEUXIEME_FACTEUR_ECHOUE: 'Code de connexion faux',
+  DEUXIEME_FACTEUR_EXPIRE: 'Code de connexion expiré',
+  DEUXIEME_FACTEUR_LIMITE: "Envois de code limités",
+  DEUXIEME_FACTEUR_INDISPONIBLE: 'Double authentification indisponible (aucun fournisseur SMS)',
+  TELEPHONE_REQUIS: 'Connexion refusée : aucun numéro de sécurité',
+  MODIFICATION_TELEPHONE_SECURITE: 'Modification du numéro de sécurité',
 };
 
 /** Événements signalés en rouge (échecs, refus, soupçon de vol de jeton). */
 const ALERTES: ReadonlySet<TypeAcces> = new Set<TypeAcces>([
   'CONNEXION_ECHOUEE', 'CONNEXION_COMPTE_VERROUILLE', 'CONNEXION_COMPTE_DESACTIVE',
   'VERROUILLAGE', 'RAFRAICHISSEMENT_REFUSE', 'REUTILISATION_JETON', 'ACCES_REFUSE',
+  'DEUXIEME_FACTEUR_ECHOUE', 'DEUXIEME_FACTEUR_LIMITE', 'TELEPHONE_REQUIS',
 ]);
 
 /**

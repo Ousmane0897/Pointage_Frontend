@@ -1463,6 +1463,28 @@
         },
         "type" : "object"
       },
+      "ChangementDirection" : {
+        "properties" : {
+          "motif" : {
+            "type" : "string"
+          },
+          "telephone" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ChangementTitulaire" : {
+        "properties" : {
+          "motDePasse" : {
+            "type" : "string"
+          },
+          "telephone" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "Chantier" : {
         "properties" : {
           "client" : {
@@ -1898,6 +1920,9 @@
             "format" : "date",
             "type" : "string"
           },
+          "doubleAuthentification" : {
+            "type" : "boolean"
+          },
           "email" : {
             "type" : "string"
           },
@@ -1947,6 +1972,12 @@
             },
             "type" : "array"
           },
+          "telephoneSecurite" : {
+            "type" : "string"
+          },
+          "telephoneSecuriteRenseigne" : {
+            "type" : "boolean"
+          },
           "type" : {
             "enum" : [ "INTERNE", "AGENT", "EXTERNE", "TECHNIQUE" ],
             "type" : "string"
@@ -1994,6 +2025,23 @@
           "type" : {
             "enum" : [ "INTERNE", "AGENT", "EXTERNE", "TECHNIQUE" ],
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CompteSansNumero" : {
+        "properties" : {
+          "compteId" : {
+            "type" : "string"
+          },
+          "nomComplet" : {
+            "type" : "string"
+          },
+          "profils" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"
@@ -3266,6 +3314,17 @@
         },
         "type" : "object"
       },
+      "DeuxiemeFacteurRequest" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "defi" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "DiffEtapes" : {
         "properties" : {
           "added" : {
@@ -3933,7 +3992,7 @@
             "type" : "string"
           },
           "type" : {
-            "enum" : [ "CONNEXION_REUSSIE", "CONNEXION_ECHOUEE", "CONNEXION_COMPTE_VERROUILLE", "CONNEXION_COMPTE_DESACTIVE", "VERROUILLAGE", "RAFRAICHISSEMENT_REFUSE", "REUTILISATION_JETON", "DECONNEXION", "ACCES_REFUSE", "CREATION_COMPTE", "MODIFICATION_DROITS", "DESACTIVATION_COMPTE", "REACTIVATION_COMPTE", "DESACTIVATION_PROGRAMMEE", "REINITIALISATION_MOT_DE_PASSE", "MODIFICATION_PROFIL", "CREATION_PROFIL", "EXPORT", "RAPPROCHEMENT_COMPTE", "CONSULTATION_FICHIER" ],
+            "enum" : [ "CONNEXION_REUSSIE", "CONNEXION_ECHOUEE", "CONNEXION_COMPTE_VERROUILLE", "CONNEXION_COMPTE_DESACTIVE", "VERROUILLAGE", "RAFRAICHISSEMENT_REFUSE", "REUTILISATION_JETON", "DECONNEXION", "ACCES_REFUSE", "CREATION_COMPTE", "MODIFICATION_DROITS", "DESACTIVATION_COMPTE", "REACTIVATION_COMPTE", "DESACTIVATION_PROGRAMMEE", "REINITIALISATION_MOT_DE_PASSE", "MODIFICATION_PROFIL", "CREATION_PROFIL", "EXPORT", "RAPPROCHEMENT_COMPTE", "CONSULTATION_FICHIER", "DEUXIEME_FACTEUR_ENVOYE", "DEUXIEME_FACTEUR_REUSSI", "DEUXIEME_FACTEUR_ECHOUE", "DEUXIEME_FACTEUR_EXPIRE", "DEUXIEME_FACTEUR_LIMITE", "DEUXIEME_FACTEUR_INDISPONIBLE", "TELEPHONE_REQUIS", "MODIFICATION_TELEPHONE_SECURITE" ],
             "type" : "string"
           },
           "userAgent" : {
@@ -3995,6 +4054,50 @@
           "vitesseAgitation" : {
             "format" : "double",
             "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "EtatSecuriteDto" : {
+        "properties" : {
+          "comptesDirectionAvecNumero" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "comptesExigeant" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "comptesSansNumero" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "conditionsBranchementReunies" : {
+            "type" : "boolean"
+          },
+          "doubleAuthentificationDemandee" : {
+            "type" : "boolean"
+          },
+          "doubleAuthentificationEffective" : {
+            "type" : "boolean"
+          },
+          "fournisseurDisponible" : {
+            "type" : "boolean"
+          },
+          "fournisseurSms" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "raison" : {
+            "type" : "string"
+          },
+          "sansNumero" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CompteSansNumero"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"
@@ -7178,6 +7281,43 @@
         },
         "type" : "object"
       },
+      "NotificationDto" : {
+        "properties" : {
+          "creeLe" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "lien" : {
+            "type" : "string"
+          },
+          "lue" : {
+            "type" : "boolean"
+          },
+          "lueLe" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "objetId" : {
+            "type" : "string"
+          },
+          "objetType" : {
+            "type" : "string"
+          },
+          "titre" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "Objet" : {
         "properties" : {
           "code" : {
@@ -8061,6 +8201,21 @@
           "content" : {
             "items" : {
               "$ref" : "#/components/schemas/MouvementStockDto"
+            },
+            "type" : "array"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PageResponseNotificationDto" : {
+        "properties" : {
+          "content" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationDto"
             },
             "type" : "array"
           },
@@ -10241,6 +10396,14 @@
         },
         "type" : "object"
       },
+      "RenvoiDeuxiemeFacteurRequest" : {
+        "properties" : {
+          "defi" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "RepartitionCategorie" : {
         "properties" : {
           "categorie" : {
@@ -10859,6 +11022,24 @@
         },
         "type" : "object"
       },
+      "SmsDeveloppementDto" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "le" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "SoldeCongeDto" : {
         "properties" : {
           "acquis" : {
@@ -11223,6 +11404,20 @@
         },
         "type" : "object"
       },
+      "TelephoneSecuriteDto" : {
+        "properties" : {
+          "doubleAuthentificationExigee" : {
+            "type" : "boolean"
+          },
+          "telephoneMasque" : {
+            "type" : "string"
+          },
+          "verificationParSms" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "TendanceParametre" : {
         "properties" : {
           "parametre" : {
@@ -11438,6 +11633,17 @@
           },
           "statut" : {
             "enum" : [ "VALIDE", "REFUSE" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Verification" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "defi" : {
             "type" : "string"
           }
         },
@@ -15274,6 +15480,61 @@
         "tags" : [ "tableau-bord-rh-controller" ]
       }
     },
+    "/api/developpement/sms" : {
+      "get" : {
+        "operationId" : "listerSmsDeveloppement",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "numero",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SmsDeveloppementDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "developpement" ]
+      }
+    },
     "/api/exploitation/evenements" : {
       "get" : {
         "operationId" : "lister_1",
@@ -18960,6 +19221,114 @@
         "tags" : [ "login-controller" ]
       }
     },
+    "/api/login/deuxieme-facteur" : {
+      "post" : {
+        "operationId" : "verifierDeuxiemeFacteur",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeuxiemeFacteurRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "login-controller" ]
+      }
+    },
+    "/api/login/deuxieme-facteur/renvoyer" : {
+      "post" : {
+        "operationId" : "renvoyerDeuxiemeFacteur",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RenvoiDeuxiemeFacteurRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "login-controller" ]
+      }
+    },
     "/api/login/rafraichir" : {
       "post" : {
         "operationId" : "rafraichir",
@@ -19021,6 +19390,375 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/MoiDroitsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "moi" ]
+      }
+    },
+    "/api/moi/notifications" : {
+      "get" : {
+        "operationId" : "listerMesNotifications",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "nonLues",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseNotificationDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "moi" ]
+      }
+    },
+    "/api/moi/notifications/non-lues/nombre" : {
+      "get" : {
+        "operationId" : "compterMesNotificationsNonLues",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "format" : "int64",
+                    "type" : "integer"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "moi" ]
+      }
+    },
+    "/api/moi/notifications/tout-lu" : {
+      "post" : {
+        "operationId" : "marquerToutesNotificationsLues",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "format" : "int64",
+                    "type" : "integer"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "moi" ]
+      }
+    },
+    "/api/moi/notifications/{id}/lue" : {
+      "post" : {
+        "operationId" : "marquerNotificationLue",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NotificationDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "moi" ]
+      }
+    },
+    "/api/moi/telephone-securite" : {
+      "get" : {
+        "operationId" : "lireMonTelephoneSecurite",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TelephoneSecuriteDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "moi" ]
+      },
+      "post" : {
+        "operationId" : "changerMonTelephoneSecurite",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangementTitulaire"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "moi" ]
+      }
+    },
+    "/api/moi/telephone-securite/verifier" : {
+      "post" : {
+        "operationId" : "verifierMonTelephoneSecurite",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Verification"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TelephoneSecuriteDto"
                 }
               }
             },
@@ -21484,6 +22222,68 @@
         "tags" : [ "comptes" ]
       }
     },
+    "/api/parametres/comptes/{id}/telephone-securite" : {
+      "post" : {
+        "operationId" : "changerTelephoneSecuriteCompte",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangementDirection"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompteDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "comptes" ]
+      }
+    },
     "/api/parametres/journal-acces" : {
       "get" : {
         "operationId" : "rechercher",
@@ -21499,7 +22299,7 @@
           "name" : "type",
           "required" : false,
           "schema" : {
-            "enum" : [ "CONNEXION_REUSSIE", "CONNEXION_ECHOUEE", "CONNEXION_COMPTE_VERROUILLE", "CONNEXION_COMPTE_DESACTIVE", "VERROUILLAGE", "RAFRAICHISSEMENT_REFUSE", "REUTILISATION_JETON", "DECONNEXION", "ACCES_REFUSE", "CREATION_COMPTE", "MODIFICATION_DROITS", "DESACTIVATION_COMPTE", "REACTIVATION_COMPTE", "DESACTIVATION_PROGRAMMEE", "REINITIALISATION_MOT_DE_PASSE", "MODIFICATION_PROFIL", "CREATION_PROFIL", "EXPORT", "RAPPROCHEMENT_COMPTE", "CONSULTATION_FICHIER" ],
+            "enum" : [ "CONNEXION_REUSSIE", "CONNEXION_ECHOUEE", "CONNEXION_COMPTE_VERROUILLE", "CONNEXION_COMPTE_DESACTIVE", "VERROUILLAGE", "RAFRAICHISSEMENT_REFUSE", "REUTILISATION_JETON", "DECONNEXION", "ACCES_REFUSE", "CREATION_COMPTE", "MODIFICATION_DROITS", "DESACTIVATION_COMPTE", "REACTIVATION_COMPTE", "DESACTIVATION_PROGRAMMEE", "REINITIALISATION_MOT_DE_PASSE", "MODIFICATION_PROFIL", "CREATION_PROFIL", "EXPORT", "RAPPROCHEMENT_COMPTE", "CONSULTATION_FICHIER", "DEUXIEME_FACTEUR_ENVOYE", "DEUXIEME_FACTEUR_REUSSI", "DEUXIEME_FACTEUR_ECHOUE", "DEUXIEME_FACTEUR_EXPIRE", "DEUXIEME_FACTEUR_LIMITE", "DEUXIEME_FACTEUR_INDISPONIBLE", "TELEPHONE_REQUIS", "MODIFICATION_TELEPHONE_SECURITE" ],
             "type" : "string"
           }
         }, {
@@ -22105,6 +22905,50 @@
           }
         },
         "tags" : [ "rapprochements" ]
+      }
+    },
+    "/api/parametres/securite/etat" : {
+      "get" : {
+        "operationId" : "lireEtatSecurite",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtatSecuriteDto"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          }
+        },
+        "tags" : [ "parametres-securite" ]
       }
     },
     "/api/parametres/valeurs" : {

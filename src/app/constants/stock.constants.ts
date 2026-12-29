@@ -430,8 +430,6 @@ export const COULEURS_SENS_ECART_DOTATION: Record<SensEcartDotation, { bg: strin
 
 /** Broadcast : un bon est soumis / une décision est rendue. */
 export const TOPIC_STOCK_VALIDATIONS = '/topic/stock-validations';
-/** Notification ciblée vers le validateur (Responsable Achats) ou superviseur. */
-export const QUEUE_NOTIFICATIONS_STOCK = '/user/queue/notifications-stock';
 
 // ─── Paramètres du contrôle des mouvements ──────────────────────────────────
 

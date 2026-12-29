@@ -34,6 +34,9 @@ export const routes: Routes = [
             { path: 'parametres/journal-acces', loadComponent: () => import('./adminPage/parametres/journal-acces/journal-acces.component').then(m => m.JournalAccesComponent) },
             { path: 'parametres/seuils-et-listes', loadComponent: () => import('./adminPage/parametres/seuils-et-listes/seuils-et-listes.component').then(m => m.SeuilsEtListesComponent) },
             { path: 'parametres/fichiers-a-verifier', loadComponent: () => import('./adminPage/parametres/fichiers-a-verifier/fichiers-a-verifier.component').then(m => m.FichiersAVerifierComponent) },
+            // Lot 1 / 1k : état de la sécurité et SMS de développement ; numéro du titulaire (tout compte connecté)
+            { path: 'parametres/securite', loadComponent: () => import('./adminPage/parametres/securite/securite.component').then(m => m.SecuriteComponent) },
+            { path: 'mon-numero-securite', loadComponent: () => import('./adminPage/mon-compte/mon-telephone-securite.component').then(m => m.MonTelephoneSecuriteComponent) },
 
             // ─── Commercial et Finances (lot 1 / 1f) : clients, contrats, fournisseurs ─────────
             { path: 'commercial/clients', data: { nature: 'client' }, loadComponent: () => import('./adminPage/tiers/liste-tiers/liste-tiers.component').then(m => m.ListeTiersComponent) },

@@ -4,6 +4,7 @@
 
 export { CommercialService } from './services/commercial.service';
 export { DeveloppementRhService } from './services/developpement-rh.service';
+export { DeveloppementService } from './services/developpement.service';
 export { FichiersService } from './services/fichiers.service';
 export { FinancesService } from './services/finances.service';
 export { GestionPersonnelService } from './services/gestion-personnel.service';
@@ -14,6 +15,7 @@ export { PaieService } from './services/paie.service';
 export { ComptesService } from './services/comptes.service';
 export { JournalAccesService } from './services/journal-acces.service';
 export { ProfilsService } from './services/profils.service';
+export { ParametresSecuriteService } from './services/parametres-securite.service';
 export { ProductionChimieService } from './services/production-chimie.service';
 export { ReferentielsService } from './services/referentiels.service';
 export { StockService } from './services/stock.service';

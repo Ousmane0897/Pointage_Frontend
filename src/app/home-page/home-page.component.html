@@ -105,6 +105,14 @@
         Connexion
       </h2>
 
+      <app-etape-code
+        *ngIf="etapeCode"
+        [etape]="etapeCode"
+        (connecte)="connecte($event)"
+        (abandon)="abandonCode($event)"
+      ></app-etape-code>
+
+      <ng-container *ngIf="!etapeCode">
       <form
         [formGroup]="contactForm"
         (ngSubmit)="login()"
@@ -188,6 +196,7 @@
       >
         Mot de passe oublié ?
       </a>
+      </ng-container>
     </div>
   </div>
 </div>

@@ -8,6 +8,7 @@ export interface CompteDto {
   dateExpiration?: string;
   derniereConnexion?: string;
   desactivationProgrammeeLe?: string;
+  doubleAuthentification?: boolean;
   email?: string;
   employeId?: string;
   id?: string;
@@ -21,6 +22,8 @@ export interface CompteDto {
   profilIds?: Array<string>;
   profils?: Array<string>;
   siteIds?: Array<string>;
+  telephoneSecurite?: string;
+  telephoneSecuriteRenseigne?: boolean;
   type?: 'INTERNE' | 'AGENT' | 'EXTERNE' | 'TECHNIQUE';
   verrouilleJusqua?: string;
   version?: number;

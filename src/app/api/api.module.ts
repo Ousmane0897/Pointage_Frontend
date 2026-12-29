@@ -8,6 +8,7 @@ import { ApiConfiguration, ApiConfigurationParams } from './api-configuration';
 
 import { CommercialService } from './services/commercial.service';
 import { DeveloppementRhService } from './services/developpement-rh.service';
+import { DeveloppementService } from './services/developpement.service';
 import { FichiersService } from './services/fichiers.service';
 import { FinancesService } from './services/finances.service';
 import { GestionPersonnelService } from './services/gestion-personnel.service';
@@ -18,6 +19,7 @@ import { PaieService } from './services/paie.service';
 import { ComptesService } from './services/comptes.service';
 import { JournalAccesService } from './services/journal-acces.service';
 import { ProfilsService } from './services/profils.service';
+import { ParametresSecuriteService } from './services/parametres-securite.service';
 import { ProductionChimieService } from './services/production-chimie.service';
 import { ReferentielsService } from './services/referentiels.service';
 import { StockService } from './services/stock.service';
@@ -33,6 +35,7 @@ import { TerrainService } from './services/terrain.service';
   providers: [
     CommercialService,
     DeveloppementRhService,
+    DeveloppementService,
     FichiersService,
     FinancesService,
     GestionPersonnelService,
@@ -43,6 +46,7 @@ import { TerrainService } from './services/terrain.service';
     ComptesService,
     JournalAccesService,
     ProfilsService,
+    ParametresSecuriteService,
     ProductionChimieService,
     ReferentielsService,
     StockService,

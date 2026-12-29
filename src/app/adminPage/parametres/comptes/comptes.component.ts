@@ -78,6 +78,11 @@ export class ComptesComponent implements OnInit {
 
   desactivation: { compte: CompteDto; motif: string } | null = null;
   reinitialisation: { compte: CompteDto; motDePasse: string } | null = null;
+  /** Numéro du second facteur d'un autre compte (lot 1 / 1k) : DIRECTION seule, motif obligatoire. */
+  telephone: { compte: CompteDto; numero: string; motif: string } | null = null;
+
+  /** Seul un compte DIRECTION change le numéro d'un autre compte (le serveur le vérifie : 403 RESERVE_DIRECTION). */
+  readonly estDirection = (this.droits.compte?.profils ?? []).includes('DIRECTION');
 
   envoi = false;
 
@@ -291,6 +296,47 @@ export class ComptesComponent implements OnInit {
       error: (e: HttpErrorResponse) => {
         this.envoi = false;
         this.erreur = messageErreurServeur(e, 'Réinitialisation impossible.');
+      },
+    });
+  }
+
+  /** Bouton « Numéro » : DIRECTION, jamais pour soi (le titulaire passe par « Mon numéro de sécurité »). */
+  peutChangerTelephone(c: CompteDto): boolean {
+    return this.estDirection && !!c.email && c.email.trim().toLowerCase() !== this.droits.email();
+  }
+
+  /** Colonne « Second facteur » : exigé ou non, numéro masqué si on a le droit de le voir. */
+  secondFacteur(c: CompteDto): string {
+    const numero = c.telephoneSecurite || (c.telephoneSecuriteRenseigne ? 'numéro renseigné' : 'aucun numéro');
+    return (c.doubleAuthentification ? 'Exigé · ' : '') + numero;
+  }
+
+  ouvrirTelephone(c: CompteDto): void {
+    this.erreur = null;
+    this.telephone = { compte: c, numero: '', motif: '' };
+  }
+
+  telephoneValide(): boolean {
+    const t = this.telephone;
+    return !!t && t.numero.trim().length >= 9 && t.motif.trim().length >= this.MOTIF_MIN;
+  }
+
+  enregistrerTelephone(): void {
+    const t = this.telephone;
+    if (!t?.compte.id || !this.telephoneValide() || this.envoi) return;
+    this.envoi = true;
+    this.comptesApi.changerTelephoneSecuriteCompte({
+      id: t.compte.id, body: { telephone: t.numero.trim(), motif: t.motif.trim() },
+    }).subscribe({
+      next: () => {
+        this.envoi = false;
+        this.telephone = null;
+        this.toastr.success('Numéro du second facteur enregistré.', 'Comptes');
+        this.charger();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.envoi = false;
+        this.erreur = messageErreurServeur(e, 'Enregistrement du numéro impossible.');
       },
     });
   }

@@ -1,8 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Subject, Subscription, takeUntil } from 'rxjs';
-import { WebsocketService } from '../../services/websocket.service';
+import { Subject, takeUntil } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
-import { PlanificationService } from '../../services/planification.service';
+import { AnnulationRequestMessage, PlanificationService } from '../../services/planification.service';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -13,16 +12,12 @@ import { CommonModule } from '@angular/common';
 })
 export class SuperAdminComponent implements OnInit, OnDestroy {
 
-  private subs: Subscription[] = [];
-  public pendingRequests: any[] = [];
-  public currentRequest: any | null = null;
+  public pendingRequests: AnnulationRequestMessage[] = [];
+  public currentRequest: AnnulationRequestMessage | null = null;
   public showValidationModal = false;
   private destroy$ = new Subject<void>(); // 🔔 Subject pour gérer les désabonnements
-  // 🔔 Ajout de l'audio
-  private audio = new Audio('assets/notification.wav');
 
   constructor(
-    private ws: WebsocketService,
     private toastr: ToastrService,
     private planifService: PlanificationService
   ) { }
@@ -33,26 +28,11 @@ export class SuperAdminComponent implements OnInit, OnDestroy {
       this.pendingRequests = requests;
     });
 
-    // 2️⃣ Écouter les notifications en temps réel via WebSocket
-    this.subs.push(
-      this.ws.onAnnulationRequests().pipe(takeUntil(this.destroy$)).subscribe(req => {
-        console.log('Nouvelle demande d\'annulation', req);
-        this.pendingRequests.unshift(req); // ajouter en tête
-        this.toastr.info(`${req.prenomNom} — ${req.motif}`, 'Nouvelle demande d\'annulation');
-        this.playNotificationSound();
-        //this.openValidationModal(req); // optionnel
-      })
-    );
+    // Le flux temps réel `/topic/annulationRequests` n'a jamais été publié par le serveur : retiré
+    // en 1k avec les autres abonnements morts. Les demandes se relisent au chargement.
   }
 
-
-  // 🔔 Méthode pour jouer le son
-  private playNotificationSound() {
-    this.audio.currentTime = 0;
-    this.audio.play().catch(err => console.error('Erreur lecture audio:', err));
-  }
-
-  openValidationModal(req: any) {
+  openValidationModal(req: AnnulationRequestMessage) {
     this.currentRequest = req;
     this.showValidationModal = true;
   }
@@ -91,6 +71,7 @@ export class SuperAdminComponent implements OnInit, OnDestroy {
 
 
   ngOnDestroy(): void {
-    this.subs.forEach(s => s.unsubscribe());
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

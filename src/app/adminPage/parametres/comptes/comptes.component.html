@@ -43,6 +43,7 @@
           <th class="px-4 py-3">Profils</th>
           <th class="px-4 py-3">Périmètre</th>
           <th class="px-4 py-3">État</th>
+          <th class="px-4 py-3">Second facteur</th>
           <th class="px-4 py-3">Dernière connexion</th>
           <th *ngIf="peutSaisir" class="px-4 py-3 text-right">Actions</th>
         </tr>
@@ -79,12 +80,15 @@
               sortie le {{ c.desactivationProgrammeeLe | date: 'dd/MM/yyyy' }}
             </span>
           </td>
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap" data-testid="compte-second-facteur">{{ secondFacteur(c) }}</td>
           <td class="px-4 py-3 text-slate-600">{{ c.derniereConnexion ? (c.derniereConnexion | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
           <td *ngIf="peutSaisir" class="px-4 py-3 text-right whitespace-nowrap">
             <button type="button" (click)="ouvrirEdition(c)" data-testid="compte-modifier"
               class="rounded-lg px-2 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-50">Droits</button>
             <button type="button" (click)="ouvrirReinitialisation(c)" data-testid="compte-mot-de-passe"
               class="rounded-lg px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100">Mot de passe</button>
+            <button *ngIf="peutChangerTelephone(c)" type="button" (click)="ouvrirTelephone(c)" data-testid="compte-telephone"
+              class="rounded-lg px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100">Numéro</button>
             <button *ngIf="c.actif" type="button" (click)="ouvrirDesactivation(c)" data-testid="compte-desactiver"
               class="rounded-lg px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50">Désactiver</button>
             <button *ngIf="!c.actif" type="button" (click)="reactiver(c)" data-testid="compte-reactiver"
@@ -240,6 +244,24 @@
       <div class="flex justify-end gap-2">
         <button type="button" (click)="reinitialisation = null; erreur = null" class="rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Annuler</button>
         <button type="button" (click)="reinitialiser()" [disabled]="reinitialisation.motDePasse.length < MOT_DE_PASSE_MIN || envoi"
+          class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Numéro du second facteur (lot 1 / 1k) : DIRECTION seule, motif tracé au journal des accès -->
+  <div *ngIf="telephone" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl space-y-4" data-testid="telephone-compte">
+      <h2 class="text-lg font-semibold text-slate-900">Numéro du second facteur de {{ nomComplet(telephone.compte) }}</h2>
+      <input type="tel" [(ngModel)]="telephone.numero" placeholder="+221 77 123 45 67" data-testid="telephone-numero"
+        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+      <textarea [(ngModel)]="telephone.motif" rows="2" placeholder="Motif (au moins {{ MOTIF_MIN }} caractères)"
+        data-testid="telephone-motif" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+      <p class="text-xs text-slate-500">Les codes de connexion partiront à ce numéro. Le changement est tracé au journal des accès.</p>
+      <div *ngIf="erreur" class="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" data-testid="telephone-erreur">{{ erreur }}</div>
+      <div class="flex justify-end gap-2">
+        <button type="button" (click)="telephone = null; erreur = null" class="rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Annuler</button>
+        <button type="button" (click)="enregistrerTelephone()" [disabled]="!telephoneValide() || envoi" data-testid="telephone-valider"
           class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Enregistrer</button>
       </div>
     </div>

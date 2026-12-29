@@ -5,16 +5,9 @@ import { Subject, Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LoginService } from './login.service';
 import { AlerteTerrain } from '../models/terrain-alerte.model';
-import { PointageTerrain } from '../models/terrain-pointage.model';
-import {
-  TOPIC_ALERTES_TERRAIN,
-  TOPIC_POINTAGES_TERRAIN,
-  QUEUE_NOTIFICATIONS_TERRAIN,
-} from '../constants/terrain.constants';
-import {
-  TOPIC_STOCK_VALIDATIONS,
-  QUEUE_NOTIFICATIONS_STOCK,
-} from '../constants/stock.constants';
+import { TOPIC_ALERTES_TERRAIN } from '../constants/terrain.constants';
+import { TOPIC_STOCK_VALIDATIONS } from '../constants/stock.constants';
+import { NotificationDto } from '../api/models/notification-dto';
 import { NotificationValidationStock } from '../models/stock-v2-workflow.model';
 import {
   TOPIC_CONGES_VALIDATIONS,
@@ -23,50 +16,24 @@ import {
 import { NotificationValidationConge } from '../models/conge.model';
 
 /**
- * Charge utile pour les notifications ciblées du module Exploitation Terrain
- * (envoyées via `/user/queue/notifications-terrain` à un superviseur précis).
+ * File personnelle des notifications persistées (lot 1 / 1k, D14) : le serveur y pousse chaque
+ * notification au compte destinataire (principal STOMP = identifiant du compte). Remplace les
+ * anciennes files `/user/queue/notifications-terrain` et `/user/queue/notifications-stock`.
  */
-export interface NotificationTerrain {
-  type: 'ALERTE_OUVERTE' | 'ALERTE_ESCALADEE' | 'ALERTE_TRAITEE' | 'INFO';
-  titre: string;
-  message: string;
-  alerteId?: string;
-  niveau?: string;
-  dateEmission: string;
-}
-
-/**
- * Demande d'annulation de planification (`/topic/annulationRequests`, ancien module).
- * Format non contractualisé : champs connus facultatifs, le reste conservé tel quel.
- */
-export interface MessageDemandeAnnulation {
-  id?: string;
-  planificationId?: string;
-  prenomNom?: string;
-  motif?: string;
-  requestedBy?: string;
-  dateRequest?: string;
-  [champ: string]: unknown;
-}
-
-/** Décision ou réponse d'annulation (`/topic/annulationDecisions`, `/user/queue/annulationResponses`). */
-export type MessageAnnulation = Record<string, unknown>;
+export const QUEUE_NOTIFICATIONS = '/user/queue/notifications';
 
 @Injectable({ providedIn: 'root' })
 export class WebsocketService {
   private client: Client;
-  private annulationRequests$ = new Subject<MessageDemandeAnnulation>();
-  private annulationDecisions$ = new Subject<MessageAnnulation>();
-  private annulationResponses$ = new Subject<MessageAnnulation>();
+
+  // ─── Notifications persistées (lot 1 / 1k) ─────────────────────────────
+  private notifications$ = new Subject<NotificationDto>();
 
   // ─── Module Exploitation Terrain (5.2) ─────────────────────────────────
   private alertesTerrain$ = new Subject<AlerteTerrain>();
-  private pointagesTerrain$ = new Subject<PointageTerrain>();
-  private notificationsTerrain$ = new Subject<NotificationTerrain>();
 
   // ─── Module Stock v2 (7.4 Contrôle des mouvements) ─────────────────────
   private stockValidations$ = new Subject<NotificationValidationStock>();
-  private notificationsStock$ = new Subject<NotificationValidationStock>();
 
   // ─── Module RH (6.2 — validation des congés) ───────────────────────────
   private congesValidations$ = new Subject<NotificationValidationConge>();
@@ -103,17 +70,13 @@ export class WebsocketService {
     this.client.onConnect = (frame) => {
       console.log('STOMP connecté', frame);
 
-      // Souscriptions aux topics
-      this.client.subscribe('/topic/annulationRequests', (msg: IMessage) => {
-        this.annulationRequests$.next(JSON.parse(msg.body) as MessageDemandeAnnulation);
-      });
-
-      this.client.subscribe('/topic/annulationDecisions', (msg: IMessage) => {
-        this.annulationDecisions$.next(JSON.parse(msg.body) as MessageAnnulation);
-      });
-
-      this.client.subscribe('/user/queue/annulationResponses', (msg: IMessage) => {
-        this.annulationResponses$.next(JSON.parse(msg.body) as MessageAnnulation);
+      // ─── Notifications persistées (lot 1 / 1k) ───────────────────────
+      this.client.subscribe(QUEUE_NOTIFICATIONS, (msg: IMessage) => {
+        try {
+          this.notifications$.next(JSON.parse(msg.body) as NotificationDto);
+        } catch (e) {
+          console.error('Payload notification invalide', e);
+        }
       });
 
       // ─── Module Exploitation Terrain (5.2) ─────────────────────────────
@@ -125,36 +88,12 @@ export class WebsocketService {
         }
       });
 
-      this.client.subscribe(TOPIC_POINTAGES_TERRAIN, (msg: IMessage) => {
-        try {
-          this.pointagesTerrain$.next(JSON.parse(msg.body) as PointageTerrain);
-        } catch (e) {
-          console.error('Payload pointage terrain invalide', e);
-        }
-      });
-
-      this.client.subscribe(QUEUE_NOTIFICATIONS_TERRAIN, (msg: IMessage) => {
-        try {
-          this.notificationsTerrain$.next(JSON.parse(msg.body) as NotificationTerrain);
-        } catch (e) {
-          console.error('Payload notification terrain invalide', e);
-        }
-      });
-
       // ─── Module Stock v2 (7.4 Contrôle des mouvements) ─────────────────
       this.client.subscribe(TOPIC_STOCK_VALIDATIONS, (msg: IMessage) => {
         try {
           this.stockValidations$.next(JSON.parse(msg.body) as NotificationValidationStock);
         } catch (e) {
           console.error('Payload validation stock invalide', e);
-        }
-      });
-
-      this.client.subscribe(QUEUE_NOTIFICATIONS_STOCK, (msg: IMessage) => {
-        try {
-          this.notificationsStock$.next(JSON.parse(msg.body) as NotificationValidationStock);
-        } catch (e) {
-          console.error('Payload notification stock invalide', e);
         }
       });
 
@@ -185,17 +124,9 @@ export class WebsocketService {
     this.client.activate();
   }
 
-  // Observables exposés pour les composants
-  onAnnulationRequests(): Observable<MessageDemandeAnnulation> {
-    return this.annulationRequests$.asObservable();
-  }
-
-  onAnnulationDecisions(): Observable<MessageAnnulation> {
-    return this.annulationDecisions$.asObservable();
-  }
-
-  onAnnulationResponses(): Observable<MessageAnnulation> {
-    return this.annulationResponses$.asObservable();
+  /** Notifications persistées du compte connecté (cloche de l'en-tête, lot 1 / 1k). */
+  onNotifications(): Observable<NotificationDto> {
+    return this.notifications$.asObservable();
   }
 
   // ─── Module Exploitation Terrain (5.2) ───────────────────────────────────
@@ -205,26 +136,11 @@ export class WebsocketService {
     return this.alertesTerrain$.asObservable();
   }
 
-  /** Flux temps réel des pointages terrain (optionnel — broadcast). */
-  onPointagesTerrain(): Observable<PointageTerrain> {
-    return this.pointagesTerrain$.asObservable();
-  }
-
-  /** Notifications ciblées (queue utilisateur) — escalade vers le destinataire. */
-  onNotificationsTerrain(): Observable<NotificationTerrain> {
-    return this.notificationsTerrain$.asObservable();
-  }
-
   // ─── Module Stock v2 (7.4 Contrôle des mouvements) ───────────────────────
 
   /** Flux temps réel des validations de bons (broadcast — soumission/décision). */
   onStockValidations(): Observable<NotificationValidationStock> {
     return this.stockValidations$.asObservable();
-  }
-
-  /** Notifications ciblées (queue utilisateur) — validateur / superviseur stock. */
-  onNotificationsStock(): Observable<NotificationValidationStock> {
-    return this.notificationsStock$.asObservable();
   }
 
   // ─── Module RH (6.2 — validation des congés) ─────────────────────────────

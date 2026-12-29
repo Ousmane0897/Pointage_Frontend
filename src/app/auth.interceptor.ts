@@ -13,8 +13,11 @@ import { ToastrService } from 'ngx-toastr';
 
 import { LoginService } from './services/login.service';
 
-/** Routes de session : jamais de jeton, toujours le cookie, jamais de rafraîchissement en boucle. */
-const ROUTE_SESSION = /\/api\/login(\/rafraichir|\/deconnexion)?(\?|$)/;
+/**
+ * Routes de session : jamais de jeton, toujours le cookie, jamais de rafraîchissement en boucle.
+ * Le second facteur (1k) en fait partie : un code faux (401) n'est pas une session expirée.
+ */
+const ROUTE_SESSION = /\/api\/login(\/rafraichir|\/deconnexion|\/deuxieme-facteur(\/renvoyer)?)?(\?|$)/;
 /** Le pointage public de l'agent (POST /api/pointages, code PIN) part sans jeton. */
 const POINTAGE_PUBLIC = /\/api\/pointages(\?|$)/;
 

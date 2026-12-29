@@ -9,6 +9,8 @@ import { DroitsService } from './droits.service';
 import { MoiService } from '../api/services/moi.service';
 import { MoiDroitsDto } from '../api/models/moi-droits-dto';
 import { environment } from '../../environments/environment';
+import { ApiConfiguration } from '../api/api-configuration';
+import { estEtapeDeuxiemeFacteur } from './login.service';
 
 /**
  * Session du lot 1 / 1g : jeton d'accès en mémoire, rafraîchissement par cookie HttpOnly,
@@ -49,6 +51,8 @@ describe('LoginService', () => {
         LoginService,
         { provide: Router, useValue: routerSpy },
         { provide: MoiService, useValue: moi },
+        // Client généré (connexion et second facteur, 1k) : même racine que app.config.
+        { provide: ApiConfiguration, useValue: Object.assign(new ApiConfiguration(), { rootUrl: environment.apiUrl.replace(/\/api\/?$/, '') }) },
       ]
     });
 
@@ -67,13 +71,12 @@ describe('LoginService', () => {
   // 🔹 CONNEXION
   // ===============================
 
-  it('appelle POST /login avec le cookie, garde le jeton en mémoire puis charge les droits', () => {
+  it('appelle POST /login (client généré ; le cookie est ajouté par l’intercepteur), garde le jeton en mémoire puis charge les droits', () => {
     let reponse: unknown;
     service.login('test@mail.com', '1234').subscribe(r => (reponse = r));
 
     const req = httpMock.expectOne(`${baseUrl}/login`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.withCredentials).toBe(true);
     expect(req.request.body).toEqual({ email: 'test@mail.com', password: '1234' });
     req.flush({ token: 'jeton-1' });
 
@@ -109,6 +112,58 @@ describe('LoginService', () => {
     expect(erreur).toBeTruthy();
     expect(service.isLoggedIn()).toBe(false);
     expect(moi.droits).not.toHaveBeenCalled();
+  });
+
+  // ===============================
+  // 🔹 SECOND FACTEUR (lot 1 / 1k)
+  // ===============================
+
+  const ETAPE = { deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300 };
+
+  it('202 : rend l’étape du second facteur sans ouvrir de session ni lire les droits', () => {
+    let reponse: unknown;
+    service.login('test@mail.com', '1234').subscribe(r => (reponse = r));
+    httpMock.expectOne(`${baseUrl}/login`).flush(ETAPE, { status: 202, statusText: 'Accepted' });
+
+    expect(estEtapeDeuxiemeFacteur(reponse as never)).toBe(true);
+    expect(reponse).toEqual(ETAPE);
+    expect(service.isLoggedIn()).toBe(false);
+    expect(moi.droits).not.toHaveBeenCalled();
+  });
+
+  it('verifierCode() envoie le défi et le code, puis ouvre la session et lit les droits', () => {
+    service.verifierCode('defi-1', '123456').subscribe();
+
+    const req = httpMock.expectOne(`${baseUrl}/login/deuxieme-facteur`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ defi: 'defi-1', code: '123456' });
+    req.flush({ token: 'jeton-2fa' });
+
+    expect(service.getToken()).toBe('jeton-2fa');
+    expect(moi.droits).toHaveBeenCalledTimes(1);
+  });
+
+  it('verifierCode() refusé : aucune session ouverte', () => {
+    let erreur: unknown;
+    service.verifierCode('defi-1', '000000').subscribe({ error: e => (erreur = e) });
+    httpMock.expectOne(`${baseUrl}/login/deuxieme-facteur`)
+      .flush({ error: 'CODE_INVALIDE', message: 'Code incorrect.' }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(erreur).toBeTruthy();
+    expect(service.isLoggedIn()).toBe(false);
+    expect(moi.droits).not.toHaveBeenCalled();
+  });
+
+  it('renvoyerCode() envoie le défi et rend la nouvelle étape', () => {
+    let etape: unknown;
+    service.renvoyerCode('defi-1').subscribe(e => (etape = e));
+
+    const req = httpMock.expectOne(`${baseUrl}/login/deuxieme-facteur/renvoyer`);
+    expect(req.request.body).toEqual({ defi: 'defi-1' });
+    req.flush(ETAPE);
+
+    expect(etape).toEqual(ETAPE);
+    expect(service.isLoggedIn()).toBe(false);
   });
 
   // ===============================

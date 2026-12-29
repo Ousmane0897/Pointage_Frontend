@@ -1,12 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, NgZone, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { ClocheNotificationsComponent } from './cloche-notifications.component';
 
 @Component({
     selector: 'app-header',
     imports: [
         CommonModule,
-        RouterModule
+        RouterModule,
+        ClocheNotificationsComponent
     ],
     templateUrl: './header.component.html',
     styleUrl: './header.component.scss'
@@ -20,8 +22,8 @@ export class HeaderComponent implements OnInit{
     
   ];
 
-  currentIndex :number = 0;
-  currentSentence :string = '';
+  currentIndex = 0;
+  currentSentence = '';
 
   constructor(private zone: NgZone) {}
 

@@ -24,8 +24,12 @@
             </h2>
         </div>
 
+        <!-- SECOND FACTEUR (1k) -->
+        <app-etape-code *ngIf="etapeCode" [etape]="etapeCode" (connecte)="connecte($event)"
+            (abandon)="abandonCode($event)"></app-etape-code>
+
         <!-- FORM -->
-        <form (ngSubmit)="login()" #loginForm="ngForm" class="space-y-4">
+        <form *ngIf="!etapeCode" (ngSubmit)="login()" #loginForm="ngForm" class="space-y-4">
 
             <!-- EMAIL -->
             <div>

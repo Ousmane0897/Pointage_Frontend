@@ -1,20 +1,25 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { NgZone } from '@angular/core';
+import { signal } from '@angular/core';
+import { EMPTY, of } from 'rxjs';
 import { HeaderComponent } from './header.component';
+import { NotificationsService } from '../../services/notifications.service';
 
 describe('HeaderComponent', () => {
   let component: HeaderComponent;
   let fixture: ComponentFixture<HeaderComponent>;
-  let zone: NgZone;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HeaderComponent] // composant standalone
+      imports: [HeaderComponent], // composant standalone
+      providers: [{
+        // Cloche (1k) : service simulé, ni HTTP ni WebSocket dans ce test.
+        provide: NotificationsService,
+        useValue: { nonLues: signal(0), liste: signal([]), compter: () => of(0), enDirect: () => EMPTY },
+      }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HeaderComponent);
     component = fixture.componentInstance;
-    zone = TestBed.inject(NgZone);
     fixture.detectChanges(); // déclenche ngOnInit
   });
 
