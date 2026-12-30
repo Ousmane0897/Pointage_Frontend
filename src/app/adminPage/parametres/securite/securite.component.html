@@ -1,0 +1,80 @@
+<div class="max-w-5xl mx-auto p-4 space-y-5" data-testid="ecran-securite">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-semibold text-slate-900">Sécurité et SMS</h1>
+    <button type="button" (click)="charger()" class="rounded-xl px-3 py-2 text-sm text-indigo-700 hover:bg-indigo-50">Actualiser</button>
+  </div>
+
+  <div *ngIf="erreur()" class="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" data-testid="securite-erreur">{{ erreur() }}</div>
+
+  <ng-container *ngIf="etat() as e">
+    <!-- Message clair quand aucun fournisseur n'est branché -->
+    <div *ngIf="!e.fournisseurDisponible" data-testid="securite-sans-fournisseur"
+      class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      Aucun fournisseur SMS n'est branché : la double authentification est inactive et les comptes se
+      connectent avec leur seul mot de passe. Le choix du fournisseur revient à la Direction.
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3" data-testid="securite-etat">
+      <h2 class="text-lg font-semibold text-slate-800">État</h2>
+      <dl class="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+        <dt class="text-slate-500">Fournisseur SMS</dt>
+        <dd data-testid="securite-fournisseur">{{ e.fournisseurSms }} — {{ e.fournisseurDisponible ? 'disponible' : 'indisponible' }}</dd>
+        <dt class="text-slate-500">Double authentification demandée</dt>
+        <dd>{{ e.doubleAuthentificationDemandee ? 'oui' : 'non' }}</dd>
+        <dt class="text-slate-500">Double authentification effective</dt>
+        <dd data-testid="securite-effective">{{ e.doubleAuthentificationEffective ? 'oui' : 'non' }}<span *ngIf="e.raison" class="text-slate-500"> ({{ e.raison }})</span></dd>
+        <dt class="text-slate-500">Comptes qui l'exigent</dt>
+        <dd>{{ e.comptesExigeant ?? 0 }}</dd>
+        <dt class="text-slate-500">Dont sans numéro</dt>
+        <dd data-testid="securite-sans-numero" [class.text-red-700]="(e.comptesSansNumero ?? 0) > 0">{{ e.comptesSansNumero ?? 0 }}</dd>
+        <dt class="text-slate-500">Comptes DIRECTION actifs avec numéro</dt>
+        <dd data-testid="securite-direction-avec-numero" [class.text-red-700]="(e.comptesDirectionAvecNumero ?? 0) < MIN_DIRECTION">
+          {{ e.comptesDirectionAvecNumero ?? 0 }} (au moins {{ MIN_DIRECTION }} avant l'activation)
+        </dd>
+      </dl>
+      <p *ngIf="e.message" class="text-sm text-slate-600">{{ e.message }}</p>
+      <p class="text-sm" data-testid="securite-conditions"
+        [ngClass]="e.conditionsBranchementReunies ? 'text-emerald-700' : 'text-amber-700'">
+        {{ e.conditionsBranchementReunies
+          ? 'Conditions de branchement réunies : aucun compte sans numéro, au moins ' + MIN_DIRECTION + ' comptes DIRECTION avec numéro.'
+          : 'Conditions de branchement non réunies : renseigner les numéros manquants (Comptes › Numéro).' }}
+      </p>
+
+      <div *ngIf="(e.sansNumero?.length ?? 0) > 0">
+        <h3 class="mt-2 text-sm font-semibold text-slate-700">Comptes sans numéro</h3>
+        <ul class="mt-1 text-sm text-slate-700 list-disc pl-5">
+          <li *ngFor="let c of e.sansNumero" data-testid="securite-compte-sans-numero">
+            {{ c.nomComplet }} <span class="text-slate-500">({{ c.profils?.join(', ') }})</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </ng-container>
+
+  <!-- SMS de développement (fournisseur factice, jamais en production) -->
+  <section *ngIf="smsVisibles" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3" data-testid="sms-developpement">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-lg font-semibold text-slate-800">SMS de développement</h2>
+      <div class="flex gap-2">
+        <input type="tel" [(ngModel)]="filtreNumero" placeholder="Numéro (+221…)" data-testid="sms-filtre-numero"
+          class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm">
+        <button type="button" (click)="chargerSms()" data-testid="sms-actualiser"
+          class="rounded-xl px-3 py-1.5 text-sm text-indigo-700 hover:bg-indigo-50">Actualiser</button>
+      </div>
+    </div>
+    <p class="text-xs text-slate-500">Messages gardés en mémoire par le fournisseur factice (200 derniers), perdus au redémarrage. Aucun envoi réel.</p>
+    <p *ngIf="sms().length === 0" class="text-sm text-slate-500">Aucun SMS.</p>
+    <table *ngIf="sms().length > 0" class="min-w-full text-sm">
+      <thead class="text-left text-xs uppercase tracking-wide text-slate-500">
+        <tr><th class="py-2 pr-4">Date</th><th class="py-2 pr-4">Numéro</th><th class="py-2">Message</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let m of sms()" class="border-t border-slate-100" data-testid="sms-ligne">
+          <td class="py-2 pr-4 whitespace-nowrap">{{ m.le | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+          <td class="py-2 pr-4 whitespace-nowrap">{{ m.numero }}</td>
+          <td class="py-2">{{ m.message }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>

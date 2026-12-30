@@ -168,6 +168,44 @@ describe('HomePageComponent', () => {
   });
 
   // ===============================
+  // 🔹 SECOND FACTEUR (lot 1 / 1k)
+  // ===============================
+
+  it('202 : affiche l’étape du code, sans navigation ni message de bienvenue', () => {
+    loginService.login.mockReturnValue(of({ deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300, delaiRenvoiSecondes: 60 }));
+    component.toggleForm();
+    component.contactForm.setValue({ email: 'dg@exemple.test', password: 'secret' });
+
+    component.login();
+    fixture.detectChanges();
+
+    expect(component.etapeCode?.defi).toBe('defi-1');
+    expect(fixture.nativeElement.querySelector('[data-testid="connexion-code"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="connexion-valider"]')).toBeNull();
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+    expect(toastr.success).not.toHaveBeenCalled();
+    fixture.destroy();
+  });
+
+  it('code validé : connexion comme avec le mot de passe seul', () => {
+    component.etapeCode = { deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300, delaiRenvoiSecondes: 60 };
+    component.connecte({ token: 'jeton' });
+
+    expect(component.etapeCode).toBeNull();
+    expect(toastr.success).toHaveBeenCalled();
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/admin/exploitation-v2/dashboard');
+  });
+
+  it('étape abandonnée (verrouillage) : retour au mot de passe avec le message', () => {
+    component.etapeCode = { deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300, delaiRenvoiSecondes: 60 };
+    component.abandonCode('Compte verrouillé.');
+
+    expect(component.etapeCode).toBeNull();
+    expect(toastr.error).toHaveBeenCalledWith('Compte verrouillé.', 'Erreur de connexion');
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  // ===============================
   // 🔹 NAVIGATION SECONDAIRE
   // ===============================
 

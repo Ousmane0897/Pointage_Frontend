@@ -79,7 +79,8 @@ describe('AuthInterceptor', () => {
     req.flush({});
   });
 
-  ['/api/login', '/api/login/rafraichir', '/api/login/deconnexion'].forEach(url => {
+  ['/api/login', '/api/login/rafraichir', '/api/login/deconnexion',
+    '/api/login/deuxieme-facteur', '/api/login/deuxieme-facteur/renvoyer'].forEach(url => {
     it(`${url} : cookie, jamais de jeton`, () => {
       loginServiceSpy.getToken.mockReturnValue('fake-jwt-token');
 
@@ -90,6 +91,18 @@ describe('AuthInterceptor', () => {
       expect(req.request.withCredentials).toBe(true);
       req.flush({});
     });
+  });
+
+  it('second facteur (1k) : un code faux (401) remonte tel quel, sans rafraîchissement ni fin de session', () => {
+    let statut = 0;
+    http.post('/api/login/deuxieme-facteur', {}).subscribe({ error: e => (statut = e.status) });
+
+    httpMock.expectOne('/api/login/deuxieme-facteur')
+      .flush({ error: 'CODE_INVALIDE' }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(statut).toBe(401);
+    expect(loginServiceSpy.rafraichir).not.toHaveBeenCalled();
+    expect(loginServiceSpy.fermer).not.toHaveBeenCalled();
   });
 
   it('change-password : jeton et cookie (route authentifiée)', () => {

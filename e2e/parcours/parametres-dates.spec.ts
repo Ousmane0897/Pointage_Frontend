@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { COMPTES, ecran, EXERCICE, seConnecter } from '../outils/outils';
+import { COMPTES, ecran, EXERCICE, ouvrirFenetre, seConnecter } from '../outils/outils';
 
 /**
  * Écrans de paramètres de module datés (lot 1 / 1c, D7) : enregistrer programme une nouvelle
@@ -75,8 +75,8 @@ test('jour férié : annulé avec un motif, il reste affiché barré', async ({ 
   const ligne = ecran(page).getByTestId(`ferie-${date}`);
   await expect(ligne).toContainText('Assomption');
 
-  await ligne.getByTestId('ferie-annuler').click();
   const fenetre = ecran(page).getByTestId('ferie-annulation');
+  await ouvrirFenetre(ligne.getByTestId('ferie-annuler'), fenetre);
   await fenetre.getByTestId('ferie-motif').fill('court');
   await expect(fenetre.getByTestId('ferie-confirmer-annulation')).toBeDisabled();
   await fenetre.getByTestId('ferie-motif').fill('Saisi sur la mauvaise année');

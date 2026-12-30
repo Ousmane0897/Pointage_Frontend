@@ -11,9 +11,26 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { changerMonTelephoneSecurite } from '../fn/moi/changer-mon-telephone-securite';
+import { ChangerMonTelephoneSecurite$Params } from '../fn/moi/changer-mon-telephone-securite';
+import { compterMesNotificationsNonLues } from '../fn/moi/compter-mes-notifications-non-lues';
+import { CompterMesNotificationsNonLues$Params } from '../fn/moi/compter-mes-notifications-non-lues';
 import { droits } from '../fn/moi/droits';
 import { Droits$Params } from '../fn/moi/droits';
+import { lireMonTelephoneSecurite } from '../fn/moi/lire-mon-telephone-securite';
+import { LireMonTelephoneSecurite$Params } from '../fn/moi/lire-mon-telephone-securite';
+import { listerMesNotifications } from '../fn/moi/lister-mes-notifications';
+import { ListerMesNotifications$Params } from '../fn/moi/lister-mes-notifications';
+import { marquerNotificationLue } from '../fn/moi/marquer-notification-lue';
+import { MarquerNotificationLue$Params } from '../fn/moi/marquer-notification-lue';
+import { marquerToutesNotificationsLues } from '../fn/moi/marquer-toutes-notifications-lues';
+import { MarquerToutesNotificationsLues$Params } from '../fn/moi/marquer-toutes-notifications-lues';
 import { MoiDroitsDto } from '../models/moi-droits-dto';
+import { NotificationDto } from '../models/notification-dto';
+import { PageResponseNotificationDto } from '../models/page-response-notification-dto';
+import { TelephoneSecuriteDto } from '../models/telephone-securite-dto';
+import { verifierMonTelephoneSecurite } from '../fn/moi/verifier-mon-telephone-securite';
+import { VerifierMonTelephoneSecurite$Params } from '../fn/moi/verifier-mon-telephone-securite';
 
 @Injectable({ providedIn: 'root' })
 export class MoiService extends BaseService {
@@ -43,6 +60,201 @@ export class MoiService extends BaseService {
   droits(params?: Droits$Params, context?: HttpContext): Observable<MoiDroitsDto> {
     return this.droits$Response(params, context).pipe(
       map((r: StrictHttpResponse<MoiDroitsDto>): MoiDroitsDto => r.body)
+    );
+  }
+
+  /** Path part for operation `listerMesNotifications()` */
+  static readonly ListerMesNotificationsPath = '/api/moi/notifications';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listerMesNotifications()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerMesNotifications$Response(params?: ListerMesNotifications$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponseNotificationDto>> {
+    return listerMesNotifications(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listerMesNotifications$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listerMesNotifications(params?: ListerMesNotifications$Params, context?: HttpContext): Observable<PageResponseNotificationDto> {
+    return this.listerMesNotifications$Response(params, context).pipe(
+      map((r: StrictHttpResponse<PageResponseNotificationDto>): PageResponseNotificationDto => r.body)
+    );
+  }
+
+  /** Path part for operation `compterMesNotificationsNonLues()` */
+  static readonly CompterMesNotificationsNonLuesPath = '/api/moi/notifications/non-lues/nombre';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `compterMesNotificationsNonLues()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  compterMesNotificationsNonLues$Response(params?: CompterMesNotificationsNonLues$Params, context?: HttpContext): Observable<StrictHttpResponse<{
+[key: string]: number;
+}>> {
+    return compterMesNotificationsNonLues(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `compterMesNotificationsNonLues$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  compterMesNotificationsNonLues(params?: CompterMesNotificationsNonLues$Params, context?: HttpContext): Observable<{
+[key: string]: number;
+}> {
+    return this.compterMesNotificationsNonLues$Response(params, context).pipe(
+      map((r: StrictHttpResponse<{
+[key: string]: number;
+}>): {
+[key: string]: number;
+} => r.body)
+    );
+  }
+
+  /** Path part for operation `marquerToutesNotificationsLues()` */
+  static readonly MarquerToutesNotificationsLuesPath = '/api/moi/notifications/tout-lu';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `marquerToutesNotificationsLues()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  marquerToutesNotificationsLues$Response(params?: MarquerToutesNotificationsLues$Params, context?: HttpContext): Observable<StrictHttpResponse<{
+[key: string]: number;
+}>> {
+    return marquerToutesNotificationsLues(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `marquerToutesNotificationsLues$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  marquerToutesNotificationsLues(params?: MarquerToutesNotificationsLues$Params, context?: HttpContext): Observable<{
+[key: string]: number;
+}> {
+    return this.marquerToutesNotificationsLues$Response(params, context).pipe(
+      map((r: StrictHttpResponse<{
+[key: string]: number;
+}>): {
+[key: string]: number;
+} => r.body)
+    );
+  }
+
+  /** Path part for operation `marquerNotificationLue()` */
+  static readonly MarquerNotificationLuePath = '/api/moi/notifications/{id}/lue';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `marquerNotificationLue()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  marquerNotificationLue$Response(params: MarquerNotificationLue$Params, context?: HttpContext): Observable<StrictHttpResponse<NotificationDto>> {
+    return marquerNotificationLue(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `marquerNotificationLue$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  marquerNotificationLue(params: MarquerNotificationLue$Params, context?: HttpContext): Observable<NotificationDto> {
+    return this.marquerNotificationLue$Response(params, context).pipe(
+      map((r: StrictHttpResponse<NotificationDto>): NotificationDto => r.body)
+    );
+  }
+
+  /** Path part for operation `lireMonTelephoneSecurite()` */
+  static readonly LireMonTelephoneSecuritePath = '/api/moi/telephone-securite';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `lireMonTelephoneSecurite()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireMonTelephoneSecurite$Response(params?: LireMonTelephoneSecurite$Params, context?: HttpContext): Observable<StrictHttpResponse<TelephoneSecuriteDto>> {
+    return lireMonTelephoneSecurite(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `lireMonTelephoneSecurite$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  lireMonTelephoneSecurite(params?: LireMonTelephoneSecurite$Params, context?: HttpContext): Observable<TelephoneSecuriteDto> {
+    return this.lireMonTelephoneSecurite$Response(params, context).pipe(
+      map((r: StrictHttpResponse<TelephoneSecuriteDto>): TelephoneSecuriteDto => r.body)
+    );
+  }
+
+  /** Path part for operation `changerMonTelephoneSecurite()` */
+  static readonly ChangerMonTelephoneSecuritePath = '/api/moi/telephone-securite';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `changerMonTelephoneSecurite()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  changerMonTelephoneSecurite$Response(params: ChangerMonTelephoneSecurite$Params, context?: HttpContext): Observable<StrictHttpResponse<{
+}>> {
+    return changerMonTelephoneSecurite(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `changerMonTelephoneSecurite$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  changerMonTelephoneSecurite(params: ChangerMonTelephoneSecurite$Params, context?: HttpContext): Observable<{
+}> {
+    return this.changerMonTelephoneSecurite$Response(params, context).pipe(
+      map((r: StrictHttpResponse<{
+}>): {
+} => r.body)
+    );
+  }
+
+  /** Path part for operation `verifierMonTelephoneSecurite()` */
+  static readonly VerifierMonTelephoneSecuritePath = '/api/moi/telephone-securite/verifier';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `verifierMonTelephoneSecurite()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  verifierMonTelephoneSecurite$Response(params: VerifierMonTelephoneSecurite$Params, context?: HttpContext): Observable<StrictHttpResponse<TelephoneSecuriteDto>> {
+    return verifierMonTelephoneSecurite(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `verifierMonTelephoneSecurite$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  verifierMonTelephoneSecurite(params: VerifierMonTelephoneSecurite$Params, context?: HttpContext): Observable<TelephoneSecuriteDto> {
+    return this.verifierMonTelephoneSecurite$Response(params, context).pipe(
+      map((r: StrictHttpResponse<TelephoneSecuriteDto>): TelephoneSecuriteDto => r.body)
     );
   }
 

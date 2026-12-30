@@ -15,10 +15,15 @@ import { changePassword } from '../fn/login-controller/change-password';
 import { ChangePassword$Params } from '../fn/login-controller/change-password';
 import { deconnexion } from '../fn/login-controller/deconnexion';
 import { Deconnexion$Params } from '../fn/login-controller/deconnexion';
+import { EtapeDeuxiemeFacteurDto } from '../models/etape-deuxieme-facteur-dto';
 import { login } from '../fn/login-controller/login';
 import { Login$Params } from '../fn/login-controller/login';
 import { rafraichir } from '../fn/login-controller/rafraichir';
 import { Rafraichir$Params } from '../fn/login-controller/rafraichir';
+import { renvoyerDeuxiemeFacteur } from '../fn/login-controller/renvoyer-deuxieme-facteur';
+import { RenvoyerDeuxiemeFacteur$Params } from '../fn/login-controller/renvoyer-deuxieme-facteur';
+import { verifierDeuxiemeFacteur } from '../fn/login-controller/verifier-deuxieme-facteur';
+import { VerifierDeuxiemeFacteur$Params } from '../fn/login-controller/verifier-deuxieme-facteur';
 
 @Injectable({ providedIn: 'root' })
 export class LoginControllerService extends BaseService {
@@ -106,6 +111,60 @@ export class LoginControllerService extends BaseService {
   deconnexion(params?: Deconnexion$Params, context?: HttpContext): Observable<void> {
     return this.deconnexion$Response(params, context).pipe(
       map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `verifierDeuxiemeFacteur()` */
+  static readonly VerifierDeuxiemeFacteurPath = '/api/login/deuxieme-facteur';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `verifierDeuxiemeFacteur()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  verifierDeuxiemeFacteur$Response(params: VerifierDeuxiemeFacteur$Params, context?: HttpContext): Observable<StrictHttpResponse<{
+}>> {
+    return verifierDeuxiemeFacteur(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `verifierDeuxiemeFacteur$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  verifierDeuxiemeFacteur(params: VerifierDeuxiemeFacteur$Params, context?: HttpContext): Observable<{
+}> {
+    return this.verifierDeuxiemeFacteur$Response(params, context).pipe(
+      map((r: StrictHttpResponse<{
+}>): {
+} => r.body)
+    );
+  }
+
+  /** Path part for operation `renvoyerDeuxiemeFacteur()` */
+  static readonly RenvoyerDeuxiemeFacteurPath = '/api/login/deuxieme-facteur/renvoyer';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `renvoyerDeuxiemeFacteur()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  renvoyerDeuxiemeFacteur$Response(params: RenvoyerDeuxiemeFacteur$Params, context?: HttpContext): Observable<StrictHttpResponse<EtapeDeuxiemeFacteurDto>> {
+    return renvoyerDeuxiemeFacteur(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `renvoyerDeuxiemeFacteur$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  renvoyerDeuxiemeFacteur(params: RenvoyerDeuxiemeFacteur$Params, context?: HttpContext): Observable<EtapeDeuxiemeFacteurDto> {
+    return this.renvoyerDeuxiemeFacteur$Response(params, context).pipe(
+      map((r: StrictHttpResponse<EtapeDeuxiemeFacteurDto>): EtapeDeuxiemeFacteurDto => r.body)
     );
   }
 

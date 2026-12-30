@@ -189,6 +189,11 @@ export class SidebarComponent implements OnInit {
     return this.droits.peutUnParmi(CLES_FICHIERS_A_VERIFIER, 'VALIDATION');
   }
 
+  /** Sécurité et SMS (lot 1 / 1k) : mêmes droits que la route serveur `/api/parametres/securite/etat`. */
+  accesSecurite(): boolean {
+    return this.droits.peutUnParmi(['parametres.utilisateurs', 'parametres.supervision']);
+  }
+
   toggleSidebar() {
     this.isOpen = !this.isOpen;
   }

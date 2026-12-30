@@ -4,12 +4,28 @@ import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap } from 'rxjs';
 
 import { environment } from '../../environments/environment';
+import { EtapeDeuxiemeFacteurDto } from '../api/models/etape-deuxieme-facteur-dto';
+import { LoginControllerService } from '../api/services/login-controller.service';
 import { DroitsService } from './droits.service';
 
-/** Réponse de `POST /api/login` et de `POST /api/login/rafraichir`. */
+/** Réponse de `POST /api/login` (200), de `/login/deuxieme-facteur` et de `/login/rafraichir`. */
 export interface ReponseConnexion {
   token: string;
   mustChangePassword?: boolean;
+}
+
+/**
+ * Étape du second facteur (lot 1 / 1k) : `POST /api/login` répond **202** sans jeton quand le
+ * compte exige la double authentification ; le code part par SMS au numéro du compte. Type nommé
+ * du contrat (`EtapeDeuxiemeFacteurDto`, client généré) : `defi` opaque à renvoyer avec le code,
+ * `delaiRenvoiSecondes` = délai daté avant un renvoi (le serveur reste juge : 429).
+ */
+export type EtapeDeuxiemeFacteur = EtapeDeuxiemeFacteurDto;
+
+export type ResultatConnexion = ReponseConnexion | EtapeDeuxiemeFacteur;
+
+export function estEtapeDeuxiemeFacteur(r: ResultatConnexion | null | undefined): r is EtapeDeuxiemeFacteur {
+  return !!r && (r as EtapeDeuxiemeFacteur).deuxiemeFacteurRequis === true;
 }
 
 /**
@@ -28,18 +44,36 @@ export class LoginService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly droits = inject(DroitsService);
+  private readonly api = inject(LoginControllerService);
 
   private readonly baseUrl = environment.apiUrl;
   private jeton: string | null = null;
   private doitChangerMotDePasse = false;
   private rafraichissement$: Observable<string | null> | null = null;
 
-  /** Connexion : jeton en mémoire, cookie posé par le serveur, puis lecture des droits. */
-  login(email: string, password: string): Observable<ReponseConnexion> {
-    return this.http.post<ReponseConnexion>(`${this.baseUrl}/login`, { email, password }, { withCredentials: true }).pipe(
-      tap(r => this.ouvrir(r)),
-      switchMap(r => this.droits.charger().pipe(map(() => r))),
+  /**
+   * Connexion (client généré ; le cookie est ajouté par l'intercepteur) : 200 = jeton en mémoire,
+   * cookie posé par le serveur, puis lecture des droits ; 202 = étape du second facteur, rien
+   * n'est ouvert (lot 1 / 1k).
+   */
+  login(email: string, password: string): Observable<ResultatConnexion> {
+    return this.api.login$Response({ body: { email, password } }).pipe(
+      // Le client généré type la réponse 200 ; le 202 porte l'étape typée du contrat.
+      map(r => (r.status === 202 ? (r.body as unknown as EtapeDeuxiemeFacteurDto) : (r.body as unknown as ReponseConnexion))),
+      switchMap(r => (estEtapeDeuxiemeFacteur(r) ? of(r) : this.ouvrirSession(r))),
     );
+  }
+
+  /** Code reçu par SMS : ouvre la session comme une connexion réussie (lot 1 / 1k). */
+  verifierCode(defi: string, code: string): Observable<ReponseConnexion> {
+    return this.api.verifierDeuxiemeFacteur({ body: { defi, code } }).pipe(
+      switchMap(r => this.ouvrirSession(r as unknown as ReponseConnexion)),
+    );
+  }
+
+  /** Nouveau code pour la même étape (le précédent n'est plus valable) ; 429 au-delà des limites. */
+  renvoyerCode(defi: string): Observable<EtapeDeuxiemeFacteur> {
+    return this.api.renvoyerDeuxiemeFacteur({ body: { defi } });
   }
 
   /**
@@ -123,6 +157,11 @@ export class LoginService {
 
   getFirstNameLastName(): string | null {
     return this.droits.nomComplet();
+  }
+
+  private ouvrirSession(r: ReponseConnexion): Observable<ReponseConnexion> {
+    this.ouvrir(r);
+    return this.droits.charger().pipe(map(() => r));
   }
 
   private ouvrir(r: ReponseConnexion): void {

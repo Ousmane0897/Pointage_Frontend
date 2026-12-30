@@ -11,6 +11,8 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { changerTelephoneSecuriteCompte } from '../fn/comptes/changer-telephone-securite-compte';
+import { ChangerTelephoneSecuriteCompte$Params } from '../fn/comptes/changer-telephone-securite-compte';
 import { CompteDto } from '../models/compte-dto';
 import { creerCompte } from '../fn/comptes/creer-compte';
 import { CreerCompte$Params } from '../fn/comptes/creer-compte';
@@ -259,6 +261,31 @@ export class ComptesService extends BaseService {
    */
   reinitialiserMotDePasse(params: ReinitialiserMotDePasse$Params, context?: HttpContext): Observable<CompteDto> {
     return this.reinitialiserMotDePasse$Response(params, context).pipe(
+      map((r: StrictHttpResponse<CompteDto>): CompteDto => r.body)
+    );
+  }
+
+  /** Path part for operation `changerTelephoneSecuriteCompte()` */
+  static readonly ChangerTelephoneSecuriteComptePath = '/api/parametres/comptes/{id}/telephone-securite';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `changerTelephoneSecuriteCompte()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  changerTelephoneSecuriteCompte$Response(params: ChangerTelephoneSecuriteCompte$Params, context?: HttpContext): Observable<StrictHttpResponse<CompteDto>> {
+    return changerTelephoneSecuriteCompte(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `changerTelephoneSecuriteCompte$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  changerTelephoneSecuriteCompte(params: ChangerTelephoneSecuriteCompte$Params, context?: HttpContext): Observable<CompteDto> {
+    return this.changerTelephoneSecuriteCompte$Response(params, context).pipe(
       map((r: StrictHttpResponse<CompteDto>): CompteDto => r.body)
     );
   }

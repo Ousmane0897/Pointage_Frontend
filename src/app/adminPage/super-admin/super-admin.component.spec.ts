@@ -3,8 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 
 import { SuperAdminComponent } from './super-admin.component';
-import { WebsocketService } from '../../services/websocket.service';
-import { PlanificationService } from '../../services/planification.service';
+import { AnnulationRequestMessage, PlanificationService } from '../../services/planification.service';
 import { ToastrService } from 'ngx-toastr';
 import { Planification } from '../../models/planification.model';
 
@@ -15,13 +14,11 @@ describe('SuperAdminComponent', () => {
   let planifService: jest.Mocked<PlanificationService>;
   let toastr: jest.Mocked<ToastrService>;
 
-  // 🔔 WebSocket simulé
-  const wsSubject = new Subject<unknown>();
-
-  const mockRequest = {
+  const mockRequest: AnnulationRequestMessage = {
     planificationId: 'REQ-1',
-    prenomNom: 'Ali Diop',
-    motif: 'Urgence familiale'
+    motif: 'Urgence familiale',
+    requestedBy: 'Ali Diop',
+    dateRequest: '2025-01-10T09:00:00',
   };
 
   const mockPlanification: Planification = {
@@ -46,10 +43,6 @@ describe('SuperAdminComponent', () => {
   };
 
   beforeEach(async () => {
-    const wsSpy = creerEspion('WebsocketService', [
-      'onAnnulationRequests'
-    ]);
-
     const planifSpy = creerEspion('PlanificationService', [
       'getPendingRequests',
       'validerAnnulation'
@@ -61,13 +54,11 @@ describe('SuperAdminComponent', () => {
       'info'
     ]);
 
-    wsSpy.onAnnulationRequests.mockReturnValue(wsSubject.asObservable());
     planifSpy.getPendingRequests.mockReturnValue(of([mockRequest]));
 
     await TestBed.configureTestingModule({
       imports: [SuperAdminComponent], // ✅ standalone
       providers: [
-        { provide: WebsocketService, useValue: wsSpy },
         { provide: PlanificationService, useValue: planifSpy },
         { provide: ToastrService, useValue: toastrSpy }
       ]
@@ -78,9 +69,6 @@ describe('SuperAdminComponent', () => {
 
     planifService = TestBed.inject(PlanificationService) as jest.Mocked<PlanificationService>;
     toastr = TestBed.inject(ToastrService) as jest.Mocked<ToastrService>;
-
-    // 🔕 Neutraliser le son
-    jest.spyOn(component as unknown as { playNotificationSound: () => void }, 'playNotificationSound').mockImplementation();
   });
 
   // =====================================================
@@ -98,18 +86,6 @@ describe('SuperAdminComponent', () => {
 
     expect(planifService.getPendingRequests).toHaveBeenCalled();
     expect(component.pendingRequests.length).toBe(1);
-  });
-
-  it('should receive websocket notification and update list', () => {
-    component.ngOnInit();
-
-    wsSubject.next(mockRequest);
-
-    expect(component.pendingRequests[0]).toEqual(mockRequest);
-    expect(toastr.info).toHaveBeenCalledWith(
-      `${mockRequest.prenomNom} — ${mockRequest.motif}`,
-      'Nouvelle demande d\'annulation'
-    );
   });
 
   // =====================================================
@@ -174,16 +150,14 @@ describe('SuperAdminComponent', () => {
   // =====================================================
   // 7️⃣ ngOnDestroy → unsubscribe
   // =====================================================
-  it('should unsubscribe all subscriptions on destroy', () => {
+  it('termine ses abonnements à la destruction', () => {
+    const chargement = new Subject<unknown[]>();
+    planifService.getPendingRequests.mockReturnValue(chargement.asObservable() as never);
     component.ngOnInit();
 
-    const unsubscribeSpy = jest.spyOn(
-      component['subs'][0],
-      'unsubscribe'
-    );
-
     component.ngOnDestroy();
+    chargement.next([mockRequest, mockRequest]);
 
-    expect(unsubscribeSpy).toHaveBeenCalled();
+    expect(component.pendingRequests.length).toBe(0);
   });
 });

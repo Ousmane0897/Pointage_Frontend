@@ -11,7 +11,5 @@ module.exports = {
     '/node_modules/',
     '<rootDir>/src/app/adminPage/admin/admin.component.spec.ts',
     '<rootDir>/src/app/shared/confirm-dialog/confirm-dialog.component.spec.ts',
-    '<rootDir>/src/app/adminPage/header/header.component.spec.ts',
-    '<rootDir>/src/app/services/websocket.service.spec.ts',
   ],
 };

@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { capture360, COMPTES, ecran, ROUTES, seConnecter } from '../outils/outils';
+import { capture360, COMPTES, ecran, ouvrirFenetre, ROUTES, seConnecter } from '../outils/outils';
 
 /**
  * Écran « Seuils et listes » (Paramètres et accès, lot 1 / 1c, D7). Réservé au super-admin
@@ -27,8 +27,8 @@ test('programmer une valeur future, la voir, puis l\'annuler avec un motif', asy
   await expect(ligne.getByTestId('parametre-valeur')).toContainText('30');
   await capture360(page, '90-seuils-et-listes');
 
-  await ligne.getByTestId('parametre-programmer').click();
   const panneau = page.getByTestId('panneau-programmation');
+  await ouvrirFenetre(ligne.getByTestId('parametre-programmer'), panneau);
   await panneau.getByTestId('panneau-valeur').fill('35');
   await panneau.getByTestId('panneau-date').fill(jour(1));
   await panneau.getByTestId('panneau-motif').fill('Seuil relevé à la demande de la Direction');
@@ -39,7 +39,7 @@ test('programmer une valeur future, la voir, puis l\'annuler avec un motif', asy
   await expect(future).toContainText('35');
   await expect(ligne.getByTestId('parametre-valeur')).toContainText('30'); // rien ne change aujourd'hui
 
-  await future.getByTestId('parametre-annuler-future').click();
+  await ouvrirFenetre(future.getByTestId('parametre-annuler-future'), panneau);
   await panneau.getByTestId('panneau-motif').fill('Décision reportée au prochain budget');
   await panneau.getByTestId('panneau-valider').click();
   await expect(ligne.getByTestId('parametre-future')).toHaveCount(0);
@@ -47,8 +47,8 @@ test('programmer une valeur future, la voir, puis l\'annuler avec un motif', asy
 
 test('une date d\'effet passée est refusée', async ({ page }) => {
   await ouvrirStock(page);
-  await ecran(page).getByTestId(`parametre-${CLE}`).getByTestId('parametre-programmer').click();
   const panneau = page.getByTestId('panneau-programmation');
+  await ouvrirFenetre(ecran(page).getByTestId(`parametre-${CLE}`).getByTestId('parametre-programmer'), panneau);
   await expect(panneau.getByTestId('panneau-date')).toHaveAttribute('min', jour(0));
 
   await panneau.getByTestId('panneau-valeur').fill('40');

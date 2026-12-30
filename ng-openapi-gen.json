@@ -18,7 +18,9 @@
     "terrain",
     "gestion-personnel",
     "stock",
-    "fichiers"
+    "fichiers",
+    "parametres-securite",
+    "developpement"
   ],
   "ignoreUnusedModels": true,
   "removeStaleFiles": true,

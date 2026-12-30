@@ -166,6 +166,22 @@
             <span *ngIf="isOpen" class="flex-1 truncate">Seuils et listes</span>
           </a>
         </li>
+        <!-- Sécurité et SMS (lot 1 / 1k) : état de la double authentification, SMS de développement -->
+        <li *ngIf="accesSecurite()" data-testid="menu-securite">
+          <a routerLink="/admin/parametres/securite"
+            class="group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300
+                   hover:bg-indigo-500/10 hover:text-white transition-all duration-200"
+            [ngClass]="{
+              'bg-gradient-to-r from-indigo-500/25 to-indigo-500/5 text-white font-semibold ring-1 ring-indigo-400/25': isActivePrefix('/admin/parametres/securite'),
+              'justify-center px-0': !isOpen
+            }">
+            <span *ngIf="isActivePrefix('/admin/parametres/securite')"
+              class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-[3px] h-[60%] rounded-full bg-gradient-to-b from-indigo-300 to-indigo-500 shadow-[0_0_12px_rgba(129,140,248,0.7)]"></span>
+            <lucide-icon name="ShieldAlert" [size]="20" class="flex-shrink-0 text-slate-400 group-hover:text-indigo-200"
+              [ngClass]="{ 'text-indigo-300': isActivePrefix('/admin/parametres/securite') }"></lucide-icon>
+            <span *ngIf="isOpen" class="flex-1 truncate">Sécurité et SMS</span>
+          </a>
+        </li>
         <!-- Fichiers à vérifier (lot 1 / 1i, Q4) : écran commun, pour qui tranche les fichiers d'un module -->
         <li *ngIf="accesFichiersAVerifier()" data-testid="menu-fichiers-a-verifier">
           <a routerLink="/admin/parametres/fichiers-a-verifier"
@@ -1169,6 +1185,12 @@
 
     <!-- Footer / Logout -->
     <div class="px-2.5 py-3 border-t border-white/5">
+      <!-- Mon numéro de sécurité (lot 1 / 1k) : tout compte connecté -->
+      <a routerLink="/admin/mon-numero-securite" data-testid="menu-mon-numero-securite"
+        class="mb-2 flex items-center justify-center gap-2 w-full px-3 py-2 rounded-xl text-sm text-slate-300 hover:bg-indigo-500/10 hover:text-white">
+        <lucide-icon name="ShieldAlert" [size]="16" class="flex-shrink-0"></lucide-icon>
+        <span *ngIf="isOpen">Mon numéro de sécurité</span>
+      </a>
       <button data-testid="deconnexion" (click)="logout()"
         class="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-xl text-sm font-semibold text-white
                bg-gradient-to-br from-red-500 to-red-600 shadow-[0_6px_16px_-6px_rgba(220,38,38,0.6)]

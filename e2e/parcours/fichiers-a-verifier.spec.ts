@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { capture360, COMPTES, ecran, ROUTES, seConnecter } from '../outils/outils';
+import { capture360, COMPTES, ecran, ouvrirFenetre, ROUTES, seConnecter } from '../outils/outils';
 
 /**
  * Lot 1 / 1i : « Fichiers à vérifier », écran commun (Q4). La 0055 a copié deux fichiers douteux
@@ -23,8 +23,8 @@ test('la RH voit son cas seulement, le regarde, puis retire le fichier avec un m
   await ligne.getByTestId('fichiers-a-verifier-voir').click();
   await expect(zone.getByTestId('fichiers-a-verifier-apercu').locator('img')).toBeVisible();
 
-  await ligne.getByTestId('fichiers-a-verifier-decider').click();
   const panneau = zone.getByTestId('fichiers-a-verifier-panneau');
+  await ouvrirFenetre(ligne.getByTestId('fichiers-a-verifier-decider'), panneau);
   await panneau.getByTestId('fichiers-a-verifier-action-RETIRER').check();
   await panneau.getByTestId('fichiers-a-verifier-motif-decision').fill('court');
   await expect(panneau.getByTestId('fichiers-a-verifier-valider')).toBeDisabled();
@@ -48,8 +48,8 @@ test('le Stock conserve la fiche technique reprise ; ce cas n\'est pas montré �
   await expect(ligne).toHaveCount(1);
   await expect(zone.getByTestId('fichiers-a-verifier-ligne').filter({ hasText: 'attestation.pdf' })).toHaveCount(0);
 
-  await ligne.getByTestId('fichiers-a-verifier-decider').click();
   const panneau = zone.getByTestId('fichiers-a-verifier-panneau');
+  await ouvrirFenetre(ligne.getByTestId('fichiers-a-verifier-decider'), panneau);
   await panneau.getByTestId('fichiers-a-verifier-action-CONSERVER').check();
   await panneau.getByTestId('fichiers-a-verifier-motif-decision').fill('Scan lisible de la fiche fournisseur, conservé');
   await panneau.getByTestId('fichiers-a-verifier-valider').click();

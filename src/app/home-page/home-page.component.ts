@@ -4,7 +4,8 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLinkWithHref } from '@angular/router';
-import { LoginService } from '../services/login.service';
+import { EtapeDeuxiemeFacteur, LoginService, ReponseConnexion, estEtapeDeuxiemeFacteur } from '../services/login.service';
+import { EtapeCodeComponent } from '../shared/connexion/etape-code.component';
 import { ToastrService } from 'ngx-toastr';
 
 
@@ -15,7 +16,8 @@ import { ToastrService } from 'ngx-toastr';
     MatButtonModule,
     MatIconModule,
     ReactiveFormsModule,
-    RouterLinkWithHref
+    RouterLinkWithHref,
+    EtapeCodeComponent
   ],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss'
@@ -39,6 +41,8 @@ export class HomePageComponent implements OnInit {
 
 
   contactForm: FormGroup;
+  /** Étape du second facteur en cours (lot 1 / 1k), `null` pendant la saisie du mot de passe. */
+  etapeCode: EtapeDeuxiemeFacteur | null = null;
 
   constructor(private router: Router, private fb: FormBuilder, private loginService: LoginService
     , private toastr: ToastrService) {
@@ -65,24 +69,43 @@ export class HomePageComponent implements OnInit {
 
     this.loginService.login(email, password).subscribe({
       next: (res) => {
-        // Jeton en mémoire, cookie de rafraîchissement posé par le serveur, droits lus dans
-        // GET /api/moi/droits (lot 1 / 1g) : plus rien n'est décodé ni stocké ici.
-        const mustChangePassword = res.mustChangePassword === true;
-        this.closeForm();
-        if (mustChangePassword) {
-          this.toastr.info('Veuillez changer votre mot de passe lors de votre première connexion.', 'Information');
-        } else {
-          this.toastr.success('Connexion réussie !', 'Bienvenue');
+        if (estEtapeDeuxiemeFacteur(res)) {
+          // 202 (lot 1 / 1k) : aucun jeton avant le code reçu par SMS.
+          this.etapeCode = res;
+          return;
         }
-        this.router.navigateByUrl(mustChangePassword ? '/change-password' : '/admin/exploitation-v2/dashboard');
+        this.connecte(res);
       },
 
       error: (err) => {
-        // 401 IDENTIFIANTS_INVALIDES, 423 COMPTE_VERROUILLE, 403 COMPTE_DESACTIVE : message du serveur.
+        // 401 IDENTIFIANTS_INVALIDES, 423 COMPTE_VERROUILLE, 403 COMPTE_DESACTIVE ou TELEPHONE_REQUIS,
+        // 503 SMS_INDISPONIBLE : message du serveur.
         const errorMessage = err.error?.message || 'Email ou mot de passe incorrect';
         this.toastr.error(errorMessage, 'Erreur de connexion');
       }
     });
+  }
+
+  /** Session ouverte (mot de passe seul, ou après le code) : jeton en mémoire, droits lus. */
+  connecte(res: ReponseConnexion) {
+    const mustChangePassword = res.mustChangePassword === true;
+    this.etapeCode = null;
+    this.closeForm();
+    if (mustChangePassword) {
+      this.toastr.info('Veuillez changer votre mot de passe lors de votre première connexion.', 'Information');
+    } else {
+      this.toastr.success('Connexion réussie !', 'Bienvenue');
+    }
+    this.router.navigateByUrl(mustChangePassword ? '/change-password' : '/admin/exploitation-v2/dashboard');
+  }
+
+  /** Étape du code terminée (expiré, verrouillé) ou annulée : retour au mot de passe. */
+  abandonCode(message: string | null) {
+    this.etapeCode = null;
+    this.contactForm.get('password')?.reset('');
+    if (message) {
+      this.toastr.error(message, 'Erreur de connexion');
+    }
   }
 
 

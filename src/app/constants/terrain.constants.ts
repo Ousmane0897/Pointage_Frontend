@@ -328,5 +328,5 @@ export const COULEURS_CHARTS_TERRAIN: readonly string[] = [
 
 // ─── WebSocket topics ──────────────────────────────────────────────────────
 export const TOPIC_ALERTES_TERRAIN = '/topic/alertes-terrain';
-export const TOPIC_POINTAGES_TERRAIN = '/topic/pointages-terrain';
-export const QUEUE_NOTIFICATIONS_TERRAIN = '/user/queue/notifications-terrain';
+// Les notifications ciblées passent depuis 1k par la file commune `/user/queue/notifications`
+// (QUEUE_NOTIFICATIONS, websocket.service) ; `/topic/pointages-terrain` n'était lu par aucun écran.

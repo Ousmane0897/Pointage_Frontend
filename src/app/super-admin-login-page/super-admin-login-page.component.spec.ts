@@ -59,6 +59,28 @@ describe('SuperAdminLoginPageComponent', () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith('/admin/exploitation-v2/dashboard');
   });
 
+  it('202 (1k) : étape du code, sans navigation', () => {
+    loginService.login.mockReturnValue(of({ deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300, delaiRenvoiSecondes: 60 }));
+
+    component.login();
+
+    expect(component.etapeCode?.telephoneMasque).toBe('+221 •• ••• •• 34');
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('code validé (1k) : tableau de bord ; étape abandonnée : retour au mot de passe', () => {
+    component.etapeCode = { deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300, delaiRenvoiSecondes: 60 };
+    component.connecte({ token: 'jeton' });
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/admin/exploitation-v2/dashboard');
+
+    component.etapeCode = { deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300, delaiRenvoiSecondes: 60 };
+    component.password = 'secret';
+    component.abandonCode('Ce code a expiré.');
+    expect(component.etapeCode).toBeNull();
+    expect(component.password).toBe('');
+    expect(toastr.error).toHaveBeenCalledWith('Ce code a expiré.', 'Erreur de connexion');
+  });
+
   it('première connexion : passage obligé par le changement de mot de passe', () => {
     loginService.login.mockReturnValue(of({ token: 'jeton', mustChangePassword: true }));
 
