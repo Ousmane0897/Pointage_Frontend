@@ -172,7 +172,7 @@ describe('HomePageComponent', () => {
   // ===============================
 
   it('202 : affiche l’étape du code, sans navigation ni message de bienvenue', () => {
-    loginService.login.mockReturnValue(of({ deuxiemeFacteurRequis: true as const, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300 }));
+    loginService.login.mockReturnValue(of({ deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300, delaiRenvoiSecondes: 60 }));
     component.toggleForm();
     component.contactForm.setValue({ email: 'dg@exemple.test', password: 'secret' });
 
@@ -188,7 +188,7 @@ describe('HomePageComponent', () => {
   });
 
   it('code validé : connexion comme avec le mot de passe seul', () => {
-    component.etapeCode = { deuxiemeFacteurRequis: true as const, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300 };
+    component.etapeCode = { deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300, delaiRenvoiSecondes: 60 };
     component.connecte({ token: 'jeton' });
 
     expect(component.etapeCode).toBeNull();
@@ -197,7 +197,7 @@ describe('HomePageComponent', () => {
   });
 
   it('étape abandonnée (verrouillage) : retour au mot de passe avec le message', () => {
-    component.etapeCode = { deuxiemeFacteurRequis: true as const, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300 };
+    component.etapeCode = { deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300, delaiRenvoiSecondes: 60 };
     component.abandonCode('Compte verrouillé.');
 
     expect(component.etapeCode).toBeNull();

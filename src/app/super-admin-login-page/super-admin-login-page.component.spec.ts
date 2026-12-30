@@ -60,7 +60,7 @@ describe('SuperAdminLoginPageComponent', () => {
   });
 
   it('202 (1k) : étape du code, sans navigation', () => {
-    loginService.login.mockReturnValue(of({ deuxiemeFacteurRequis: true as const, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300 }));
+    loginService.login.mockReturnValue(of({ deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300, delaiRenvoiSecondes: 60 }));
 
     component.login();
 
@@ -69,11 +69,11 @@ describe('SuperAdminLoginPageComponent', () => {
   });
 
   it('code validé (1k) : tableau de bord ; étape abandonnée : retour au mot de passe', () => {
-    component.etapeCode = { deuxiemeFacteurRequis: true as const, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300 };
+    component.etapeCode = { deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300, delaiRenvoiSecondes: 60 };
     component.connecte({ token: 'jeton' });
     expect(router.navigateByUrl).toHaveBeenCalledWith('/admin/exploitation-v2/dashboard');
 
-    component.etapeCode = { deuxiemeFacteurRequis: true as const, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300 };
+    component.etapeCode = { deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300, delaiRenvoiSecondes: 60 };
     component.password = 'secret';
     component.abandonCode('Ce code a expiré.');
     expect(component.etapeCode).toBeNull();

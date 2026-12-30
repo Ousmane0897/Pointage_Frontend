@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap } from 'rxjs';
 
 import { environment } from '../../environments/environment';
+import { EtapeDeuxiemeFacteurDto } from '../api/models/etape-deuxieme-facteur-dto';
 import { LoginControllerService } from '../api/services/login-controller.service';
 import { DroitsService } from './droits.service';
 
@@ -15,15 +16,11 @@ export interface ReponseConnexion {
 
 /**
  * Étape du second facteur (lot 1 / 1k) : `POST /api/login` répond **202** sans jeton quand le
- * compte exige la double authentification ; le code part par SMS au numéro du compte.
+ * compte exige la double authentification ; le code part par SMS au numéro du compte. Type nommé
+ * du contrat (`EtapeDeuxiemeFacteurDto`, client généré) : `defi` opaque à renvoyer avec le code,
+ * `delaiRenvoiSecondes` = délai daté avant un renvoi (le serveur reste juge : 429).
  */
-export interface EtapeDeuxiemeFacteur {
-  deuxiemeFacteurRequis: true;
-  /** Jeton d'étape opaque, à renvoyer avec le code ; jamais conservé hors de la page. */
-  defi: string;
-  telephoneMasque: string;
-  expireDansSecondes: number;
-}
+export type EtapeDeuxiemeFacteur = EtapeDeuxiemeFacteurDto;
 
 export type ResultatConnexion = ReponseConnexion | EtapeDeuxiemeFacteur;
 
@@ -61,7 +58,8 @@ export class LoginService {
    */
   login(email: string, password: string): Observable<ResultatConnexion> {
     return this.api.login$Response({ body: { email, password } }).pipe(
-      map(r => r.body as unknown as ResultatConnexion),
+      // Le client généré type la réponse 200 ; le 202 porte l'étape typée du contrat.
+      map(r => (r.status === 202 ? (r.body as unknown as EtapeDeuxiemeFacteurDto) : (r.body as unknown as ReponseConnexion))),
       switchMap(r => (estEtapeDeuxiemeFacteur(r) ? of(r) : this.ouvrirSession(r))),
     );
   }
@@ -75,9 +73,7 @@ export class LoginService {
 
   /** Nouveau code pour la même étape (le précédent n'est plus valable) ; 429 au-delà des limites. */
   renvoyerCode(defi: string): Observable<EtapeDeuxiemeFacteur> {
-    return this.api.renvoyerDeuxiemeFacteur({ body: { defi } }).pipe(
-      map(r => r as unknown as EtapeDeuxiemeFacteur),
-    );
+    return this.api.renvoyerDeuxiemeFacteur({ body: { defi } });
   }
 
   /**

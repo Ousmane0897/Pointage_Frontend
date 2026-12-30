@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { COMPTES, ecran, ROUTES, seConnecter } from '../outils/outils';
+import { COMPTES, ecran, ouvrirFenetre, ROUTES, seConnecter } from '../outils/outils';
 
 /**
  * Correctifs e2e 1d-2 : les grilles d'évaluation RH sont servies par le serveur (elles ne l'étaient
@@ -67,7 +67,7 @@ test('une grille se crée, se modifie, se désactive avec un motif et se réacti
   await ecran(page).getByTestId('grilles-recherche').fill(TITRE);
   await attendre(page, () => ecran(page).getByTestId('grilles-recherche').press('Enter'),
     '/api/developpement-rh/evaluations/grilles?', 'GET');
-  await ligne(page).getByTestId('grille-desactiver').click();
+  await ouvrirFenetre(ligne(page).getByTestId('grille-desactiver'), ecran(page).getByTestId('grille-motif'));
   await ecran(page).getByTestId('grille-motif').fill('court');
   await expect(ecran(page).getByTestId('grille-confirmer-desactivation')).toBeDisabled();
   await ecran(page).getByTestId('grille-motif').fill('Remplacée par la grille de 2027');

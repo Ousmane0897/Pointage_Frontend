@@ -2,7 +2,10 @@ import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 
-import { DELAI_RENVOI_SECONDES, EtapeCodeComponent, messageErreurCode } from './etape-code.component';
+import { EtapeCodeComponent, messageErreurCode } from './etape-code.component';
+
+/** Délai de départ du paramètre daté `securite.deuxiemeFacteur.delaiRenvoiSecondes`. */
+const DELAI_RENVOI_SECONDES = 60;
 import { EtapeDeuxiemeFacteur, LoginService } from '../../services/login.service';
 
 /** Étape du second facteur (lot 1 / 1k) : code, renvoi avec compte à rebours, erreurs. */
@@ -12,7 +15,7 @@ describe('EtapeCodeComponent', () => {
   let login: { verifierCode: jest.Mock; renvoyerCode: jest.Mock };
 
   const ETAPE: EtapeDeuxiemeFacteur = {
-    deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300,
+    deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300, delaiRenvoiSecondes: DELAI_RENVOI_SECONDES,
   };
   const erreur = (status: number, code: string, message = 'msg serveur') =>
     new HttpErrorResponse({ status, error: { error: code, message } });
@@ -106,6 +109,34 @@ describe('EtapeCodeComponent', () => {
     expect(component.etape.defi).toBe('defi-2');
     expect(component.telephone()).toBe('+221 •• ••• •• 99');
     expect(component.attente()).toBe(DELAI_RENVOI_SECONDES);
+    fixture.destroy();
+    jest.useRealTimers();
+  });
+
+  it('compte à rebours réglé sur le délai annoncé par le serveur, à chaque étape', () => {
+    jest.useFakeTimers();
+    component.etape = { ...ETAPE, delaiRenvoiSecondes: 3 };
+    fixture.detectChanges();
+    expect(component.attente()).toBe(3);
+
+    jest.advanceTimersByTime(3000);
+    fixture.detectChanges();
+    expect((el('connexion-code-renvoyer') as HTMLButtonElement).disabled).toBe(false);
+
+    login.renvoyerCode.mockReturnValue(of({ ...ETAPE, defi: 'defi-2', delaiRenvoiSecondes: 5 }));
+    component.renvoyer();
+    expect(component.attente()).toBe(5);
+    fixture.destroy();
+    jest.useRealTimers();
+  });
+
+  it('délai annoncé nul : renvoi permis tout de suite, sans minuterie', () => {
+    jest.useFakeTimers();
+    component.etape = { ...ETAPE, delaiRenvoiSecondes: 0 };
+    fixture.detectChanges();
+    expect(component.attente()).toBe(0);
+    expect(jest.getTimerCount()).toBe(0);
+    expect((el('connexion-code-renvoyer') as HTMLButtonElement).disabled).toBe(false);
     fixture.destroy();
     jest.useRealTimers();
   });

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, NgZone, OnInit } from '@angular/core';
+import { Component, DestroyRef, NgZone, OnInit, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { ClocheNotificationsComponent } from './cloche-notifications.component';
 
@@ -25,18 +25,22 @@ export class HeaderComponent implements OnInit{
   currentIndex = 0;
   currentSentence = '';
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(private zone: NgZone) {}
 
   ngOnInit(): void {
     this.currentSentence = this.sentences[0];
 
     this.zone.runOutsideAngular(() => {
-      setInterval(() => {
+      // Minuterie arrêtée à la destruction de l'en-tête (elle tournait jusque-là sans fin).
+      const minuterie = setInterval(() => {
         this.zone.run(() => {
           this.currentIndex = (this.currentIndex + 1) % this.sentences.length;
           this.currentSentence = this.sentences[this.currentIndex];
         });
       }, 3000);
+      this.destroyRef.onDestroy(() => clearInterval(minuterie));
     });
   }
 

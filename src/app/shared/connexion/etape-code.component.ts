@@ -9,7 +9,6 @@ import { EtapeDeuxiemeFacteur, LoginService, ReponseConnexion } from '../../serv
  * Délai avant de pouvoir redemander un code. C'est le réglage de départ du serveur
  * (`securite.deuxiemeFacteur.delaiRenvoiSecondes`) ; le serveur reste seul juge (429 s'il est trop tôt).
  */
-export const DELAI_RENVOI_SECONDES = 60;
 
 /** Codes d'erreur après lesquels l'étape est terminée : il faut se reconnecter. */
 const FIN_ETAPE = new Set(['CODE_EXPIRE', 'DEFI_INVALIDE', 'COMPTE_VERROUILLE', 'COMPTE_DESACTIVE']);
@@ -152,7 +151,12 @@ export class EtapeCodeComponent implements OnInit {
 
   private demarrerAttente(): void {
     this.arreterAttente();
-    this.attente.set(DELAI_RENVOI_SECONDES);
+    // Délai annoncé par le serveur (paramètre daté ; il reste juge du renvoi : 429).
+    const delai = this.etape.delaiRenvoiSecondes;
+    this.attente.set(Math.max(delai, 0));
+    if (delai <= 0) {
+      return;
+    }
     this.minuterie = setInterval(() => {
       const reste = this.attente() - 1;
       this.attente.set(Math.max(reste, 0));

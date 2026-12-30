@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COMPTES, ecran, ROUTES, seConnecter } from '../outils/outils';
+import { COMPTES, desactiverAvecMotif, ecran, ROUTES, seConnecter } from '../outils/outils';
 
 /**
  * Lot 1 / 1f : grille des salaires datée. La rémunération ne change que par une version datée au
@@ -37,9 +37,7 @@ test('la revalorisation programmée s\'annule avec un motif ; la version en vigu
   const enVigueur = zone.getByTestId('grille-version').filter({ has: page.getByTestId('grille-version-etat').getByText('En vigueur') });
   await expect(enVigueur.getByTestId('grille-annuler-version')).toHaveCount(0);
 
-  await programmee.getByTestId('grille-annuler-version').click();
-  await page.getByTestId('desactivation-motif').fill('Revalorisation reportée au budget suivant');
-  await page.getByTestId('desactivation-confirmer').click();
+  await desactiverAvecMotif(page, 'Revalorisation reportée au budget suivant', programmee.getByTestId('grille-annuler-version'));
   await expect(programmee.getByTestId('grille-version-etat')).toHaveText('Annulée');
 });
 
@@ -60,9 +58,7 @@ test('une nouvelle version se programme au 1er d\'un mois futur, avec un motif',
 
 test('une grille encore rattachée à un employé actif ne se désactive pas (409 GRILLE_UTILISEE)', async ({ page }) => {
   const ligne = ecran(page).getByTestId('grille-ligne').filter({ hasText: 'E2E-GRILLE-REPRISE' });
-  await ligne.getByTestId('grille-desactiver').click();
-  await page.getByTestId('desactivation-motif').fill('Grille de reprise à retirer');
-  await page.getByTestId('desactivation-confirmer').click();
+  await desactiverAvecMotif(page, 'Grille de reprise à retirer', ligne.getByTestId('grille-desactiver'));
   await expect(page.locator('.toast-error')).toContainText('encore utilisée');
   await expect(ligne.getByTestId('grille-etat')).toHaveText(/Active/);
 });

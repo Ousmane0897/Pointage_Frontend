@@ -1,4 +1,4 @@
-import { expect, Locator, Page } from '@playwright/test';
+import { APIRequestContext, expect, Locator, Page, Response } from '@playwright/test';
 import { MongoClient } from 'mongodb';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const env = require('./environnement.cjs');
@@ -15,6 +15,13 @@ const reglages = env.chargerEnvironnement();
  */
 export const COMPTES = {
   directrice: { email: 'directrice@e2e.pointic.test', motDePasse: process.env['E2E_SUPERADMIN_PASSWORD'] ?? '' },
+  /**
+   * Second facteur (1k, `E2eSecuriteSeed`, profil e2e en double authentification active) :
+   * `securite` (COMPTABLE) pour la réussite et le renvoi, `verrou` (CAISSIER) pour les trois codes
+   * faux ; la Directrice et `finances` passent aussi l'étape du code (voir `seConnecter`).
+   */
+  securite: { email: 'securite@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
+  verrou: { email: 'verrou@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
   stock: { email: 'stock@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
   limite: { email: 'limite@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
   admin: { email: 'admin@e2e.pointic.test', motDePasse: process.env['E2E_STOCK_PASSWORD'] ?? '' },
@@ -44,6 +51,89 @@ export const COMPTES = {
 /** URL du backend d'essai (profil e2e), pour les appels d'API directs d'un parcours. */
 export const URL_BACKEND: string = reglages.urlBackend;
 
+/** Numéros de sécurité du jeu 9108 (`E2eSecuriteSeed`), par e-mail de compte. */
+export const TELEPHONES: Record<string, string> = {
+  'directrice@e2e.pointic.test': '+221770009901',
+  'finances@e2e.pointic.test': '+221770009902',
+  'securite@e2e.pointic.test': '+221770009903',
+  'verrou@e2e.pointic.test': '+221770009904',
+};
+
+/**
+ * Dernier code de connexion reçu par `compte` (lot 1 / 1k) : lu dans les SMS du fournisseur
+ * factice (`GET /api/developpement/sms`, `parametres.journaux`, jamais en production), avec le
+ * compte `admin` (ADMIN seul, sans second facteur). `apres` écarte les SMS plus anciens (renvoi).
+ */
+export async function codeRecu(request: APIRequestContext, email: string, apres?: string): Promise<string> {
+  const numero = TELEPHONES[email];
+  expect(numero, `numéro de sécurité de ${email}`).toBeTruthy();
+  const connexion = await request.post(`${URL_BACKEND}/api/login`,
+    { data: { email: COMPTES.admin.email, password: COMPTES.admin.motDePasse } });
+  expect(connexion.status(), 'connexion du compte admin (lecture des SMS)').toBe(200);
+  const { token } = (await connexion.json()) as { token: string };
+  let code = '';
+  await expect(async () => {
+    const r = await request.get(`${URL_BACKEND}/api/developpement/sms`, {
+      params: { numero }, headers: { Authorization: `Bearer ${token}` },
+    });
+    expect(r.status()).toBe(200);
+    const messages = (await r.json()) as { id: string; message: string }[];
+    const dernier = messages[0];
+    expect(dernier, `SMS reçu par ${numero}`).toBeTruthy();
+    expect(dernier.id, 'nouveau SMS').not.toBe(apres);
+    code = /(\d{6})/.exec(dernier.message)?.[1] ?? '';
+    expect(code).toMatch(/^\d{6}$/);
+  }).toPass({ timeout: 10_000 });
+  return code;
+}
+
+/** Identifiant du dernier SMS reçu par `email` (pour attendre un renvoi), `undefined` sinon. */
+export async function dernierSms(request: APIRequestContext, email: string): Promise<string | undefined> {
+  const connexion = await request.post(`${URL_BACKEND}/api/login`,
+    { data: { email: COMPTES.admin.email, password: COMPTES.admin.motDePasse } });
+  const { token } = (await connexion.json()) as { token: string };
+  const r = await request.get(`${URL_BACKEND}/api/developpement/sms`, {
+    params: { numero: TELEPHONES[email] }, headers: { Authorization: `Bearer ${token}` },
+  });
+  return ((await r.json()) as { id: string }[])[0]?.id;
+}
+
+/**
+ * Jeton d'accès d'un compte d'essai par l'API, étape du code comprise (202, lot 1 / 1k), pour
+ * vérifier une réponse du serveur sans passer par l'écran.
+ */
+export async function jetonApi(request: APIRequestContext, compte: { email: string; motDePasse: string }): Promise<string> {
+  const reponse = await request.post(`${URL_BACKEND}/api/login`, { data: { email: compte.email, password: compte.motDePasse } });
+  if (reponse.status() === 202) {
+    const { defi } = (await reponse.json()) as { defi: string };
+    const code = await codeRecu(request, compte.email);
+    const second = await request.post(`${URL_BACKEND}/api/login/deuxieme-facteur`, { data: { defi, code } });
+    expect(second.status(), `second facteur de ${compte.email}`).toBe(200);
+    return ((await second.json()) as { token: string }).token;
+  }
+  expect(reponse.status(), `connexion de ${compte.email}`).toBe(200);
+  return ((await reponse.json()) as { token: string }).token;
+}
+
+/**
+ * Suite d'une connexion par écran : 200 = session ouverte ; 202 (1k) = étape du code, le code est
+ * lu dans les SMS factices puis saisi comme un utilisateur.
+ */
+async function terminerConnexion(page: Page, reponse: Response, email: string): Promise<void> {
+  if (reponse.status() === 202) {
+    const code = await codeRecu(page.request, email);
+    await page.getByTestId('connexion-code').fill(code);
+    const [second] = await Promise.all([
+      page.waitForResponse(r => r.url().endsWith('/api/login/deuxieme-facteur') && r.request().method() === 'POST'),
+      page.getByTestId('connexion-code-valider').click(),
+    ]);
+    expect(second.status(), `second facteur de ${email}`).toBe(200);
+  } else {
+    expect(reponse.status(), `connexion de ${email}`).toBe(200);
+  }
+  await expect(page).toHaveURL(/\/admin\//);
+}
+
 /** Fiche du Personnel sans compte du jeu d'essai, d'où la Directrice crée un compte. */
 export const EMAIL_RECRUE = 'recrue@e2e.pointic.test';
 
@@ -56,6 +146,7 @@ export const ROUTES = {
   inventaires: '/admin/stock-v2/stocks-approvisionnement/inventaires',
   produits: '/admin/stock-v2/stocks-approvisionnement/produits',
   dashboard: '/admin/exploitation-v2/dashboard',
+  securite: '/admin/parametres/securite',
   pageParDefaut: '/admin/page-par-defaut-apres-login',
   comptes: '/admin/parametres/comptes',
   profils: '/admin/parametres/profils',
@@ -139,8 +230,7 @@ export async function seConnecter(page: Page, compte: { email: string; motDePass
     page.waitForResponse(r => r.url().endsWith('/api/login') && r.request().method() === 'POST', { timeout: 30_000 }),
     page.getByTestId('connexion-valider').click(),
   ]);
-  expect(reponse.status(), `connexion de ${compte.email}`).toBe(200);
-  await expect(page).toHaveURL(/\/admin\//);
+  await terminerConnexion(page, reponse, compte.email);
 }
 
 /**
@@ -155,8 +245,7 @@ export async function seConnecterParSuperAdminLogin(page: Page, compte: { email:
     page.waitForResponse(r => r.url().endsWith('/api/login') && r.request().method() === 'POST', { timeout: 30_000 }),
     page.getByTestId('super-admin-valider').click(),
   ]);
-  expect(reponse.status(), `connexion de ${compte.email}`).toBe(200);
-  await expect(page).toHaveURL(/\/admin\//);
+  await terminerConnexion(page, reponse, compte.email);
 }
 
 /** Capture pleine page en 360 px de large (Android d'entrée de gamme, CDC §14), puis retour au viewport d'origine. */
@@ -238,19 +327,30 @@ export async function choisirArticle(conteneur: Locator, testId: string, recherc
 }
 
 /**
- * Boîte « Désactiver » (motif ≥ 10 caractères), sans attente fixe :
- *  1. clic sur `bouton` jusqu'à ce que la fenêtre soit ouverte : un clic tombé pendant que la liste
- *     se redessine (squelette de chargement) est perdu, et sans cette vérification le parcours
- *     attendait le champ du motif jusqu'au délai du test (instabilité du 16/12) ;
- *  2. motif saisi puis relu dans le champ ;
- *  3. bouton de confirmation actif (motif valide), clic, fenêtre fermée.
+ * Ouvre une fenêtre (dialogue, panneau ou zone de motif) en cliquant `bouton` jusqu'à ce que
+ * `fenetre` soit visible, sans attente fixe. Un clic tombé pendant que la liste se redessine
+ * (squelette de chargement, réponse d'une recherche après le délai de frappe) est perdu : sans
+ * cette vérification, le parcours attendait le champ du motif jusqu'au délai du test
+ * (instabilités du 16/12 en 1e et du 30/12 sur `referentiel-fournisseur`). Le bouton n'est recliqué
+ * que si la fenêtre n'est pas ouverte, jamais pour la refermer.
  */
-export async function desactiverAvecMotif(page: Page, motif: string, bouton: Locator): Promise<void> {
-  const fenetre = page.getByRole('dialog').filter({ has: page.getByTestId('desactivation-motif') });
+export async function ouvrirFenetre(bouton: Locator, fenetre: Locator): Promise<void> {
   await expect(async () => {
     if (!(await fenetre.isVisible())) await bouton.click({ timeout: 5_000 });
     await expect(fenetre).toBeVisible({ timeout: 5_000 });
   }).toPass({ timeout: 30_000 });
+}
+
+/**
+ * Boîte « Désactiver » commune (`desactivation-dialog`, motif ≥ 10 caractères), sans attente fixe :
+ *  1. fenêtre ouverte par `ouvrirFenetre` (clic répété tant qu'elle ne s'ouvre pas) ;
+ *  2. motif saisi puis relu dans le champ ;
+ *  3. bouton de confirmation actif (motif valide), clic, fenêtre fermée.
+ * Sert à toute action motivée qui ouvre cette boîte : désactiver, réformer, retirer, annuler une version.
+ */
+export async function desactiverAvecMotif(page: Page, motif: string, bouton: Locator): Promise<void> {
+  const fenetre = page.getByRole('dialog').filter({ has: page.getByTestId('desactivation-motif') });
+  await ouvrirFenetre(bouton, fenetre);
 
   const champ = fenetre.getByTestId('desactivation-motif');
   await expect(champ).toBeEditable();

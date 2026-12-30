@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COMPTES, ecran, ROUTES, seConnecter } from '../outils/outils';
+import { COMPTES, desactiverAvecMotif, ecran, ROUTES, seConnecter } from '../outils/outils';
 
 /**
  * Lot 1 / 1f : Commercial › Clients. Une fiche par client, code `CLI-` attribué par le serveur,
@@ -43,10 +43,7 @@ test('un prospect se désactive avec un motif, puis se réactive ; jamais suppri
   await zone.getByTestId('tiers-recherche').fill('Bêta');
   const ligne = zone.getByTestId('tiers-ligne').filter({ hasText: 'Prospect essai Bêta' });
   await expect(ligne).toHaveCount(1);
-  await ligne.getByTestId('tiers-desactiver').click();
-  await page.getByTestId('desactivation-motif').fill('Prospect abandonné après relance');
-  await page.getByTestId('desactivation-confirmer').click();
-  await expect(page.getByTestId('desactivation-confirmer')).toBeHidden();
+  await desactiverAvecMotif(page, 'Prospect abandonné après relance', ligne.getByTestId('tiers-desactiver'));
 
   await zone.getByTestId('tiers-inactifs').check();
   await expect(ligne.getByTestId('tiers-inactif')).toBeVisible();

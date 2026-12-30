@@ -4023,6 +4023,29 @@
         },
         "type" : "object"
       },
+      "EtapeDeuxiemeFacteurDto" : {
+        "properties" : {
+          "defi" : {
+            "type" : "string"
+          },
+          "delaiRenvoiSecondes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "deuxiemeFacteurRequis" : {
+            "type" : "boolean"
+          },
+          "expireDansSecondes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "telephoneMasque" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "defi", "delaiRenvoiSecondes", "deuxiemeFacteurRequis", "expireDansSecondes", "telephoneMasque" ],
+        "type" : "object"
+      },
       "EtapeFormulation" : {
         "properties" : {
           "dureeMinutes" : {
@@ -19090,7 +19113,17 @@
                 }
               }
             },
-            "description" : "OK"
+            "description" : "Session ouverte (jeton d'accès, cookie de rafraîchissement)"
+          },
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtapeDeuxiemeFacteurDto"
+                }
+              }
+            },
+            "description" : "Second facteur exigé : code envoyé par SMS, aucun jeton"
           },
           "401" : {
             "content" : {
@@ -19293,11 +19326,11 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "type" : "object"
+                  "$ref" : "#/components/schemas/EtapeDeuxiemeFacteurDto"
                 }
               }
             },
-            "description" : "OK"
+            "description" : "Nouveau code envoyé : nouvelle étape (nouveau défi)"
           },
           "401" : {
             "content" : {

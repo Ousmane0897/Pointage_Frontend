@@ -118,7 +118,7 @@ describe('LoginService', () => {
   // 🔹 SECOND FACTEUR (lot 1 / 1k)
   // ===============================
 
-  const ETAPE = { deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300 };
+  const ETAPE = { deuxiemeFacteurRequis: true, defi: 'defi-1', telephoneMasque: '+221 •• ••• •• 34', expireDansSecondes: 300, delaiRenvoiSecondes: 60 };
 
   it('202 : rend l’étape du second facteur sans ouvrir de session ni lire les droits', () => {
     let reponse: unknown;

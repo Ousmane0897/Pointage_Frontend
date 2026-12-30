@@ -8,14 +8,14 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
+import { EtapeDeuxiemeFacteurDto } from '../../models/etape-deuxieme-facteur-dto';
 import { RenvoiDeuxiemeFacteurRequest } from '../../models/renvoi-deuxieme-facteur-request';
 
 export interface RenvoyerDeuxiemeFacteur$Params {
       body: RenvoiDeuxiemeFacteurRequest
 }
 
-export function renvoyerDeuxiemeFacteur(http: HttpClient, rootUrl: string, params: RenvoyerDeuxiemeFacteur$Params, context?: HttpContext): Observable<StrictHttpResponse<{
-}>> {
+export function renvoyerDeuxiemeFacteur(http: HttpClient, rootUrl: string, params: RenvoyerDeuxiemeFacteur$Params, context?: HttpContext): Observable<StrictHttpResponse<EtapeDeuxiemeFacteurDto>> {
   const rb = new RequestBuilder(rootUrl, renvoyerDeuxiemeFacteur.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
@@ -26,8 +26,7 @@ export function renvoyerDeuxiemeFacteur(http: HttpClient, rootUrl: string, param
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<{
-      }>;
+      return r as StrictHttpResponse<EtapeDeuxiemeFacteurDto>;
     })
   );
 }

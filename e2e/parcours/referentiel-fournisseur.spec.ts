@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COMPTES, ecran, ROUTES, seConnecter } from '../outils/outils';
+import { COMPTES, desactiverAvecMotif, ecran, ROUTES, seConnecter } from '../outils/outils';
 
 /**
  * Lot 1 / 1f : Finances › Fournisseurs. Mêmes règles que les clients : code `FRS-` du serveur,
@@ -41,10 +41,7 @@ test('un fournisseur désactivé avec un motif reste consultable, puis se réact
 
   await zone.getByTestId('tiers-recherche').fill('parcours Epsilon');
   const ligne = zone.getByTestId('tiers-ligne').filter({ hasText: 'Quincaillerie parcours Epsilon' });
-  await ligne.getByTestId('tiers-desactiver').click();
-  await page.getByTestId('desactivation-motif').fill('Plus aucun achat chez ce fournisseur');
-  await page.getByTestId('desactivation-confirmer').click();
-  await expect(page.getByTestId('desactivation-confirmer')).toBeHidden();
+  await desactiverAvecMotif(page, 'Plus aucun achat chez ce fournisseur', ligne.getByTestId('tiers-desactiver'));
   await expect(ligne).toHaveCount(0);
 
   await zone.getByTestId('tiers-inactifs').check();

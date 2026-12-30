@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { attendreStock, capture360, COMPTES, seConnecter, ecran } from '../outils/outils';
+import { attendreStock, capture360, COMPTES, ecran, ouvrirFenetre, seConnecter } from '../outils/outils';
 import { creerBonSortie, soumettreEtValider } from './bons';
 
 const ARTICLE = 'E2E-ANNULATION';
@@ -9,8 +9,8 @@ test("motif d'annulation trop court ⇒ refusé à l'écran, pièce inchangée",
   await creerBonSortie(page, ARTICLE, 4);
   await soumettreEtValider(page);
 
-  await ecran(page).getByTestId('bon-annuler').click();
   const motif = page.getByTestId('annulation-motif');
+  await ouvrirFenetre(ecran(page).getByTestId('bon-annuler'), motif);
   await motif.fill('Trop   ');      // 4 caractères utiles une fois les espaces retirés
   await motif.blur();
   await expect(page.getByTestId('annulation-motif-erreur')).toContainText('10 caractères minimum');

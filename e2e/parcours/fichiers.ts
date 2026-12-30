@@ -1,5 +1,5 @@
-import { APIRequestContext, expect, Response } from '@playwright/test';
-import { URL_BACKEND } from '../outils/outils';
+import { APIRequestContext, Response } from '@playwright/test';
+import { jetonApi } from '../outils/outils';
 
 /**
  * Outils des parcours de fichiers (lot 1 / 1i) : contenus construits en mémoire (aucun fichier du
@@ -40,9 +40,7 @@ export function fichier(name: string, mimeType: string, buffer: Buffer): { name:
 
 /** Jeton d'accès d'un compte d'essai, pour vérifier une réponse du serveur sans passer par l'écran. */
 export async function jeton(request: APIRequestContext, compte: { email: string; motDePasse: string }): Promise<string> {
-  const reponse = await request.post(`${URL_BACKEND}/api/login`, { data: { email: compte.email, password: compte.motDePasse } });
-  expect(reponse.status(), `connexion de ${compte.email}`).toBe(200);
-  return ((await reponse.json()) as { token: string }).token;
+  return jetonApi(request, compte);
 }
 
 /**

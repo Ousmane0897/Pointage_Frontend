@@ -87,6 +87,7 @@ export type { EffectifSiteDto } from './models/effectif-site-dto';
 export type { Employe } from './models/employe';
 export type { EnfantEmployeDto } from './models/enfant-employe-dto';
 export type { EntreeAcces } from './models/entree-acces';
+export type { EtapeDeuxiemeFacteurDto } from './models/etape-deuxieme-facteur-dto';
 export type { EtapeFormulation } from './models/etape-formulation';
 export type { EtatSecuriteDto } from './models/etat-securite-dto';
 export type { EvaluationFormationDto } from './models/evaluation-formation-dto';

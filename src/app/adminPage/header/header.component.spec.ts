@@ -1,16 +1,22 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { EMPTY, of } from 'rxjs';
 import { HeaderComponent } from './header.component';
 import { NotificationsService } from '../../services/notifications.service';
 
+/**
+ * En-tête : rotation des phrases et cloche des notifications (1k). Minuteries simulées de Jest :
+ * dans cet environnement, `fakeAsync`/`tick` ne pilote pas le `setInterval` lancé hors zone, d'où
+ * l'exclusion de ce spec avant 1k.
+ */
 describe('HeaderComponent', () => {
   let component: HeaderComponent;
   let fixture: ComponentFixture<HeaderComponent>;
 
   beforeEach(async () => {
+    jest.useFakeTimers();
     await TestBed.configureTestingModule({
-      imports: [HeaderComponent], // composant standalone
+      imports: [HeaderComponent],
       providers: [{
         // Cloche (1k) : service simulé, ni HTTP ni WebSocket dans ce test.
         provide: NotificationsService,
@@ -20,43 +26,46 @@ describe('HeaderComponent', () => {
 
     fixture = TestBed.createComponent(HeaderComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges(); // déclenche ngOnInit
+    fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
   });
 
-  it('should initialize with the first sentence', () => {
-    expect(component.currentSentence).toBe(component.sentences[0]);
-    expect(component.currentIndex).toBe(0);
-  });
-
-  it('should change sentence every 3 seconds', fakeAsync(() => {
-    // Phrase initiale
-    expect(component.currentSentence).toBe('Cleanic SARL');
-
-    // +3 secondes
-    tick(3000);
-    expect(component.currentSentence).toBe('Le reflet de votre image de marque');
-
-    // +3 secondes
-    tick(3000);
-    expect(component.currentSentence).toBe("Plus de 10 ans d'expérience");
-
-    // +3 secondes → retour au début (modulo)
-    tick(3000);
-    expect(component.currentSentence).toBe('Cleanic SARL');
-  }));
-
-  it('should loop through sentences correctly', fakeAsync(() => {
-    const totalCycles = component.sentences.length;
-
-    for (let i = 0; i < totalCycles; i++) {
-      tick(3000);
-    }
-
+  it('commence par la première phrase', () => {
     expect(component.currentIndex).toBe(0);
     expect(component.currentSentence).toBe(component.sentences[0]);
-  }));
+  });
+
+  it('change de phrase toutes les 3 secondes et revient au début', () => {
+    jest.advanceTimersByTime(2999);
+    expect(component.currentIndex).toBe(0);
+
+    jest.advanceTimersByTime(1);
+    expect(component.currentSentence).toBe(component.sentences[1]);
+
+    jest.advanceTimersByTime(3000);
+    expect(component.currentSentence).toBe(component.sentences[2]);
+
+    jest.advanceTimersByTime(3000);
+    expect(component.currentIndex).toBe(0);
+    expect(component.currentSentence).toBe(component.sentences[0]);
+  });
+
+  it('affiche la phrase courante et la cloche des notifications', () => {
+    jest.advanceTimersByTime(3000);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('h1')?.textContent?.trim()).toBe(component.sentences[1]);
+    expect(element.querySelector('app-cloche-notifications')).not.toBeNull();
+  });
+
+  it('arrête la rotation à la destruction', () => {
+    fixture.destroy();
+    jest.advanceTimersByTime(9000);
+    expect(component.currentIndex).toBe(0);
+    expect(jest.getTimerCount()).toBe(0);
+  });
 });

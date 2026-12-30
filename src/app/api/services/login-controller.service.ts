@@ -15,6 +15,7 @@ import { changePassword } from '../fn/login-controller/change-password';
 import { ChangePassword$Params } from '../fn/login-controller/change-password';
 import { deconnexion } from '../fn/login-controller/deconnexion';
 import { Deconnexion$Params } from '../fn/login-controller/deconnexion';
+import { EtapeDeuxiemeFacteurDto } from '../models/etape-deuxieme-facteur-dto';
 import { login } from '../fn/login-controller/login';
 import { Login$Params } from '../fn/login-controller/login';
 import { rafraichir } from '../fn/login-controller/rafraichir';
@@ -151,8 +152,7 @@ export class LoginControllerService extends BaseService {
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  renvoyerDeuxiemeFacteur$Response(params: RenvoyerDeuxiemeFacteur$Params, context?: HttpContext): Observable<StrictHttpResponse<{
-}>> {
+  renvoyerDeuxiemeFacteur$Response(params: RenvoyerDeuxiemeFacteur$Params, context?: HttpContext): Observable<StrictHttpResponse<EtapeDeuxiemeFacteurDto>> {
     return renvoyerDeuxiemeFacteur(this.http, this.rootUrl, params, context);
   }
 
@@ -162,12 +162,9 @@ export class LoginControllerService extends BaseService {
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  renvoyerDeuxiemeFacteur(params: RenvoyerDeuxiemeFacteur$Params, context?: HttpContext): Observable<{
-}> {
+  renvoyerDeuxiemeFacteur(params: RenvoyerDeuxiemeFacteur$Params, context?: HttpContext): Observable<EtapeDeuxiemeFacteurDto> {
     return this.renvoyerDeuxiemeFacteur$Response(params, context).pipe(
-      map((r: StrictHttpResponse<{
-}>): {
-} => r.body)
+      map((r: StrictHttpResponse<EtapeDeuxiemeFacteurDto>): EtapeDeuxiemeFacteurDto => r.body)
     );
   }
 
